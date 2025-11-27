@@ -42,92 +42,68 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_154420) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "baseten_requests", force: :cascade do |t|
-    t.string "request_id"
-    t.bigint "user_id", null: false
+  
+  create_table "reviews", force: :cascade do |t|
+    t.text "review", null: false
+    t.integer "views", null: false
+    t.boolean "visibility", null: false
+    t.string "email", null: false
     t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_baseten_requests_on_user_id"
   end
 
-  create_table "delayed_jobs", force: :cascade do |t|
-    t.integer "priority", default: 0, null: false
-    t.integer "attempts", default: 0, null: false
-    t.text "handler", null: false
-    t.text "last_error"
-    t.datetime "run_at"
-    t.datetime "locked_at"
-    t.datetime "failed_at"
-    t.string "locked_by"
-    t.string "queue"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.index ["priority", "run_at"], name: "delayed_jobs_priority"
-  end
-
-  create_table "instruments", force: :cascade do |t|
-    t.string "name"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_instruments_on_name", unique: true
-  end
-
-  create_table "sessions", force: :cascade do |t|
-    t.string "session_id", null: false
-    t.text "data"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["session_id"], name: "index_sessions_on_session_id", unique: true
-    t.index ["updated_at"], name: "index_sessions_on_updated_at"
-  end
-
-  create_table "tasks", force: :cascade do |t|
-    t.integer "teacher_id", null: false
-    t.integer "student_id", null: false
+  create_table "user", force: :cascade do |t|
     t.string "name", null: false
-    t.text "description"
-    t.datetime "time_set", null: false
-    t.text "student_text"
-    t.datetime "deadline", null: false
-    t.integer "reward_xp", null: false
-    t.integer "status", default: 0, null: false
-    t.string "attachment_paths", default: [], array: true
-    t.boolean "recording_boolean", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "instrument_id", default: 1, null: false
-    t.index ["instrument_id"], name: "index_tasks_on_instrument_id"
+    t.string "email", null: false
+    t.string "role", null: false
+    t.string "encrypted_password", default: "" # null as interested customers don't create an account
+    t.string "registered_interest", default: false
   end
 
-  create_table "users", force: :cascade do |t|
-    t.string "email", default: "", null: false
-    t.string "encrypted_password", default: "", null: false
-    t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
-    t.integer "role", null: false
-    t.string "username", null: false
-    t.string "full_name", null: false
-    t.integer "avatar_id", default: 1, null: false
-    t.integer "background_id"
-    t.boolean "unchecked_background"
-    t.integer "level", default: 1, null: false
-    t.integer "xp_points", default: 0, null: false
-    t.integer "xp_needed_for_next_level", default: 30, null: false
-    t.boolean "old_enough_for_cooler_avatars", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.boolean "recently_leveled_up", default: false, null: false
-    t.integer "failed_attempts", default: 0, null: false
-    t.string "unlock_token"
-    t.datetime "locked_at"
-    t.integer "has_right_to_generate_avatar", default: 0, null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  create_table "faq", force: :cascade do |t|
+    t.string "email", null: false
+    t.text "question", null: false 
+    t.text "answer", default: ""
   end
 
-  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "baseten_requests", "users"
-  add_foreign_key "tasks", "instruments"
+  #create_table "sessions", force: :cascade do |t|
+  #  t.string "session_id", null: false
+  #  t.text "data"
+  #  t.datetime "created_at", null: false
+  #  t.datetime "updated_at", null: false
+  #  t.index ["session_id"], name: "index_sessions_on_session_id", unique: true
+  #  t.index ["updated_at"], name: "index_sessions_on_updated_at"
+  #end
+
+
+  #create_table "users", force: :cascade do |t|
+  #  t.string "email", default: "", null: false
+  #  t.string "encrypted_password", default: "", null: false
+  #  t.string "reset_password_token"
+  #  t.datetime "reset_password_sent_at"
+  #  t.datetime "remember_created_at"
+  #  t.integer "role", null: false
+  #  t.string "username", null: false
+  #  t.string "full_name", null: false
+  #  t.integer "avatar_id", default: 1, null: false
+  #  t.integer "background_id"
+  #  t.boolean "unchecked_background"
+  #  t.integer "level", default: 1, null: false
+  #  t.integer "xp_points", default: 0, null: false
+  #  t.integer "xp_needed_for_next_level", default: 30, null: false
+  #  t.boolean "old_enough_for_cooler_avatars", default: false, null: false
+  #  t.datetime "created_at", null: false
+  #  t.datetime "updated_at", null: false
+  #  t.boolean "recently_leveled_up", default: false, null: false
+  #  t.integer "failed_attempts", default: 0, null: false
+  #  t.string "unlock_token"
+  #  t.datetime "locked_at"
+  #  t.integer "has_right_to_generate_avatar", default: 0, null: false
+  #  t.index ["email"], name: "index_users_on_email", unique: true
+  #  t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  #end
+
+  #add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  #add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  #add_foreign_key "baseten_requests", "users"
+  #add_foreign_key "tasks", "instruments"
 end
