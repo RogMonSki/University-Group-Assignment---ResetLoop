@@ -1,0 +1,703 @@
+// Landing Page Styles - Amber/Orange Theme
+// =========================================
+
+@import "variables";
+
+// Color Variables
+$amber-50: #fffbeb;
+$amber-100: #fef3c7;
+$amber-200: #fde68a;
+$amber-400: #fbbf24;
+$amber-500: #f59e0b;
+$amber-600: #d97706;
+$amber-700: #b45309;
+$amber-800: #92400e;
+$amber-900: #78350f;
+
+$orange-50: #fff7ed;
+$orange-200: #fed7aa;
+$orange-400: #fb923c;
+$orange-500: #f97316;
+$orange-600: #ea580c;
+
+// Landing Page Layout
+.landing-page {
+  // Hero Section
+  .hero-section {
+    background: linear-gradient(to bottom, $amber-50, $orange-50, white);
+    padding: 5rem 0;
+
+    @media (max-width: 768px) {
+      padding: 3rem 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: $amber-100;
+      border: 1px solid $amber-200;
+      color: $amber-800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+
+      .badge-icon {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $gray-900;
+      margin-bottom: 1.5rem;
+
+      @media (min-width: 768px) {
+        font-size: 3.75rem;
+      }
+
+      .highlight {
+        background: linear-gradient(to right, $amber-500, $orange-500);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: $gray-600;
+      max-width: 42rem;
+      margin: 0 auto 2rem;
+      line-height: 1.625;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+  }
+
+  // Buttons
+  .btn-primary-amber {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(to bottom right, $amber-500, $orange-500);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    border: none;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: linear-gradient(to bottom right, $amber-600, $orange-600);
+      color: white;
+      transform: translateY(-1px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  .btn-outline-amber {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: white;
+    color: $amber-700;
+    border: 1px solid $gray-200;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $gray-50;
+      color: $amber-800;
+      border-color: $amber-200;
+    }
+  }
+
+  // Features Section
+  .features-section {
+    padding: 5rem 0;
+    background-color: white;
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: $amber-100;
+      color: $amber-800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $gray-900;
+      margin-bottom: 1rem;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .section-subtitle {
+      font-size: 1.125rem;
+      color: $gray-600;
+      max-width: 48rem;
+      margin: 0 auto 3rem;
+    }
+  }
+
+  .feature-card {
+    background-color: white;
+    border: 1px solid $gray-200;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: left;
+    transition: all 0.2s ease;
+    height: 100%;
+
+    &:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      width: 3rem;
+      height: 3rem;
+      background: linear-gradient(to bottom right, $amber-400, $orange-400);
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      color: white;
+      font-size: 1.25rem;
+    }
+
+    .feature-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: $gray-900;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-description {
+      color: $gray-600;
+      font-size: 0.9375rem;
+      line-height: 1.625;
+    }
+  }
+
+  // Stats Section
+  .stats-section {
+    padding: 4rem 0;
+    background: linear-gradient(to right, $amber-500, $orange-500);
+    color: white;
+
+    .stat-item {
+      text-align: center;
+      padding: 1.5rem;
+
+      .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-label {
+        font-size: 1rem;
+        opacity: 0.9;
+      }
+    }
+  }
+
+  // Testimonials Section
+  .testimonials-section {
+    padding: 5rem 0;
+    background: linear-gradient(to bottom, $gray-50, white);
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: $amber-100;
+      color: $amber-800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $gray-900;
+      margin-bottom: 1rem;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .section-subtitle {
+      font-size: 1.125rem;
+      color: $gray-600;
+      max-width: 48rem;
+      margin: 0 auto 3rem;
+    }
+  }
+
+  .testimonial-card {
+    background-color: white;
+    border: 1px solid $gray-200;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    height: 100%;
+    transition: all 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .testimonial-rating {
+      display: flex;
+      gap: 0.25rem;
+      margin-bottom: 1rem;
+      color: $amber-500;
+    }
+
+    .testimonial-text {
+      color: $gray-700;
+      font-size: 0.9375rem;
+      line-height: 1.625;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .author-avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 9999px;
+        background: linear-gradient(to bottom right, $amber-200, $orange-200);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $amber-700;
+        font-weight: 600;
+      }
+
+      .author-info {
+        .author-name {
+          font-weight: 600;
+          color: $gray-900;
+          font-size: 0.9375rem;
+        }
+
+        .author-role {
+          font-size: 0.8125rem;
+          color: $gray-500;
+        }
+      }
+    }
+  }
+
+  // FAQ Section
+  .faq-section {
+    padding: 5rem 0;
+    background-color: white;
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: $amber-100;
+      color: $amber-800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $gray-900;
+      margin-bottom: 1rem;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .section-subtitle {
+      font-size: 1.125rem;
+      color: $gray-600;
+      max-width: 48rem;
+      margin: 0 auto 3rem;
+    }
+  }
+
+  .faq-accordion {
+    max-width: 48rem;
+    margin: 0 auto;
+
+    .accordion-item {
+      border: none;
+      border-bottom: 1px solid $gray-200;
+      background: transparent;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .accordion-button {
+      background: transparent;
+      font-weight: 600;
+      color: $gray-900;
+      padding: 1.25rem 0;
+      box-shadow: none;
+
+      &:not(.collapsed) {
+        background: transparent;
+        color: $amber-700;
+      }
+
+      &:focus {
+        box-shadow: none;
+        border-color: transparent;
+      }
+
+      &::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23d97706'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+      }
+    }
+
+    .accordion-body {
+      padding: 0 0 1.25rem;
+      color: $gray-600;
+      line-height: 1.625;
+    }
+  }
+
+  // CTA Section
+  .cta-section {
+    padding: 5rem 0;
+    background: linear-gradient(to bottom right, $amber-500, $orange-500);
+    color: white;
+
+    .cta-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .cta-subtitle {
+      font-size: 1.25rem;
+      opacity: 0.9;
+      margin-bottom: 2rem;
+      max-width: 36rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: white;
+      color: $amber-700;
+      padding: 0.875rem 2rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: $amber-50;
+        color: $amber-800;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  // Pricing Section
+  .pricing-section {
+    padding: 5rem 0;
+    background: linear-gradient(to bottom, $amber-50, white);
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: $amber-100;
+      color: $amber-800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $gray-900;
+      margin-bottom: 1rem;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .section-subtitle {
+      font-size: 1.125rem;
+      color: $gray-600;
+      max-width: 48rem;
+      margin: 0 auto 3rem;
+    }
+  }
+
+  .pricing-card {
+    background-color: white;
+    border: 1px solid $gray-200;
+    border-radius: 1.5rem;
+    padding: 2rem;
+    height: 100%;
+    transition: all 0.2s ease;
+    position: relative;
+
+    &:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    &.featured {
+      border: 2px solid $amber-500;
+      transform: scale(1.02);
+
+      .pricing-badge {
+        position: absolute;
+        top: -0.75rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(to right, $amber-500, $orange-500);
+        color: white;
+        padding: 0.25rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+    }
+
+    .pricing-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: $gray-900;
+      margin-bottom: 0.5rem;
+    }
+
+    .pricing-description {
+      color: $gray-500;
+      font-size: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .pricing-price {
+      margin-bottom: 1.5rem;
+
+      .price-amount {
+        font-size: 3rem;
+        font-weight: 700;
+        color: $gray-900;
+      }
+
+      .price-period {
+        color: $gray-500;
+        font-size: 0.875rem;
+      }
+    }
+
+    .pricing-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 2rem;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        color: $gray-700;
+        font-size: 0.9375rem;
+
+        .check-icon {
+          color: $amber-500;
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    .pricing-cta {
+      width: 100%;
+    }
+  }
+
+  // Footer Section
+  .landing-footer {
+    background-color: $gray-900;
+    color: white;
+    padding: 4rem 0 2rem;
+
+    .footer-brand {
+      margin-bottom: 1.5rem;
+
+      .footer-logo {
+        height: 2.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .footer-description {
+        color: $gray-400;
+        font-size: 0.9375rem;
+        max-width: 20rem;
+      }
+    }
+
+    .footer-links {
+      h5 {
+        color: white;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        margin-bottom: 1rem;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+          margin-bottom: 0.5rem;
+
+          a {
+            color: $gray-400;
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s ease;
+
+            &:hover {
+              color: white;
+            }
+          }
+        }
+      }
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 3rem;
+      padding-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+
+      .footer-copyright {
+        color: $gray-400;
+        font-size: 0.875rem;
+      }
+
+      .footer-social {
+        display: flex;
+        gap: 1rem;
+
+        a {
+          color: $gray-400;
+          font-size: 1.25rem;
+          transition: color 0.2s ease;
+
+          &:hover {
+            color: $amber-500;
+          }
+        }
+      }
+    }
+  }
+
+  // Navigation for landing page
+  &.has-landing-nav {
+    .landing-navbar {
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid $gray-200;
+      padding: 1rem 0;
+
+      .navbar-brand {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: $gray-900;
+
+        .brand-highlight {
+          color: $amber-500;
+        }
+      }
+
+      .nav-link {
+        color: $gray-600;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        transition: color 0.2s ease;
+
+        &:hover,
+        &.active {
+          color: $amber-600;
+        }
+      }
+    }
+  }
+}
+
+// Image placeholder styles
+.image-placeholder {
+  background: linear-gradient(135deg, $amber-100, $orange-100);
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $amber-600;
+  font-size: 3rem;
+}

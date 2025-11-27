@@ -1,0 +1,391 @@
+.landing-page
+  / Navigation
+  %nav.navbar.navbar-expand-lg.landing-navbar.sticky-top
+    .container
+      = link_to root_path, class: 'navbar-brand' do
+        %span.brand-highlight Genesys
+        Project
+      %button.navbar-toggler{ type: :button, data: { bs_toggle: :collapse, bs_target: '#landingNav' }, aria: { controls: 'landingNav', expanded: 'false', label: 'Toggle navigation' } }
+        %span.navbar-toggler-icon
+      #landingNav.navbar-collapse.collapse
+        %ul.navbar-nav.ms-auto.align-items-center
+          %li.nav-item
+            = link_to 'Features', '#features', class: 'nav-link'
+          %li.nav-item
+            = link_to 'Testimonials', '#testimonials', class: 'nav-link'
+          %li.nav-item
+            = link_to 'Pricing', '#pricing', class: 'nav-link'
+          %li.nav-item
+            = link_to 'FAQ', '#faq', class: 'nav-link'
+          %li.nav-item.ms-lg-3
+            = link_to 'Get Started', '#', class: 'btn btn-primary-amber'
+
+  / Hero Section
+  %section.hero-section.text-center
+    .container
+      .hero-badge
+        %i.bi-lightning-charge-fill.badge-icon
+        New: AI-Powered Features
+      %h1.hero-title
+        Transform Your Workflow
+        %br
+        %span.highlight with Genesys
+      %p.hero-subtitle
+        Streamline your processes, boost productivity, and unlock new possibilities with our cutting-edge platform designed for modern teams.
+      .hero-cta
+        = link_to '#', class: 'btn btn-primary-amber' do
+          Start Free Trial
+          %i.bi-arrow-right.ms-2
+        = link_to '#', class: 'btn btn-outline-amber' do
+          %i.bi-play-circle.me-2
+          Watch Demo
+
+  / Features Section
+  %section#features.features-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-grid-fill
+          Features
+        %h2.section-title Why Choose Genesys?
+        %p.section-subtitle
+          Discover the powerful features that make our platform the preferred choice for thousands of businesses worldwide.
+
+      .row.g-4
+        .col-md-6.col-lg-4
+          .feature-card
+            .feature-icon
+              %i.bi-lightning-charge
+            %h3.feature-title Lightning Fast
+            %p.feature-description
+              Experience blazing-fast performance with our optimized infrastructure. Your workflows execute in milliseconds, not minutes.
+
+        .col-md-6.col-lg-4
+          .feature-card
+            .feature-icon
+              %i.bi-shield-check
+            %h3.feature-title Enterprise Security
+            %p.feature-description
+              Bank-grade encryption and compliance with SOC 2, GDPR, and HIPAA. Your data is always protected.
+
+        .col-md-6.col-lg-4
+          .feature-card
+            .feature-icon
+              %i.bi-graph-up-arrow
+            %h3.feature-title Advanced Analytics
+            %p.feature-description
+              Gain actionable insights with real-time dashboards and customizable reports that drive informed decisions.
+
+        .col-md-6.col-lg-4
+          .feature-card
+            .feature-icon
+              %i.bi-puzzle
+            %h3.feature-title Easy Integration
+            %p.feature-description
+              Connect with 100+ popular tools and services. Seamless API integration that works out of the box.
+
+        .col-md-6.col-lg-4
+          .feature-card
+            .feature-icon
+              %i.bi-people
+            %h3.feature-title Team Collaboration
+            %p.feature-description
+              Work together in real-time with built-in collaboration tools, comments, and shared workspaces.
+
+        .col-md-6.col-lg-4
+          .feature-card
+            .feature-icon
+              %i.bi-robot
+            %h3.feature-title AI Automation
+            %p.feature-description
+              Leverage machine learning to automate repetitive tasks and predict outcomes with unprecedented accuracy.
+
+  / Stats Section
+  %section.stats-section
+    .container
+      .row
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 10K+
+            .stat-label Active Users
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 99.9%
+            .stat-label Uptime
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 50M+
+            .stat-label Tasks Completed
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 4.9/5
+            .stat-label User Rating
+
+  / Testimonials Section
+  %section#testimonials.testimonials-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-chat-quote-fill
+          Testimonials
+        %h2.section-title Loved by Teams Worldwide
+        %p.section-subtitle
+          See what our customers have to say about their experience with Genesys.
+
+      .row.g-4
+        .col-md-6.col-lg-4
+          .testimonial-card
+            .testimonial-rating
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+            %p.testimonial-text
+              "Genesys has completely transformed how our team works. We've seen a 40% increase in productivity since switching."
+            .testimonial-author
+              .author-avatar SM
+              .author-info
+                .author-name Sarah Mitchell
+                .author-role CEO, TechStart Inc.
+
+        .col-md-6.col-lg-4
+          .testimonial-card
+            .testimonial-rating
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+            %p.testimonial-text
+              "The best investment we've made this year. The automation features alone have saved us countless hours."
+            .testimonial-author
+              .author-avatar JD
+              .author-info
+                .author-name James Davidson
+                .author-role CTO, InnovateLabs
+
+        .col-md-6.col-lg-4
+          .testimonial-card
+            .testimonial-rating
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+              %i.bi-star-fill
+            %p.testimonial-text
+              "Outstanding support team and intuitive interface. Our onboarding was seamless and the results were immediate."
+            .testimonial-author
+              .author-avatar EW
+              .author-info
+                .author-name Emily Watson
+                .author-role Product Manager, DataFlow
+
+  / Pricing Section
+  %section#pricing.pricing-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-tag-fill
+          Pricing
+        %h2.section-title Simple, Transparent Pricing
+        %p.section-subtitle
+          Choose the plan that fits your needs. No hidden fees, cancel anytime.
+
+      .row.g-4.justify-content-center
+        .col-md-6.col-lg-4
+          .pricing-card
+            %h3.pricing-name Starter
+            %p.pricing-description Perfect for individuals and small projects
+            .pricing-price
+              %span.price-amount $19
+              %span.price-period /month
+            %ul.pricing-features
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Up to 5 projects
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Basic analytics
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Email support
+              %li
+                %i.bi-check-circle-fill.check-icon
+                1GB storage
+            = link_to 'Get Started', '#', class: 'btn btn-outline-amber pricing-cta'
+
+        .col-md-6.col-lg-4
+          .pricing-card.featured
+            %span.pricing-badge Most Popular
+            %h3.pricing-name Professional
+            %p.pricing-description Ideal for growing teams and businesses
+            .pricing-price
+              %span.price-amount $49
+              %span.price-period /month
+            %ul.pricing-features
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Unlimited projects
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Advanced analytics
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Priority support
+              %li
+                %i.bi-check-circle-fill.check-icon
+                25GB storage
+              %li
+                %i.bi-check-circle-fill.check-icon
+                API access
+            = link_to 'Get Started', '#', class: 'btn btn-primary-amber pricing-cta'
+
+        .col-md-6.col-lg-4
+          .pricing-card
+            %h3.pricing-name Enterprise
+            %p.pricing-description For large organizations with custom needs
+            .pricing-price
+              %span.price-amount $99
+              %span.price-period /month
+            %ul.pricing-features
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Everything in Pro
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Custom integrations
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Dedicated support
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Unlimited storage
+              %li
+                %i.bi-check-circle-fill.check-icon
+                SLA guarantee
+            = link_to 'Contact Sales', '#', class: 'btn btn-outline-amber pricing-cta'
+
+  / FAQ Section
+  %section#faq.faq-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-question-circle-fill
+          FAQ
+        %h2.section-title Frequently Asked Questions
+        %p.section-subtitle
+          Find answers to common questions about Genesys and how it can help your team.
+
+      .accordion.faq-accordion#faqAccordion
+        .accordion-item
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              How do I get started with Genesys?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              Getting started is easy! Simply sign up for a free trial, and you'll have access to all features for 14 days. Our onboarding wizard will guide you through setting up your first project in minutes.
+
+        .accordion-item
+          %h2.accordion-header#faqHead2
+            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse2' }, aria: { expanded: 'false', controls: 'faqCollapse2' } }
+              Can I integrate Genesys with my existing tools?
+          #faqCollapse2.accordion-collapse.collapse{ aria: { labelledby: 'faqHead2' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              Absolutely! Genesys integrates with over 100 popular tools including Slack, Microsoft Teams, Jira, GitHub, and many more. Our API also allows for custom integrations to fit your specific needs.
+
+        .accordion-item
+          %h2.accordion-header#faqHead3
+            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse3' }, aria: { expanded: 'false', controls: 'faqCollapse3' } }
+              Is my data secure with Genesys?
+          #faqCollapse3.accordion-collapse.collapse{ aria: { labelledby: 'faqHead3' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              Security is our top priority. We use bank-grade 256-bit encryption, are SOC 2 Type II certified, and comply with GDPR, HIPAA, and other major regulations. Your data is backed up in real-time across multiple secure data centers.
+
+        .accordion-item
+          %h2.accordion-header#faqHead4
+            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse4' }, aria: { expanded: 'false', controls: 'faqCollapse4' } }
+              What happens when my trial ends?
+          #faqCollapse4.accordion-collapse.collapse{ aria: { labelledby: 'faqHead4' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              When your trial ends, you can choose a plan that fits your needs. All your data and projects will be preserved. If you decide not to continue, your data will be stored for 30 days before being securely deleted.
+
+        .accordion-item
+          %h2.accordion-header#faqHead5
+            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse5' }, aria: { expanded: 'false', controls: 'faqCollapse5' } }
+              Do you offer refunds?
+          #faqCollapse5.accordion-collapse.collapse{ aria: { labelledby: 'faqHead5' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              Yes, we offer a 30-day money-back guarantee on all plans. If you're not satisfied with Genesys for any reason, simply contact our support team within 30 days for a full refund.
+
+  / CTA Section
+  %section.cta-section.text-center
+    .container
+      %h2.cta-title Ready to Get Started?
+      %p.cta-subtitle
+        Join thousands of teams already using Genesys to transform their workflows.
+      = link_to '#', class: 'btn btn-cta' do
+        Start Your Free Trial
+        %i.bi-arrow-right.ms-2
+
+  / Footer
+  %footer.landing-footer
+    .container
+      .row.g-4
+        .col-lg-4.col-md-6
+          .footer-brand
+            .footer-logo
+              %span{ style: 'font-size: 1.5rem; font-weight: 700;' }
+                %span{ style: 'color: #f59e0b;' } Genesys
+                Project
+            %p.footer-description
+              Empowering teams to work smarter, not harder. The all-in-one platform for modern workflows.
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Product
+            %ul
+              %li= link_to 'Features', '#features'
+              %li= link_to 'Pricing', '#pricing'
+              %li= link_to 'Integrations', '#'
+              %li= link_to 'Changelog', '#'
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Company
+            %ul
+              %li= link_to 'About Us', '#'
+              %li= link_to 'Careers', '#'
+              %li= link_to 'Blog', '#'
+              %li= link_to 'Press', '#'
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Resources
+            %ul
+              %li= link_to 'Documentation', '#'
+              %li= link_to 'Help Center', '#'
+              %li= link_to 'Community', '#'
+              %li= link_to 'Status', '#'
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Legal
+            %ul
+              %li= link_to 'Privacy Policy', '#'
+              %li= link_to 'Terms of Service', '#'
+              %li= link_to 'Cookie Policy', '#'
+              %li= link_to 'GDPR', '#'
+
+      .footer-bottom
+        %p.footer-copyright
+          © #{Date.current.year} Genesys Project. All rights reserved.
+        .footer-social
+          = link_to '#', aria: { label: 'Twitter' } do
+            %i.bi-twitter-x
+          = link_to '#', aria: { label: 'LinkedIn' } do
+            %i.bi-linkedin
+          = link_to '#', aria: { label: 'GitHub' } do
+            %i.bi-github
+          = link_to '#', aria: { label: 'YouTube' } do
+            %i.bi-youtube
