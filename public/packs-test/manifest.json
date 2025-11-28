@@ -1,0 +1,40 @@
+{
+  "application.js": "/packs-test/js/application.js",
+  "css/styles.css.map": "/packs-test/css/styles.css.map",
+  "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css": "/packs-test/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
+  "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map": "/packs-test/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map",
+  "entrypoints": {
+    "application": {
+      "assets": {
+        "js": [
+          "/packs-test/js/runtime.js",
+          "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js",
+          "/packs-test/js/application.js"
+        ]
+      }
+    },
+    "styles": {
+      "assets": {
+        "js": [
+          "/packs-test/js/runtime.js",
+          "/packs-test/js/styles.js"
+        ],
+        "css": [
+          "/packs-test/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
+          "/packs-test/css/styles.css"
+        ]
+      }
+    }
+  },
+  "js/application.js.map": "/packs-test/js/application.js.map",
+  "js/runtime.js.map": "/packs-test/js/runtime.js.map",
+  "js/styles.js.map": "/packs-test/js/styles.js.map",
+  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js": "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js",
+  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js.map": "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js.map",
+  "runtime.js": "/packs-test/js/runtime.js",
+  "static/images/logo.png": "/packs-test/static/images/logo-e354eeb1b79dfbb2ace8.png",
+  "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a",
+  "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff?e34853135f9e39acf64315236852cd5a": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-1295669cd4e305c97f2c.woff?e34853135f9e39acf64315236852cd5a",
+  "styles.css": "/packs-test/css/styles.css",
+  "styles.js": "/packs-test/js/styles.js"
+}

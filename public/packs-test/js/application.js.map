@@ -1,0 +1,1 @@
+{"version":3,"file":"js/application.js","mappings":";;;;;;;;;;;;AAAA;AAEA","sources":["webpack://app/./app/packs/entrypoints/application.js"],"sourcesContent":["import Rails from \"@rails/ujs\";\n\nRails.start();"],"names":[],"sourceRoot":""}

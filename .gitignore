@@ -3,3 +3,7 @@ log/development.log
 tmp/cache
 *.log
 log/*.log
+development.log
+tmp/shakapacker
+tmp/*.txt
+tmp/*.lock
