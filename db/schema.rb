@@ -51,14 +51,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_154420) do
     t.datetime "created_at", null: false
   end
 
-  create_table "user", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "email", null: false
-    t.string "role", null: false
-    t.string "encrypted_password", default: "" # null as interested customers don't create an account
-    t.string "registered_interest", default: false
-  end
-
   create_table "faq", force: :cascade do |t|
     t.string "email", null: false
     t.text "question", null: false 
