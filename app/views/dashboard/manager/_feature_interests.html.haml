@@ -1,0 +1,42 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-stars.me-2
+      Feature Interests
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-list-stars.display-4.d-block.mb-2
+      %p.mb-2 Interest in each feature will appear here
+      %small.text-muted
+        Track which features attract the most attention from visitors.
+        Use this data to prioritize development efforts.
+
+    -# Placeholder for feature interest data
+    .feature-list.mt-3
+      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        %span.text-muted Lightning Fast
+        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
+          .progress-bar.bg-secondary{ style: 'width: 0%' }
+        %span.text-muted --
+
+      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        %span.text-muted Enterprise Security
+        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
+          .progress-bar.bg-secondary{ style: 'width: 0%' }
+        %span.text-muted --
+
+      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        %span.text-muted Advanced Analytics
+        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
+          .progress-bar.bg-secondary{ style: 'width: 0%' }
+        %span.text-muted --
+
+      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2
+        %span.text-muted More...
+        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
+          .progress-bar.bg-secondary{ style: 'width: 0%' }
+        %span.text-muted --
+
+  .card-footer.bg-transparent.text-center
+    %small.text-muted Awaiting tracking implementation

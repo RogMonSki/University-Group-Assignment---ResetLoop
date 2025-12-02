@@ -1,0 +1,27 @@
+- content_for(:title, 'Customer Dashboard')
+
+.customer-dashboard
+  .container-fluid
+    .row.mb-4
+      .col-12
+        %h1.h2 Customer Dashboard
+        %p.text-muted Your personal dashboard
+
+    .row
+      .col-12
+        .card
+          .card-body.text-center.py-5
+            %i.bi-person-workspace.display-1.text-primary.mb-4.d-block
+            %h3 Welcome to Your Dashboard
+            %p.text-muted.mb-4
+              This is your personal customer dashboard. New features and capabilities 
+              will be added here as they become available.
+
+            .row.justify-content-center.mt-4
+              .col-md-8
+                .alert.alert-info.d-flex.align-items-center
+                  %i.bi-info-circle-fill.me-3.fs-4
+                  .alert-content
+                    %strong Coming Soon:
+                    %span.ms-1
+                      Account settings, usage analytics, support tickets, and more.

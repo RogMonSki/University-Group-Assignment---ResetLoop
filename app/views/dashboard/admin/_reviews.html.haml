@@ -1,0 +1,45 @@
+.card.h-100
+  .card-header.d-flex.justify-content-between.align-items-center
+    %h5.mb-0
+      %i.bi-star-fill.me-2
+      Reviews
+    %span.badge.bg-info
+      %i.bi-clock.me-1
+      Coming Soon
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-star.display-4.d-block.mb-2
+      %p.mb-2 Customer reviews will appear here
+      %small.text-muted
+        View and manage submitted customer reviews. You can toggle visibility 
+        to show or hide reviews on the main testimonials page, and reorder 
+        them as needed.
+
+    -# Placeholder for future implementation
+    -# .list-group.list-group-flush
+    -#   - @reviews.each do |review|
+    -#     .list-group-item
+    -#       .d-flex.justify-content-between.align-items-start
+    -#         .review-content.flex-grow-1
+    -#           .mb-2
+    -#             - 5.times do |i|
+    -#               %i.bi-star-fill{ class: i < review.rating ? 'text-warning' : 'text-muted' }
+    -#           %p.mb-1= review.content
+    -#           %small.text-muted= review.author_name
+    -#         .review-actions
+    -#           .btn-group-vertical.btn-group-sm
+    -#             %button.btn.btn-outline-secondary{ title: 'Move up' }
+    -#               %i.bi-arrow-up
+    -#             %button.btn.btn-outline-secondary{ title: 'Move down' }
+    -#               %i.bi-arrow-down
+    -#           .form-check.form-switch.mt-2
+    -#             %input.form-check-input{ type: 'checkbox', checked: review.visible? }
+
+  .card-footer.bg-transparent.d-flex.justify-content-between
+    %button.btn.btn-secondary.btn-sm{ disabled: true }
+      %i.bi-eye.me-1
+      View All
+    %button.btn.btn-outline-secondary.btn-sm{ disabled: true }
+      %i.bi-sort-down.me-1
+      Reorder

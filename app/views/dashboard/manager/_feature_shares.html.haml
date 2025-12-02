@@ -1,0 +1,36 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-share.me-2
+      Feature Shares
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-share-fill.display-4.d-block.mb-2
+      %p.mb-2 Sharing frequency for each feature will appear here
+      %small.text-muted
+        See which features users share most often on social media.
+        Higher shares indicate strong word-of-mouth potential.
+
+    -# Placeholder for sharing data
+    .share-stats.mt-3
+      .placeholder-share.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .share-feature
+          %i.bi-twitter-x.me-2
+          Twitter/X
+        %span.text-muted --
+
+      .placeholder-share.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .share-feature
+          %i.bi-linkedin.me-2
+          LinkedIn
+        %span.text-muted --
+
+      .placeholder-share.d-flex.justify-content-between.align-items-center.py-2
+        .share-feature
+          %i.bi-envelope.me-2
+          Email
+        %span.text-muted --
+
+  .card-footer.bg-transparent.text-center
+    %small.text-muted Awaiting share tracking implementation

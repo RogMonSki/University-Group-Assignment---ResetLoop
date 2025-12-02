@@ -8,6 +8,15 @@ class ApplicationController < ActionController::Base
   # may be worth enabling caching for performance.
   before_action :update_headers_to_disable_caching
 
+  # Handle unauthorized access - redirect to login if not signed in, or show access denied
+  rescue_from CanCan::AccessDenied do |exception|
+    if user_signed_in?
+      redirect_to root_path, alert: 'You are not authorized to access this page.'
+    else
+      redirect_to new_user_session_path, alert: 'Please sign in to access this page.'
+    end
+  end
+
   private
     def update_headers_to_disable_caching
       response.headers['Cache-Control'] = 'no-cache, no-cache="set-cookie", no-store, private, proxy-revalidate'

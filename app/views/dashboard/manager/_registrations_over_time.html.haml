@@ -1,0 +1,32 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-person-lines-fill.me-2
+      Registrations Over Time
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-person-plus.display-4.d-block.mb-2
+      %p.mb-2 Registration trends will appear here
+      %small.text-muted
+        Monitor how registrations change over time. This helps identify 
+        successful marketing campaigns and seasonal patterns.
+
+    -# Placeholder for chart
+    .chart-placeholder.bg-light.rounded.p-4{ style: 'min-height: 200px;' }
+      .d-flex.align-items-center.justify-content-center.h-100
+        %span.text-muted
+          %i.bi-graph-up.me-2
+          Chart: Registrations Over Time
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-4
+        %h6.mb-0 --
+        %small.text-muted Today
+      .col-4
+        %h6.mb-0 --
+        %small.text-muted This Week
+      .col-4
+        %h6.mb-0 --
+        %small.text-muted This Month

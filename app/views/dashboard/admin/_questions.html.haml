@@ -1,0 +1,38 @@
+.card.h-100
+  .card-header.d-flex.justify-content-between.align-items-center
+    %h5.mb-0
+      %i.bi-question-circle-fill.me-2
+      Questions
+    %span.badge.bg-info
+      %i.bi-clock.me-1
+      Coming Soon
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-question-circle.display-4.d-block.mb-2
+      %p.mb-2 Submitted questions will appear here
+      %small.text-muted
+        Users can submit questions which will be displayed in this section.
+        You'll be able to provide answers and choose whether to show them 
+        on the main FAQ page.
+
+    -# Placeholder for future implementation
+    -# .list-group.list-group-flush
+    -#   - @questions.each do |question|
+    -#     .list-group-item
+    -#       .d-flex.justify-content-between.align-items-start
+    -#         .question-content.flex-grow-1
+    -#           %p.mb-1= question.text
+    -#           %small.text-muted= question.submitted_at
+    -#         .question-actions
+    -#           .form-check.form-switch
+    -#             %input.form-check-input{ type: 'checkbox', checked: question.visible? }
+    -#             %label.form-check-label Show on page
+
+  .card-footer.bg-transparent.d-flex.justify-content-between
+    %button.btn.btn-secondary.btn-sm{ disabled: true }
+      %i.bi-eye.me-1
+      View All
+    %button.btn.btn-outline-secondary.btn-sm{ disabled: true }
+      %i.bi-filter.me-1
+      Filter

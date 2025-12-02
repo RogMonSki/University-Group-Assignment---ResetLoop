@@ -1,0 +1,50 @@
+- content_for(:title, 'Manager Dashboard')
+
+.manager-dashboard
+  .container-fluid
+    .row.mb-4
+      .col-12
+        %h1.h2 Manager Dashboard
+        %p.text-muted Analytics and metrics overview
+
+    -# Traffic Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-graph-up.me-2
+          Traffic Metrics
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/visits_over_time'
+
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/visits_by_location'
+
+    -# Registration Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-person-plus.me-2
+          Registration Metrics
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/registrations_over_time'
+
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/registrations_by_location'
+
+    -# Engagement Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-hand-index-thumb.me-2
+          Engagement Metrics
+    .row
+      .col-12.col-lg-4.mb-4
+        = render 'dashboard/manager/feature_interests'
+
+      .col-12.col-lg-4.mb-4
+        = render 'dashboard/manager/feature_shares'
+
+      .col-12.col-lg-4.mb-4
+        = render 'dashboard/manager/pricing_interests'

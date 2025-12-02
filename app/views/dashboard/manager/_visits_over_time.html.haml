@@ -1,0 +1,32 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-calendar-week.me-2
+      Page Visits Over Time
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-bar-chart.display-4.d-block.mb-2
+      %p.mb-2 Landing page visit trends will appear here
+      %small.text-muted
+        Track how your page visits change over days, weeks, and months.
+        Analytics data will be collected once tracking is implemented.
+
+    -# Placeholder for chart
+    .chart-placeholder.bg-light.rounded.p-4{ style: 'min-height: 200px;' }
+      .d-flex.align-items-center.justify-content-center.h-100
+        %span.text-muted
+          %i.bi-graph-up.me-2
+          Chart: Visits Over Time
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-4
+        %h6.mb-0 --
+        %small.text-muted Today
+      .col-4
+        %h6.mb-0 --
+        %small.text-muted This Week
+      .col-4
+        %h6.mb-0 --
+        %small.text-muted This Month
