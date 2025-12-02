@@ -1,0 +1,42 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-currency-dollar.me-2
+      Pricing Interest
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-cash-stack.display-4.d-block.mb-2
+      %p.mb-2 Interest in each pricing tier will appear here
+      %small.text-muted
+        Monitor clicks and visits to each pricing option.
+        Understand which plans attract the most interest.
+
+    -# Placeholder for pricing interest data
+    .pricing-stats.mt-3
+      .placeholder-pricing.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .pricing-tier
+          %span.badge.bg-light.text-dark.me-2 $19
+          Starter
+        %span.text-muted -- clicks
+
+      .placeholder-pricing.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .pricing-tier
+          %span.badge.bg-primary.me-2 $49
+          Professional
+        %span.text-muted -- clicks
+
+      .placeholder-pricing.d-flex.justify-content-between.align-items-center.py-2
+        .pricing-tier
+          %span.badge.bg-dark.me-2 $99
+          Enterprise
+        %span.text-muted -- clicks
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-6
+        %h6.mb-0 --
+        %small.text-muted Total Clicks
+      .col-6
+        %h6.mb-0 --%
+        %small.text-muted Conversion Rate

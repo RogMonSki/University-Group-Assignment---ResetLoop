@@ -1,0 +1,22 @@
+- content_for(:title, 'Admin Dashboard')
+
+.admin-dashboard
+  .container-fluid
+    .row.mb-4
+      .col-12
+        %h1.h2 Admin Dashboard
+        %p.text-muted Manage users, registrations, questions, and reviews
+
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/admin/users'
+
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/admin/registrations'
+
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/admin/questions'
+
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/admin/reviews'

@@ -1,0 +1,72 @@
+require 'rails_helper'
+
+RSpec.describe 'Admin Dashboard', type: :request do
+  include Devise::Test::IntegrationHelpers
+
+  describe 'GET /dashboard/admin' do
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        get dashboard_admin_path
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'denies access' do
+        get dashboard_admin_path
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as manager' do
+      let(:manager) { create(:user, :manager) }
+
+      before { sign_in manager }
+
+      it 'denies access' do
+        get dashboard_admin_path
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'returns a successful response' do
+        get dashboard_admin_path
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'renders the admin dashboard' do
+        get dashboard_admin_path
+        expect(response.body).to include('Admin Dashboard')
+      end
+
+      it 'contains the users section' do
+        get dashboard_admin_path
+        expect(response.body).to include('Users')
+      end
+
+      it 'contains the registrations section' do
+        get dashboard_admin_path
+        expect(response.body).to include('Registrations')
+      end
+
+      it 'contains the questions section' do
+        get dashboard_admin_path
+        expect(response.body).to include('Questions')
+      end
+
+      it 'contains the reviews section' do
+        get dashboard_admin_path
+        expect(response.body).to include('Reviews')
+      end
+    end
+  end
+end

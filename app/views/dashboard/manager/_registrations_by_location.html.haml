@@ -1,0 +1,33 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-pin-map.me-2
+      Registrations by Location
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-map.display-4.d-block.mb-2
+      %p.mb-2 Geographic distribution of registrations will appear here
+      %small.text-muted
+        Understand which regions show the most interest in your product.
+        Target marketing efforts based on regional engagement.
+
+    -# Placeholder for location data
+    .location-placeholder.bg-light.rounded.p-4{ style: 'min-height: 200px;' }
+      .d-flex.align-items-center.justify-content-center.h-100
+        %span.text-muted
+          %i.bi-globe.me-2
+          Map: Registration Locations
+
+  .card-footer.bg-transparent
+    %table.table.table-sm.mb-0
+      %thead
+        %tr
+          %th Location
+          %th.text-end Registrations
+      %tbody
+        %tr
+          %td.text-muted
+            %i.bi-dash
+            No data yet
+          %td.text-end --

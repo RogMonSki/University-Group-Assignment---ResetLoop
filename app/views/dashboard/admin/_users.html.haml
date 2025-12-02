@@ -1,0 +1,32 @@
+.card.h-100
+  .card-header.d-flex.justify-content-between.align-items-center
+    %h5.mb-0
+      %i.bi-people-fill.me-2
+      Users
+    %span.badge.bg-primary= @users.count
+
+  .card-body
+    - if @users.any?
+      .list-group.list-group-flush
+        - @users.each do |user|
+          .list-group-item.d-flex.justify-content-between.align-items-center
+            .user-info
+              %strong= user.email
+              %br
+              %small.text-muted
+                Role: 
+                %span.badge{ class: role_badge_class(user.role) }= user.role.capitalize
+            .user-actions
+              = link_to '#', class: 'btn btn-sm btn-outline-secondary me-1', title: 'Edit' do
+                %i.bi-pencil
+              = link_to '#', class: 'btn btn-sm btn-outline-danger', title: 'Delete' do
+                %i.bi-trash
+    - else
+      .text-center.text-muted.py-4
+        %i.bi-people.display-4.d-block.mb-2
+        %p No users found
+
+  .card-footer.bg-transparent
+    = link_to '#', class: 'btn btn-primary btn-sm' do
+      %i.bi-plus-lg.me-1
+      Add User
