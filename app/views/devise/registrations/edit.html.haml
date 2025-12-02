@@ -1,0 +1,21 @@
+- content_for :title, "Edit #{resource_name.to_s.humanize}"
+
+.row.justify-content-center
+  .col-sm-6.col-lg-4
+    .card.card-light
+      = simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f|
+        .card-header
+          "Edit #{resource_name.to_s.humanize}"
+        .card-body
+          .mb-3= f.input :email, required: true, autofocus: true
+          - if devise_mapping.confirmable? && resource.pending_reconfirmation?
+            .mb-3 Currently waiting confirmation for: #{resource.unconfirmed_email}
+
+          .mb-3= f.input :password, hint: "leave it blank if you don't want to change it", required: false, input_html: { autocomplete: "new-password" }
+          .mb-3= f.input :password_confirmation, required: false, input_html: { autocomplete: "new-password" }
+
+          = f.input :current_password, hint: "we need your current password to confirm your changes", required: true, input_html: { autocomplete: "current-password" }
+        .card-footer
+          %button.btn.btn-primary{ type: :submit }
+            Update
+          .mt-3= render "devise/shared/links"
