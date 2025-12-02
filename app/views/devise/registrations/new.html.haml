@@ -1,0 +1,17 @@
+- content_for :title, "Sign up"
+
+.row.justify-content-center
+  .col-sm-6.col-lg-4
+    .card.card-light
+      = simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f|
+        .card-header
+          Sign up
+        .card-body
+          .mb-3= f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" }
+          .mb-3= f.input :password, required: true, hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length), input_html: { autocomplete: "new-password" }
+          = f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" }
+
+        .card-footer
+          %button.btn.btn-primary{ type: :submit }
+            Sign up
+          .mt-3= render "devise/shared/links"
