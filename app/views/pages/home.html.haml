@@ -3,7 +3,7 @@
   %nav.navbar.navbar-expand-lg.landing-navbar.sticky-top
     .container
       = link_to root_path, class: 'navbar-brand' do
-        %span.brand-highlight Genesys
+        %span.brand-highlight ResetLoop
         Project
       %button.navbar-toggler{ type: :button, data: { bs_toggle: :collapse, bs_target: '#landingNav' }, aria: { controls: 'landingNav', expanded: 'false', label: 'Toggle navigation' } }
         %span.navbar-toggler-icon
@@ -25,16 +25,16 @@
     .container
       .hero-badge
         %i.bi-lightning-charge-fill.badge-icon
-        New: AI-Powered Features
+        Beta now open
       %h1.hero-title
-        Transform Your Workflow
+        Habits that stick, without guilt.
         %br
-        %span.highlight with Genesys
+        %span.highlight with ResetLoop
       %p.hero-subtitle
-        Streamline your processes, boost productivity, and unlock new possibilities with our cutting-edge platform designed for modern teams.
+        A social habit app that turns guilt into action with low-friction check-ins, micro-groups, and a smart reset mechanic.
       .hero-cta
         = link_to '#', class: 'btn btn-primary-amber' do
-          Start Free Trial
+          Start For Free
           %i.bi-arrow-right.ms-2
         = link_to '#', class: 'btn btn-outline-amber' do
           %i.bi-play-circle.me-2
@@ -47,10 +47,10 @@
         %span.section-badge
           %i.bi-grid-fill
           Features
-        %h2.section-title Why Choose Genesys?
+        %h2.section-title Habits made achievable, not overwhelming.
         %p.section-subtitle
-          Discover the powerful features that make our platform the preferred choice for thousands of businesses worldwide.
-
+          ResetLoop replaces invasive data tracking with low-friction social confirmation. Our Reset Mechanic reframes "failure" as a fresh start, turning guilt into a clear, structured plan to get back on track.
+      
       .row.g-4
         .col-md-6.col-lg-4
           .feature-card
@@ -58,94 +58,94 @@
               %i.bi-lightning-charge
             %h3.feature-title Lightning Fast
             %p.feature-description
-              Experience blazing-fast performance with our optimized infrastructure. Your workflows execute in milliseconds, not minutes.
+              Social contract check-ins + reset mechanics turn guilt into self-awareness and action. Adds an emotional layer other data-heavy apps lack.
             .feature-share
               %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Lightning Fast - Experience blazing-fast performance with Genesys Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
+              = link_to "https://twitter.com/intent/tweet?text=Lightning Fast - Experience blazing-fast performance with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
                 %i.bi-twitter-x
               = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
                 %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from Genesys&body=Lightning Fast - Experience blazing-fast performance with Genesys Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Lightning Fast - Experience blazing-fast performance with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
         .col-md-6.col-lg-4
           .feature-card
             .feature-icon
               %i.bi-shield-check
-            %h3.feature-title Enterprise Security
+            %h3.feature-title Low-Friction Proof Mechanic
             %p.feature-description
-              Bank-grade encryption and compliance with SOC 2, GDPR, and HIPAA. Your data is always protected.
+              5-second daily check-ins with photos, voice notes, or simple confirmations. No calorie spreadsheets or complicated exercise logs.
             .feature-share
               %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Enterprise Security - Bank-grade encryption with Genesys Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
+              = link_to "https://twitter.com/intent/tweet?text=Enterprise Security - Bank-grade encryption with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
                 %i.bi-twitter-x
               = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
                 %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from Genesys&body=Enterprise Security - Bank-grade encryption with Genesys Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Enterprise Security - Bank-grade encryption with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
         .col-md-6.col-lg-4
           .feature-card
             .feature-icon
               %i.bi-graph-up-arrow
-            %h3.feature-title Advanced Analytics
+            %h3.feature-title Reset Mechanic
             %p.feature-description
-              Gain actionable insights with real-time dashboards and customizable reports that drive informed decisions.
+              When habits break, users create a small, structured restart plan instead of starting from zero. Tracks "reset recovery" as a positive metric.
             .feature-share
               %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Advanced Analytics - Real-time dashboards with Genesys Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
+              = link_to "https://twitter.com/intent/tweet?text=Advanced Analytics - Real-time dashboards with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
                 %i.bi-twitter-x
               = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
                 %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from Genesys&body=Advanced Analytics - Real-time dashboards with Genesys Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Advanced Analytics - Real-time dashboards with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
         .col-md-6.col-lg-4
           .feature-card
             .feature-icon
               %i.bi-puzzle
-            %h3.feature-title Easy Integration
+            %h3.feature-title Diary Mode
             %p.feature-description
-              Connect with 100+ popular tools and services. Seamless API integration that works out of the box.
+              A visual log of all past wins and reset journeys. Reinforces self-efficacy and shows how far the user has come.
             .feature-share
               %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Easy Integration - Connect with 100+ tools via Genesys Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
+              = link_to "https://twitter.com/intent/tweet?text=Easy Integration - Connect with 100+ tools via ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
                 %i.bi-twitter-x
               = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
                 %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from Genesys&body=Easy Integration - Connect with 100+ tools via Genesys Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Easy Integration - Connect with 100+ tools via ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
         .col-md-6.col-lg-4
           .feature-card
             .feature-icon
               %i.bi-people
-            %h3.feature-title Team Collaboration
+            %h3.feature-title Buddy-Based Micro-Groups
             %p.feature-description
-              Work together in real-time with built-in collaboration tools, comments, and shared workspaces.
+              Small, focused groups for strong social support. Built-in virality: inviting friends and flatmates grows the product organically.
             .feature-share
               %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Team Collaboration - Real-time collaboration with Genesys Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
+              = link_to "https://twitter.com/intent/tweet?text=Team Collaboration - Real-time collaboration with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
                 %i.bi-twitter-x
               = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
                 %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from Genesys&body=Team Collaboration - Real-time collaboration with Genesys Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Team Collaboration - Real-time collaboration with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
         .col-md-6.col-lg-4
           .feature-card
             .feature-icon
               %i.bi-robot
-            %h3.feature-title AI Automation
+            %h3.feature-title Social, not solitary
             %p.feature-description
-              Leverage machine learning to automate repetitive tasks and predict outcomes with unprecedented accuracy.
+              Social media–style comments, encouragement, and reactions keep users engaged.
             .feature-share
               %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=AI Automation - Machine learning powered workflows with Genesys Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
+              = link_to "https://twitter.com/intent/tweet?text=AI Automation - Machine learning powered workflows with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
                 %i.bi-twitter-x
               = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
                 %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from Genesys&body=AI Automation - Machine learning powered workflows with Genesys Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=AI Automation - Machine learning powered workflows with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
   / Stats Section
@@ -176,9 +176,9 @@
         %span.section-badge
           %i.bi-chat-quote-fill
           Testimonials
-        %h2.section-title Loved by Teams Worldwide
+        %h2.section-title Powered by community, not willpower
         %p.section-subtitle
-          See what our customers have to say about their experience with Genesys.
+          Once micro-communities form, the software becomes socially indispensable.
 
       .row.g-4
         .col-md-6.col-lg-4
@@ -190,7 +190,7 @@
               %i.bi-star-fill
               %i.bi-star-fill
             %p.testimonial-text
-              "Genesys has completely transformed how our team works. We've seen a 40% increase in productivity since switching."
+              "ResetLoop has completely transformed how our team works. We've seen a 40% increase in productivity since switching."
             .testimonial-author
               .author-avatar SM
               .author-info
@@ -236,82 +236,74 @@
         %span.section-badge
           %i.bi-tag-fill
           Pricing
-        %h2.section-title Simple, Transparent Pricing
+        %h2.section-title Start free. Grow with your group.
         %p.section-subtitle
-          Choose the plan that fits your needs. No hidden fees, cancel anytime.
+          Clear plans for individuals, teams, and communities.
 
       .row.g-4.justify-content-center
         .col-md-6.col-lg-4
           .pricing-card
-            %h3.pricing-name Starter
-            %p.pricing-description Perfect for individuals and small projects
+            %h3.pricing-name Free
+            %p.pricing-description Perfect for trying the app with a close group
             .pricing-price
-              %span.price-amount $19
+              %span.price-amount £0
               %span.price-period /month
             %ul.pricing-features
               %li
                 %i.bi-check-circle-fill.check-icon
-                Up to 5 projects
+                Groups up to 5 members
               %li
                 %i.bi-check-circle-fill.check-icon
-                Basic analytics
+                7-day logs
               %li
                 %i.bi-check-circle-fill.check-icon
-                Email support
-              %li
-                %i.bi-check-circle-fill.check-icon
-                1GB storage
+                No leaderboard
             = link_to 'Get Started', '#', class: 'btn btn-outline-amber pricing-cta'
 
         .col-md-6.col-lg-4
           .pricing-card.featured
             %span.pricing-badge Most Popular
             %h3.pricing-name Professional
-            %p.pricing-description Ideal for growing teams and businesses
+            %p.pricing-description Ideal for committed friend groups, small teams, or societies
             .pricing-price
-              %span.price-amount $49
-              %span.price-period /month
+              %span.price-amount £13/£140
+              %span.price-period /month/year
             %ul.pricing-features
               %li
                 %i.bi-check-circle-fill.check-icon
-                Unlimited projects
+                Groups up to 20 members
               %li
                 %i.bi-check-circle-fill.check-icon
-                Advanced analytics
+                90-day logs
               %li
                 %i.bi-check-circle-fill.check-icon
-                Priority support
+                Up to 3 leaderboards
               %li
                 %i.bi-check-circle-fill.check-icon
-                25GB storage
-              %li
-                %i.bi-check-circle-fill.check-icon
-                API access
+                Team support
+
             = link_to 'Get Started', '#', class: 'btn btn-primary-amber pricing-cta'
 
         .col-md-6.col-lg-4
           .pricing-card
             %h3.pricing-name Enterprise
-            %p.pricing-description For large organizations with custom needs
+            %p.pricing-description Great for companies, clubs, and larger communities
             .pricing-price
-              %span.price-amount $99
-              %span.price-period /month
+              %span.price-amount £25/£270
+              %span.price-period /month/year
             %ul.pricing-features
               %li
                 %i.bi-check-circle-fill.check-icon
-                Everything in Pro
+                Groups up to 100 members
               %li
                 %i.bi-check-circle-fill.check-icon
-                Custom integrations
+                365-day logs
               %li
                 %i.bi-check-circle-fill.check-icon
-                Dedicated support
+                Unlimited leaderboards
               %li
                 %i.bi-check-circle-fill.check-icon
-                Unlimited storage
-              %li
-                %i.bi-check-circle-fill.check-icon
-                SLA guarantee
+                Priority team support
             = link_to 'Contact Sales', '#', class: 'btn btn-outline-amber pricing-cta'
 
   / FAQ Section
@@ -323,57 +315,76 @@
           FAQ
         %h2.section-title Frequently Asked Questions
         %p.section-subtitle
-          Find answers to common questions about Genesys and how it can help your team.
+          Find answers to common questions about ResetLoop and how it can help your team.
 
       .accordion.faq-accordion#faqAccordion
         .accordion-item
           %h2.accordion-header#faqHead1
             %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              How do I get started with Genesys?
+              How do I get started with ResetLoop?
           #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
             .accordion-body
               Getting started is easy! Simply sign up for a free trial, and you'll have access to all features for 14 days. Our onboarding wizard will guide you through setting up your first project in minutes.
 
         .accordion-item
-          %h2.accordion-header#faqHead2
-            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse2' }, aria: { expanded: 'false', controls: 'faqCollapse2' } }
-              Can I integrate Genesys with my existing tools?
-          #faqCollapse2.accordion-collapse.collapse{ aria: { labelledby: 'faqHead2' }, data: { bs_parent: '#faqAccordion' } }
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              Do I need lots of time to use this?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
             .accordion-body
-              Absolutely! Genesys integrates with over 100 popular tools including Slack, Microsoft Teams, Jira, GitHub, and many more. Our API also allows for custom integrations to fit your specific needs.
+              No. ResetLoop is designed around small, fast actions and 5-second check-ins. It's built for busy people who want to stay consistent without spending hours on tracking.
 
         .accordion-item
-          %h2.accordion-header#faqHead3
-            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse3' }, aria: { expanded: 'false', controls: 'faqCollapse3' } }
-              Is my data secure with Genesys?
-          #faqCollapse3.accordion-collapse.collapse{ aria: { labelledby: 'faqHead3' }, data: { bs_parent: '#faqAccordion' } }
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              What happens if I break my streak?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
             .accordion-body
-              Security is our top priority. We use bank-grade 256-bit encryption, are SOC 2 Type II certified, and comply with GDPR, HIPAA, and other major regulations. Your data is backed up in real-time across multiple secure data centers.
+              The Reset Mechanic helps you acknowledge it, shrink your goals, and build a fresh restart plan instead of starting from scratch. We track reset recovery as a positive metric - it's part of the journey, not a failure.
 
         .accordion-item
-          %h2.accordion-header#faqHead4
-            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse4' }, aria: { expanded: 'false', controls: 'faqCollapse4' } }
-              What happens when my trial ends?
-          #faqCollapse4.accordion-collapse.collapse{ aria: { labelledby: 'faqHead4' }, data: { bs_parent: '#faqAccordion' } }
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              Is this just another habit tracker?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
             .accordion-body
-              When your trial ends, you can choose a plan that fits your needs. All your data and projects will be preserved. If you decide not to continue, your data will be stored for 30 days before being securely deleted.
+              No. It focuses on emotional accountability, social groups, and guilt-free resets, not just data. We replace invasive tracking with low-friction social confirmation and community support.
 
         .accordion-item
-          %h2.accordion-header#faqHead5
-            %button.accordion-button.collapsed{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse5' }, aria: { expanded: 'false', controls: 'faqCollapse5' } }
-              Do you offer refunds?
-          #faqCollapse5.accordion-collapse.collapse{ aria: { labelledby: 'faqHead5' }, data: { bs_parent: '#faqAccordion' } }
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              Can I use this with my friends and team?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
             .accordion-body
-              Yes, we offer a 30-day money-back guarantee on all plans. If you're not satisfied with Genesys for any reason, simply contact our support team within 30 days for a full refund.
+              Yes. The app is built around micro-groups and has plans for individuals, friend groups, and businesses. You can create groups with flatmates, colleagues, or workout buddies.
+              
+
+        .accordion-item
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              What kind of habits can I track?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              Any health and wellbeing habits: movement, exercise, stretching, sleep, meditation, journaling, hydration, or any other micro-habits that support your goals. The focus is on small, realistic actions.
+              
+
+        .accordion-item
+          %h2.accordion-header#faqHead1
+            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
+              How does social accountability work?
+          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
+            .accordion-body
+              You form small groups with a simple charter - an agreement on what you're doing and how often. Members share quick check-ins (photos, voice notes) and can comment, react, and encourage each other like a supportive social network.
+              
 
   / CTA Section
   %section.cta-section.text-center
     .container
-      %h2.cta-title Ready to Get Started?
+      %h2.cta-title Ready to build habits that actually stick?
       %p.cta-subtitle
-        Join thousands of teams already using Genesys to transform their workflows.
+        Join ResetLoop today and start your journey toward consistent, guilt-free progress with a supportive community.
       = link_to '#', class: 'btn btn-cta' do
-        Start Your Free Trial
+        Start For Free
         %i.bi-arrow-right.ms-2
 
   / Footer
@@ -384,7 +395,7 @@
           .footer-brand
             .footer-logo
               %span{ style: 'font-size: 1.5rem; font-weight: 700;' }
-                %span{ style: 'color: #f59e0b;' } Genesys
+                %span{ style: 'color: #f59e0b;' } ResetLoop
                 Project
             %p.footer-description
               Empowering teams to work smarter, not harder. The all-in-one platform for modern workflows.
@@ -427,12 +438,12 @@
 
       .footer-bottom
         %p.footer-copyright
-          © #{Date.current.year} Genesys Project. All rights reserved.
+          © #{Date.current.year} ResetLoop Project. All rights reserved.
         .footer-social
           %span.share-label Share:
-          = link_to "https://twitter.com/intent/tweet?text=Check out Genesys Project - Transform your workflow with cutting-edge tools!&url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer', aria: { label: 'Share on X (Twitter)' } do
+          = link_to "https://twitter.com/intent/tweet?text=Check out ResetLoop Project - Transform your workflow with cutting-edge tools!&url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer', aria: { label: 'Share on X (Twitter)' } do
             %i.bi-twitter-x
           = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer', aria: { label: 'Share on LinkedIn' } do
             %i.bi-linkedin
-          = link_to "mailto:?subject=Check out Genesys Project&body=I found this amazing platform that transforms workflows. Check it out: #{request.original_url}", aria: { label: 'Share via Email' } do
+          = link_to "mailto:?subject=Check out ResetLoop Project&body=I found this amazing platform that transforms workflows. Check it out: #{request.original_url}", aria: { label: 'Share via Email' } do
             %i.bi-envelope-fill
