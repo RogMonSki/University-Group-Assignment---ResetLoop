@@ -14,4 +14,12 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "pages#home"
+
+  # config/routes.rb
+  resources :faqs, only: [:index, :new, :create] do
+    post :increment_click, on: :member
+  end
+
 end
+
+

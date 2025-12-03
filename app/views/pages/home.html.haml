@@ -306,7 +306,6 @@
                 Priority team support
             = link_to 'Contact Sales', '#', class: 'btn btn-outline-amber pricing-cta'
 
-  / FAQ Section
   %section#faq.faq-section
     .container
       .text-center.mb-5
@@ -314,68 +313,59 @@
           %i.bi-question-circle-fill
           FAQ
         %h2.section-title Frequently Asked Questions
-        %p.section-subtitle
-          Find answers to common questions about ResetLoop and how it can help your team.
+        %p.section-subtitle Find answers to common questions.
 
       .accordion.faq-accordion#faqAccordion
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              How do I get started with ResetLoop?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              Getting started is easy! Simply sign up for a free trial, and you'll have access to all features for 14 days. Our onboarding wizard will guide you through setting up your first project in minutes.
+        - if @faqs.present?
+          - @faqs.each_with_index do |faq, index|
+            .accordion-item
+              %h2.accordion-header{id: "faqHead#{index}"}
+                %button.accordion-button.collapsed{
+                  type: :button,
+                  data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{index}" },
+                  aria: { expanded: 'false', controls: "faqCollapse#{index}" }
+                }
+                  = faq.question
 
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              Do I need lots of time to use this?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              No. ResetLoop is designed around small, fast actions and 5-second check-ins. It's built for busy people who want to stay consistent without spending hours on tracking.
+              %div{
+                id: "faqCollapse#{index}",
+                class: "accordion-collapse collapse",
+                aria: { labelledby: "faqHead#{index}" },
+                data: { bs_parent: "#faqAccordion" }
+              }
+                .accordion-body
+                  = faq.answer
+        - else
+          %p No FAQs found.
 
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              What happens if I break my streak?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              The Reset Mechanic helps you acknowledge it, shrink your goals, and build a fresh restart plan instead of starting from scratch. We track reset recovery as a positive metric - it's part of the journey, not a failure.
+  
+  .section.my-5
+    .container
+      .row.justify-content-center
+        .col-lg-8.col-xl-6
+          .card.shadow-sm
+            .card-body.p-4
+              %h2.mb-4.text-center Submit a Question
+              = form_with model: @faq, url: faqs_path, local: true do |f|
+                - if @faq.errors.any?
+                  .alert.alert-danger
+                    %h4= "#{pluralize(@faq.errors.count, "error")} prevented this question from being submitted:"
+                    %ul
+                      - @faq.errors.full_messages.each do |msg|
+                        %li= msg
 
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              Is this just another habit tracker?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              No. It focuses on emotional accountability, social groups, and guilt-free resets, not just data. We replace invasive tracking with low-friction social confirmation and community support.
+                .mb-3
+                  = f.label :email, class: "form-label"
+                  = f.email_field :email, class: "form-control", placeholder: "Your email", required: true
 
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              Can I use this with my friends and team?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              Yes. The app is built around micro-groups and has plans for individuals, friend groups, and businesses. You can create groups with flatmates, colleagues, or workout buddies.
-              
+                .mb-3
+                  = f.label :question, class: "form-label"
+                  = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type your question here...", required: true
 
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              What kind of habits can I track?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              Any health and wellbeing habits: movement, exercise, stretching, sleep, meditation, journaling, hydration, or any other micro-habits that support your goals. The focus is on small, realistic actions.
-              
+                .d-grid
+                  = f.submit "Submit Question", class: "btn btn-primary-amber"
 
-        .accordion-item
-          %h2.accordion-header#faqHead1
-            %button.accordion-button{ type: :button, data: { bs_toggle: :collapse, bs_target: '#faqCollapse1' }, aria: { expanded: 'true', controls: 'faqCollapse1' } }
-              How does social accountability work?
-          #faqCollapse1.accordion-collapse.collapse.show{ aria: { labelledby: 'faqHead1' }, data: { bs_parent: '#faqAccordion' } }
-            .accordion-body
-              You form small groups with a simple charter - an agreement on what you're doing and how often. Members share quick check-ins (photos, voice notes) and can comment, react, and encourage each other like a supportive social network.
-              
+  .mb-5
 
   / CTA Section
   %section.cta-section.text-center

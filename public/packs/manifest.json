@@ -9,7 +9,7 @@
         "js": [
           "/packs/js/runtime.js",
           "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
-          "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js",
+          "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js",
           "/packs/js/application.js"
         ]
       }
@@ -31,8 +31,8 @@
   "js/application.js.map": "/packs/js/application.js.map",
   "js/runtime.js.map": "/packs/js/runtime.js.map",
   "js/styles.js.map": "/packs/js/styles.js.map",
-  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js": "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js",
-  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js.map": "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js.map",
+  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js": "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js",
+  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js.map": "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js.map",
   "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
   "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map",
   "runtime.js": "/packs/js/runtime.js",
