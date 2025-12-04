@@ -307,37 +307,36 @@
             = link_to 'Contact Sales', '#', class: 'btn btn-outline-amber pricing-cta'
 
   %section#faq.faq-section
-    .container
-      .text-center.mb-5
-        %span.section-badge
-          %i.bi-question-circle-fill
-          FAQ
-        %h2.section-title Frequently Asked Questions
-        %p.section-subtitle Find answers to common questions.
+  .container
+    .text-center.mb-5
+      %span.section-badge
+        %i.bi-question-circle-fill
+        FAQ
+      %h2.section-title Frequently Asked Questions
+      %p.section-subtitle Find answers to common questions.
 
-      .accordion.faq-accordion#faqAccordion
-        - if @faqs.present?
-          - @faqs.each_with_index do |faq, index|
-            .accordion-item
-              %h2.accordion-header{id: "faqHead#{index}"}
-                %button.accordion-button.collapsed{
-                  type: :button,
-                  data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{index}" },
-                  aria: { expanded: 'false', controls: "faqCollapse#{index}" }
-                }
-                  = faq.question
-
-              %div{
-                id: "faqCollapse#{index}",
-                class: "accordion-collapse collapse",
-                aria: { labelledby: "faqHead#{index}" },
-                data: { bs_parent: "#faqAccordion" }
+    .accordion.faq-accordion#faqAccordion
+      - if @faqs.present?
+        - @faqs.each_with_index do |faq, index|
+          .accordion-item{ data: { faq_id: faq.id } }
+            %h2.accordion-header{id: "faqHead#{index}"}
+              %button.accordion-button.collapsed{
+                type: :button,
+                data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{index}" },
+                aria: { expanded: 'false', controls: "faqCollapse#{index}" }
               }
-                .accordion-body
-                  = faq.answer
-        - else
-          %p No FAQs found.
+                = faq.question
 
+            %div{
+              id: "faqCollapse#{index}",
+              class: "accordion-collapse collapse",
+              aria: { labelledby: "faqHead#{index}" },
+              data: { bs_parent: "#faqAccordion" }
+            }
+              .accordion-body
+                = faq.answer
+      - else
+        %p.text-center.text-muted No FAQs available yet.
   
   .section.my-5
     .container
