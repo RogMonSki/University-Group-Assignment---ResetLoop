@@ -1,0 +1,70 @@
+class FaqsController < ApplicationController
+  before_action :authenticate_user!, only: [:update, :toggle_visibility, :destroy]
+  before_action :require_admin, only: [:update, :toggle_visibility, :destroy]
+  before_action :set_faq, only: [:update, :toggle_visibility, :destroy]
+
+  def index
+    @faqs = Faq.where(visible: true).order(:id)
+  end
+
+  def increment_click
+    faq = Faq.find(params[:id])
+    faq.increment!(:clicks)
+    head :ok
+  end
+
+  def new
+    @faq = Faq.new
+  end
+
+  def create
+    @faq = Faq.new(faq_params)
+    @faq.visible = false
+
+    if @faq.save
+      redirect_to root_path, notice: "Your question has been submitted for review!"
+    else
+      flash.now[:alert] = "Please fix the errors below."
+      render :new
+    end
+  end
+
+  def update
+    if @faq.update(faq_update_params)
+      redirect_to dashboard_admin_path, notice: 'FAQ updated successfully.'
+    else
+      flash[:alert] = 'Error updating FAQ.'
+      redirect_to dashboard_admin_path
+    end
+  end
+
+  def toggle_visibility
+    @faq.update(visible: !@faq.visible)
+    redirect_to dashboard_admin_path, notice: "FAQ #{@faq.visible? ? 'published' : 'unpublished'}."
+  end
+
+  def destroy
+    @faq.destroy
+    redirect_to dashboard_admin_path, notice: 'FAQ deleted successfully.'
+  end
+
+  private
+
+  def set_faq
+    @faq = Faq.find(params[:id])
+  end
+
+  def faq_params
+    params.require(:faq).permit(:email, :question)
+  end
+
+  def faq_update_params
+    params.require(:faq).permit(:question, :answer, :visible)
+  end
+
+  def require_admin
+    unless current_user&.admin?
+      redirect_to root_path, alert: 'Access denied.'
+    end
+  end
+end

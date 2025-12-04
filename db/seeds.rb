@@ -6,6 +6,12 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
+puts "Clearing old data..."
+User.delete_all
+Faq.delete_all
+puts "Old data cleared."
+
+
 # Sample users for each role
 puts "Creating sample users..."
 
@@ -31,3 +37,66 @@ customer.save!
 puts "  Created customer: #{customer.email}"
 
 puts "Done! Sample users created with password: password123"
+
+
+puts "Creating sample FAQs..."
+
+faqs = [
+  {
+    email: 'admin@example.com',
+    question: 'How do I get started with ResetLoop?',
+    answer: 'Getting started is easy! Simply sign up for a free trial, and you will have access to all features for 14 days. Our onboarding wizard will guide you through setting up your first project in minutes.',
+    visible: true,
+    clicks: 0
+  },
+  {
+    email: 'admin@example.com',
+    question: 'Do I need lots of time to use this?',
+    answer: 'No. ResetLoop is designed around small, fast actions and 5-second check-ins.',
+    visible: true,
+    clicks: 0
+  },
+  {
+    email: 'admin@example.com',
+    question: 'What happens if I break my streak?',
+    answer: 'The Reset Mechanic helps you acknowledge it, shrink your goals, and build a fresh restart plan instead of starting from scratch.',
+    visible: true,
+    clicks: 0
+  },
+  {
+    email: 'admin@example.com',
+    question: 'Is this just another habit tracker?',
+    answer: 'No. It focuses on emotional accountability, social groups, and guilt-free resets.',
+    visible: true,
+    clicks: 0
+  },
+  {
+    email: 'admin@example.com',
+    question: 'Can I use this with my friends and team?',
+    answer: 'Yes. The app is built around micro-groups.',
+    visible: true,
+    clicks: 0
+  },
+  {
+    email: 'admin@example.com',
+    question: 'What kind of habits can I track?',
+    answer: 'Any health and wellbeing habits such as movement, stretching, sleep, or hydration.',
+    visible: true,
+    clicks: 0
+  },
+  {
+    email: 'admin@example.com',
+    question: 'How does social accountability work?',
+    answer: 'You form small groups with a simple charter and share quick check-ins.',
+    visible: true,
+    clicks: 0
+  }
+]
+
+faqs.each do |faq_attrs|
+  faq = Faq.find_or_initialize_by(question: faq_attrs[:question])
+  faq.update!(faq_attrs)
+  puts "  Created/updated FAQ: #{faq.question}"
+end
+
+puts "Done! Sample FAQs created."
