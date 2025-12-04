@@ -15,7 +15,6 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "pages#home"
 
-  # FAQs - public routes + admin management
   resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
     member do
       post :increment_click
