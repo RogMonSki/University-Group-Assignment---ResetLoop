@@ -15,11 +15,12 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "pages#home"
 
-  # config/routes.rb
-  resources :faqs, only: [:index, :new, :create] do
-    post :increment_click, on: :member
+  # FAQs - public routes + admin management
+  resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
+    member do
+      post :increment_click
+      patch :toggle_visibility
+    end
   end
 
 end
-
-

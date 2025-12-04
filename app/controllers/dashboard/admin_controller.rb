@@ -9,7 +9,8 @@ module Dashboard
       @users = User.all
       # TODO: Load registrations when model is implemented
       # @registrations = Registration.all
-      # TODO: Load questions when model is implemented
+      @pending_faqs = Faq.where(visible: false).order(:id)
+      @visible_faqs = Faq.where(visible: true).order(:id)
       # @questions = Question.all
       # TODO: Load reviews when model is implemented
       # @reviews = Review.all
