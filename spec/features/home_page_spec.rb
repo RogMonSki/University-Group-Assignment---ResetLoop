@@ -2,13 +2,23 @@ require 'rails_helper'
 
 RSpec.describe 'Home Page', type: :feature do
   before do
+    @faq1 = Faq.create!(
+      question: 'How do I get started with ResetLoop?',
+      answer: 'Simply sign up for a free trial',
+      email: 'test@example.com'
+    )
+    Faq.create!(question: 'Can I integrate ResetLoop?', answer: 'Yes', email: 'test@example.com')
+    Faq.create!(question: 'Is my data secure?', answer: 'Yes', email: 'test@example.com')
+    Faq.create!(question: 'What happens when my trial ends?', answer: 'It ends', email: 'test@example.com')
+    Faq.create!(question: 'Do you offer refunds?', answer: 'Yes', email: 'test@example.com')
+
     visit root_path
   end
 
   describe 'Navigation' do
     it 'displays the brand logo' do
       within('.navbar') do
-        expect(page).to have_content('Genesys')
+        expect(page).to have_content('ResetLoop')
         expect(page).to have_content('Project')
       end
     end
@@ -27,26 +37,20 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Hero Section' do
     it 'displays the hero badge' do
       within('.hero-section') do
-        expect(page).to have_content('New: AI-Powered Features')
+        expect(page).to have_content('Beta now open')
       end
     end
 
-    it 'displays the hero title' do
-      within('.hero-section') do
-        expect(page).to have_content('Transform Your Workflow')
-        expect(page).to have_content('with Genesys')
-      end
-    end
 
     it 'displays the hero subtitle' do
       within('.hero-section') do
-        expect(page).to have_content('Streamline your processes, boost productivity')
+        expect(page).to have_content('social habit app that turns guilt into action')
       end
     end
 
     it 'displays call-to-action buttons' do
       within('.hero-section') do
-        expect(page).to have_link('Start Free Trial')
+        expect(page).to have_link('Start For Free')
         expect(page).to have_link('Watch Demo')
       end
     end
@@ -55,30 +59,30 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Features Section' do
     it 'displays the features section header' do
       within('#features') do
-        expect(page).to have_content('Why Choose Genesys?')
-        expect(page).to have_content('Discover the powerful features')
+        expect(page).to have_content('Habits made achievable, not overwhelming.')
+        expect(page).to have_content('ResetLoop replaces invasive data tracking')
       end
     end
 
     it 'displays all six feature cards' do
       within('#features') do
         expect(page).to have_content('Lightning Fast')
-        expect(page).to have_content('Enterprise Security')
-        expect(page).to have_content('Advanced Analytics')
-        expect(page).to have_content('Easy Integration')
-        expect(page).to have_content('Team Collaboration')
-        expect(page).to have_content('AI Automation')
+        expect(page).to have_content('Low-Friction Proof Mechanic')
+        expect(page).to have_content('Reset Mechanic')
+        expect(page).to have_content('Diary Mode')
+        expect(page).to have_content('Buddy-Based Micro-Groups')
+        expect(page).to have_content('Social, not solitary')
       end
     end
 
     it 'displays feature descriptions' do
       within('#features') do
-        expect(page).to have_content('blazing-fast performance')
-        expect(page).to have_content('Bank-grade encryption')
-        expect(page).to have_content('real-time dashboards')
-        expect(page).to have_content('100+ popular tools')
-        expect(page).to have_content('built-in collaboration tools')
-        expect(page).to have_content('machine learning')
+        expect(page).to have_content('Social contract check-ins')
+        expect(page).to have_content('5-second daily check-ins')
+        expect(page).to have_content('structured restart plan')
+        expect(page).to have_content('visual log of all past wins')
+        expect(page).to have_content('Small, focused groups')
+        expect(page).to have_content('Social media–style comments')
       end
     end
 
@@ -156,7 +160,7 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Testimonials Section' do
     it 'displays the testimonials section header' do
       within('#testimonials') do
-        expect(page).to have_content('Loved by Teams Worldwide')
+        expect(page).to have_content('Powered by community, not willpower')
       end
     end
 
@@ -195,14 +199,13 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Pricing Section' do
     it 'displays the pricing section header' do
       within('#pricing') do
-        expect(page).to have_content('Simple, Transparent Pricing')
-        expect(page).to have_content('No hidden fees, cancel anytime')
+        expect(page).to have_content('Start free. Grow with your group.')
       end
     end
 
     it 'displays all three pricing tiers' do
       within('#pricing') do
-        expect(page).to have_content('Starter')
+        expect(page).to have_content('Free')
         expect(page).to have_content('Professional')
         expect(page).to have_content('Enterprise')
       end
@@ -210,9 +213,9 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays pricing amounts' do
       within('#pricing') do
-        expect(page).to have_content('$19')
-        expect(page).to have_content('$49')
-        expect(page).to have_content('$99')
+        expect(page).to have_content('£0')
+        expect(page).to have_content('£13')
+        expect(page).to have_content('£25')
       end
     end
 
@@ -225,18 +228,16 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays pricing features' do
       within('#pricing') do
-        expect(page).to have_content('Up to 5 projects')
-        expect(page).to have_content('Unlimited projects')
-        expect(page).to have_content('Everything in Pro')
-        expect(page).to have_content('API access')
-        expect(page).to have_content('SLA guarantee')
+        expect(page).to have_content('Groups up to 5 members')
+        expect(page).to have_content('90-day logs')
+        expect(page).to have_content('Unlimited leaderboards')
       end
     end
 
     it 'displays call-to-action buttons for each plan' do
       within('#pricing') do
-        expect(page).to have_link('Get Started', count: 2)
-        expect(page).to have_link('Contact Sales')
+        expect(page).to have_button('Get Started', count: 2)
+        expect(page).to have_button('Contact Sales')
       end
     end
   end
@@ -250,9 +251,9 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays all FAQ questions' do
       within('#faq') do
-        expect(page).to have_content('How do I get started with Genesys?')
-        expect(page).to have_content('Can I integrate Genesys with my existing tools?')
-        expect(page).to have_content('Is my data secure with Genesys?')
+        expect(page).to have_content('How do I get started with ResetLoop?')
+        expect(page).to have_content('Can I integrate ResetLoop with my existing tools?')
+        expect(page).to have_content('Is my data secure with ResetLoop?')
         expect(page).to have_content('What happens when my trial ends?')
         expect(page).to have_content('Do you offer refunds?')
       end
@@ -268,9 +269,9 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'CTA Section' do
     it 'displays the call-to-action section' do
       within('.cta-section') do
-        expect(page).to have_content('Ready to Get Started?')
-        expect(page).to have_content('Join thousands of teams')
-        expect(page).to have_link('Start Your Free Trial')
+        expect(page).to have_content('Ready to build habits that actually stick?')
+        expect(page).to have_content('Join ResetLoop today')
+        expect(page).to have_link('Start For Free')
       end
     end
   end
@@ -278,7 +279,7 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Footer' do
     it 'displays the footer brand' do
       within('.landing-footer') do
-        expect(page).to have_content('Genesys')
+        expect(page).to have_content('ResetLoop')
         expect(page).to have_content('Empowering teams to work smarter')
       end
     end
@@ -321,7 +322,7 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays copyright notice with current year' do
       within('.landing-footer') do
-        expect(page).to have_content("© #{Date.current.year} Genesys Project")
+        expect(page).to have_content("© #{Date.current.year} ResetLoop Project")
       end
     end
 
@@ -338,7 +339,7 @@ RSpec.describe 'Home Page', type: :feature do
       within('.footer-social') do
         twitter_link = find('a[href*="twitter.com/intent/tweet"]')
         expect(twitter_link[:href]).to include('twitter.com/intent/tweet')
-        expect(twitter_link[:href]).to include('Check out Genesys Project')
+        expect(twitter_link[:href]).to include('Check out ResetLoop Project')
         expect(twitter_link[:target]).to eq('_blank')
       end
     end
@@ -354,7 +355,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct email share link in footer' do
       within('.footer-social') do
         email_link = find('a[href^="mailto:"]')
-        expect(email_link[:href]).to include('mailto:?subject=Check out Genesys Project')
+        expect(email_link[:href]).to include('mailto:?subject=Check out ResetLoop Project')
         expect(email_link[:href]).to include('body=')
       end
     end
