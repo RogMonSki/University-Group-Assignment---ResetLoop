@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_03_133240) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_05_134749) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,12 +42,37 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_03_133240) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "delayed_jobs", force: :cascade do |t|
+    t.integer "priority", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "handler", null: false
+    t.text "last_error"
+    t.datetime "run_at"
+    t.datetime "locked_at"
+    t.datetime "failed_at"
+    t.string "locked_by"
+    t.string "queue"
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.index ["priority", "run_at"], name: "delayed_jobs_priority"
+  end
+
   create_table "faq", force: :cascade do |t|
     t.string "email", null: false
     t.text "question", null: false
     t.text "answer", default: ""
     t.boolean "visible", default: true
     t.integer "clicks", default: 0
+  end
+
+  create_table "pricing_interests", force: :cascade do |t|
+    t.string "plan"
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_pricing_interests_on_created_at"
+    t.index ["plan"], name: "index_pricing_interests_on_plan"
   end
 
   create_table "reviews", force: :cascade do |t|
