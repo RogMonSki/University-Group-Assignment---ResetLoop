@@ -3,7 +3,7 @@
 module Dashboard
   class UsersController < ApplicationController
     before_action :authenticate_user!
-    before_action :set_user, only: [:destroy]
+    before_action :set_user, only: [:edit, :update, :destroy]
 
     def new
       authorize! :create, User
@@ -21,6 +21,20 @@ module Dashboard
       end
     end
 
+    def edit
+      authorize! :update, @user
+    end
+
+    def update
+      authorize! :update, @user
+
+      if @user.update(user_params_for_update)
+        redirect_to dashboard_admin_path, notice: 'User was successfully updated.'
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
     def destroy
       authorize! :destroy, @user
       @user.destroy
@@ -35,6 +49,15 @@ module Dashboard
 
     def user_params
       params.require(:user).permit(:email, :password, :password_confirmation, :role)
+    end
+
+    def user_params_for_update
+      permitted = params.require(:user).permit(:email, :password, :password_confirmation, :role)
+      if permitted[:password].blank? && permitted[:password_confirmation].blank?
+        permitted.except(:password, :password_confirmation)
+      else
+        permitted
+      end
     end
   end
 end

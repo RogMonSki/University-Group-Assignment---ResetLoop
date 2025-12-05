@@ -279,4 +279,201 @@ RSpec.describe 'Dashboard::Users', type: :request do
       end
     end
   end
+
+  describe 'GET /dashboard/users/:id/edit' do
+    let!(:user_to_edit) { create(:user, :customer, email: 'editable@example.com') }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'denies access and redirects to root' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context 'when logged in as manager' do
+      let(:manager) { create(:user, :manager) }
+
+      before { sign_in manager }
+
+      it 'denies access and redirects to root' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'returns a successful response' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'renders the edit user form' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response.body).to include('Edit User')
+      end
+
+      it 'displays the user email in the form' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response.body).to include('editable@example.com')
+      end
+
+      it 'displays email field' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response.body).to include('Email')
+      end
+
+      it 'displays password field' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response.body).to include('Password')
+      end
+
+      it 'displays role dropdown' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response.body).to include('Role')
+      end
+
+      it 'shows hint about leaving password blank' do
+        get edit_dashboard_user_path(user_to_edit)
+        expect(response.body).to include('Leave blank to keep current password')
+      end
+    end
+  end
+
+  describe 'PATCH /dashboard/users/:id' do
+    let!(:user_to_update) { create(:user, :customer, email: 'original@example.com') }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it 'does not update the user' do
+        patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+        expect(user_to_update.reload.email).to eq('original@example.com')
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'denies access and redirects to root' do
+        patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not update the user' do
+        patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+        expect(user_to_update.reload.email).to eq('original@example.com')
+      end
+    end
+
+    context 'when logged in as manager' do
+      let(:manager) { create(:user, :manager) }
+
+      before { sign_in manager }
+
+      it 'denies access and redirects to root' do
+        patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not update the user' do
+        patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+        expect(user_to_update.reload.email).to eq('original@example.com')
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      context 'with valid parameters' do
+        it 'updates the user email' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+          expect(user_to_update.reload.email).to eq('updated@example.com')
+        end
+
+        it 'updates the user role' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'original@example.com', role: 'manager' } }
+          expect(user_to_update.reload.role).to eq('manager')
+        end
+
+        it 'redirects to admin dashboard' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+          expect(response).to redirect_to(dashboard_admin_path)
+        end
+
+        it 'sets a flash notice on success' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com' } }
+          expect(flash[:notice]).to eq('User was successfully updated.')
+        end
+
+        it 'updates password when provided' do
+          old_password = user_to_update.encrypted_password
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'original@example.com', password: 'newpassword123', password_confirmation: 'newpassword123' } }
+          expect(user_to_update.reload.encrypted_password).not_to eq(old_password)
+        end
+
+        it 'does not change password when left blank' do
+          old_password = user_to_update.encrypted_password
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com', password: '', password_confirmation: '' } }
+          expect(user_to_update.reload.encrypted_password).to eq(old_password)
+        end
+
+        it 'can update user to admin role' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'original@example.com', role: 'admin' } }
+          expect(user_to_update.reload.role).to eq('admin')
+        end
+      end
+
+      context 'with invalid parameters' do
+        it 'does not update user with blank email' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: '' } }
+          expect(user_to_update.reload.email).to eq('original@example.com')
+        end
+
+        it 'renders edit template when email is blank' do
+          patch dashboard_user_path(user_to_update), params: { user: { email: '' } }
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+
+        it 'does not update user with mismatched passwords' do
+          old_password = user_to_update.encrypted_password
+          patch dashboard_user_path(user_to_update), params: { user: { password: 'newpassword123', password_confirmation: 'different' } }
+          expect(user_to_update.reload.encrypted_password).to eq(old_password)
+        end
+
+        it 'does not update user with short password' do
+          old_password = user_to_update.encrypted_password
+          patch dashboard_user_path(user_to_update), params: { user: { password: '123', password_confirmation: '123' } }
+          expect(user_to_update.reload.encrypted_password).to eq(old_password)
+        end
+
+        it 'does not update user with duplicate email' do
+          create(:user, email: 'existing@example.com')
+          patch dashboard_user_path(user_to_update), params: { user: { email: 'existing@example.com' } }
+          expect(user_to_update.reload.email).to eq('original@example.com')
+        end
+      end
+    end
+  end
 end

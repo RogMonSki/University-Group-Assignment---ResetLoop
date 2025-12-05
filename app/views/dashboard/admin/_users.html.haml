@@ -17,7 +17,7 @@
                 Role: 
                 %span.badge{ class: role_badge_class(user.role) }= user.role.capitalize
             .user-actions
-              = link_to '#', class: 'btn btn-sm btn-outline-secondary me-1', title: 'Edit' do
+              = link_to edit_dashboard_user_path(user), class: 'btn btn-sm btn-outline-secondary me-1', title: 'Edit' do
                 %i.bi-pencil
               = button_to dashboard_user_path(user), method: :delete, class: 'btn btn-sm btn-outline-danger', title: 'Delete', form: { data: { turbo_confirm: "Are you sure you want to delete #{user.email}?" } } do
                 %i.bi-trash
