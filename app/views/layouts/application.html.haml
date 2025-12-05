@@ -21,17 +21,7 @@
     = javascript_pack_tag 'application'
 
   %body
-    %header.navbar.navbar-expand-lg.bg-light.mb-3
-      .container-fluid
-        = link_to '#', class: 'navbar-brand' do
-          = image_pack_tag 'images/logo.png', height: 40
-        %button.navbar-toggler{ type: :button, data: { bs_toggle: :collapse, bs_target: '#navbar-content' }, aria: { controls: 'navbar-content', expanded: 'false', label: 'Toggle navigation' } }
-          %span.navbar-toggler-icon
-        #navbar-content.navbar-collapse.collapse
-          %nav.navbar-nav
-            = link_to '/', class: 'active nav-link' do
-              %i.bi-house-fill
-              Home
+    = render 'layouts/navbar'
 
     - if flash.present?
       .container-fluid.flash-messages
@@ -40,10 +30,7 @@
           .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
 
     %main
-      .container-fluid
-        = yield
+      = yield
 
-    %footer
-      .container-fluid
-        .d-flex.p-3
-          Footer text
+    = render 'layouts/footer'
+    
