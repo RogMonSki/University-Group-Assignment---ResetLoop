@@ -18,7 +18,7 @@ RSpec.describe 'Admin Dashboard', type: :request do
 
       it 'denies access' do
         get dashboard_admin_path
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to redirect_to(root_path)
       end
     end
 
@@ -29,7 +29,7 @@ RSpec.describe 'Admin Dashboard', type: :request do
 
       it 'denies access' do
         get dashboard_admin_path
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to redirect_to(root_path)
       end
     end
 
