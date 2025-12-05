@@ -8,7 +8,7 @@
       "assets": {
         "js": [
           "/packs-test/js/runtime.js",
-          "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js",
+          "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js",
           "/packs-test/js/application.js"
         ]
       }
@@ -29,8 +29,8 @@
   "js/application.js.map": "/packs-test/js/application.js.map",
   "js/runtime.js.map": "/packs-test/js/runtime.js.map",
   "js/styles.js.map": "/packs-test/js/styles.js.map",
-  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js": "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js",
-  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js.map": "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js.js.map",
+  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js": "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js",
+  "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js.map": "/packs-test/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js.map",
   "runtime.js": "/packs-test/js/runtime.js",
   "static/images/logo.png": "/packs-test/static/images/logo-e354eeb1b79dfbb2ace8.png",
   "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a",
