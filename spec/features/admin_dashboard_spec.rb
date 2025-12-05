@@ -66,12 +66,12 @@ RSpec.describe 'Admin Dashboard', type: :feature, js: true do
   describe 'questions section' do
     it 'displays the questions card' do
       within('.admin-dashboard') do
-        expect(page).to have_content('Questions')
+        expect(page).to have_content('FAQ Management')
       end
     end
 
     it 'displays placeholder text' do
-      expect(page).to have_content('Submitted questions will appear here')
+      expect(page).to have_content('Questions submitted by users will appear here for review')
     end
   end
 

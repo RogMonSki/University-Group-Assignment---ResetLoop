@@ -1,4 +1,3 @@
--# app/views/layouts/_navbar.html.haml
 %nav.navbar.navbar-expand-lg.landing-navbar.sticky-top
   .container
     = link_to root_path, class: 'navbar-brand' do
@@ -16,5 +15,18 @@
           = link_to 'Pricing', '#pricing', class: 'nav-link'
         %li.nav-item
           = link_to 'FAQ', '#faq', class: 'nav-link'
-        %li.nav-item.ms-lg-3
-          = link_to 'Get Started', '/dashboard', class: 'btn btn-primary-amber'
+
+        - if user_signed_in?
+          - if current_user.privileged?
+            %li.nav-item.ms-lg-3
+              = link_to 'Customer Dashboard', '/dashboard', class: 'btn btn-primary-amber'
+          - else
+            %li.nav-item.ms-lg-3
+              = link_to 'Dashboard', '/dashboard', class: 'btn btn-primary-amber'
+          %li.nav-item.ms-lg-3
+            = button_to destroy_user_session_path, class: 'btn btn-primary-amber', method: :delete do
+              Sign out
+        - else
+          %li.nav-item.ms-lg-3
+            = link_to 'Get Started', '/dashboard', class: 'btn btn-primary-amber'
+  
