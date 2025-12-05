@@ -1,0 +1,39 @@
+require "rails_helper"
+
+RSpec.feature "Pricing interest tracking", type: :feature, js: true do
+  scenario "user clicks the Free plan CTA" do
+    visit root_path
+
+    expect {
+      within(".pricing-card", text: "Free") do
+        click_button "Get Started"
+      end
+    }.to change(PricingInterest, :count).by(1)
+
+    expect(PricingInterest.last.plan).to eq("free")
+  end
+
+  scenario "user clicks the Professional plan CTA" do
+    visit root_path
+
+    expect {
+      within(".pricing-card", text: "Professional") do
+        click_button "Get Started"
+      end
+    }.to change(PricingInterest, :count).by(1)
+
+    expect(PricingInterest.last.plan).to eq("professional")
+  end
+
+  scenario "user clicks the Enterprise plan CTA" do
+    visit root_path
+
+    expect {
+      within(".pricing-card", text: "Enterprise") do
+        click_button "Contact Sales"
+      end
+    }.to change(PricingInterest, :count).by(1)
+
+    expect(PricingInterest.last.plan).to eq("enterprise")
+  end
+end
