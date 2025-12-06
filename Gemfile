@@ -57,6 +57,9 @@ gem 'sanitize_email'
 gem 'sentry-ruby'
 gem 'sentry-rails'
 
+gem "ahoy_matey"
+gem "geocoder"
+
 group :development, :test do
   gem 'factory_bot_rails'
 end

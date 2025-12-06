@@ -16,6 +16,14 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "pages#home"
 
+
+  get "/landing", to: "landing_pages#show", as: :landing
+
+  # text-based report page
+  get "/reports/landing_geo",
+      to: "reports#landing_geo",
+      as: :landing_geo_report
+
   resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
     member do
       post :increment_click
