@@ -1,10 +1,8 @@
 class RegistrationReportsController < ApplicationController
-  # Protect this in your app as appropriate, e.g.:
-  # before_action :authenticate_user!
-  # before_action :require_admin!
-
+  before_action :authenticate_user!, only: [:landing_geo]
+  before_action :require_manager,    only: [:landing_geo]
+  
   def registrations_by_location
-    # Returns an array of [country, city, registrations_count]
     @registration_stats =
       User.left_joins(:ahoy_visit)
           .group(
@@ -23,5 +21,11 @@ class RegistrationReportsController < ApplicationController
             Arel.sql("COALESCE(ahoy_visits.city, 'Unknown') AS city"),
             Arel.sql("COUNT(users.id) AS registrations_count")
           )
+  end
+
+  def require_manager
+    unless current_user&.manager?
+      redirect_to root_path, alert: 'Access denied.'
+    end
   end
 end
