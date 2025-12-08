@@ -1,4 +1,27 @@
 .landing-page
+  / Navigation
+  %nav.navbar.navbar-expand-lg.landing-navbar.sticky-top
+    .container
+      = link_to root_path, class: 'navbar-brand' do
+        %span.brand-highlight ResetLoop
+        Project
+      %button.navbar-toggler{ type: :button, data: { bs_toggle: :collapse, bs_target: '#landingNav' }, aria: { controls: 'landingNav', expanded: 'false', label: 'Toggle navigation' } }
+        %span.navbar-toggler-icon
+      #landingNav.navbar-collapse.collapse
+        %ul.navbar-nav.ms-auto.align-items-center
+          %li.nav-item= link_to 'Features', '#features', class: 'nav-link'
+          %li.nav-item= link_to 'Testimonials', '#testimonials', class: 'nav-link'
+          %li.nav-item= link_to 'Pricing', '#pricing', class: 'nav-link'
+          %li.nav-item= link_to 'FAQ', '#faq', class: 'nav-link'
+          %li.nav-item.ms-lg-3
+            - if user_signed_in? && current_user.customer?
+              = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber'
+            - elsif user_signed_in?
+              = link_to 'Go to Dashboard', dashboard_path, class: 'btn btn-primary-amber'
+            - else
+              = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber'
+
+
   / Hero Section
   %section.hero-section.text-center
     .container
@@ -12,12 +35,19 @@
       %p.hero-subtitle
         A social habit app that turns guilt into action with low-friction check-ins, micro-groups, and a smart reset mechanic.
       .hero-cta
-        = link_to '#', class: 'btn btn-primary-amber' do
-          Start For Free
-          %i.bi-arrow-right.ms-2
-        = link_to '#', class: 'btn btn-outline-amber' do
-          %i.bi-play-circle.me-2
-          Watch Demo
+        - if user_signed_in? && current_user.customer?
+          = link_to register_interest_path, class: 'btn btn-primary-amber' do
+            Start For Free
+            %i.bi-arrow-right.ms-2
+        - elsif user_signed_in?
+          = link_to dashboard_path, class: 'btn btn-primary-amber' do
+            Go to Dashboard
+            %i.bi-arrow-right.ms-2
+        - else
+          = link_to register_interest_path, class: 'btn btn-primary-amber' do
+            Start For Free
+            %i.bi-arrow-right.ms-2
+
 
   / Features Section
   %section#features.features-section
@@ -29,7 +59,7 @@
         %h2.section-title Habits made achievable, not overwhelming.
         %p.section-subtitle
           ResetLoop replaces invasive data tracking with low-friction social confirmation. Our Reset Mechanic reframes "failure" as a fresh start, turning guilt into a clear, structured plan to get back on track.
-      
+
       .row.g-4
         .col-md-6.col-lg-4
           .feature-card
@@ -79,54 +109,6 @@
               = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Advanced Analytics - Real-time dashboards with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
                 %i.bi-envelope-fill
 
-        .col-md-6.col-lg-4
-          .feature-card
-            .feature-icon
-              %i.bi-puzzle
-            %h3.feature-title Diary Mode
-            %p.feature-description
-              A visual log of all past wins and reset journeys. Reinforces self-efficacy and shows how far the user has come.
-            .feature-share
-              %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Easy Integration - Connect with 100+ tools via ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
-                %i.bi-twitter-x
-              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
-                %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Easy Integration - Connect with 100+ tools via ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
-                %i.bi-envelope-fill
-
-        .col-md-6.col-lg-4
-          .feature-card
-            .feature-icon
-              %i.bi-people
-            %h3.feature-title Buddy-Based Micro-Groups
-            %p.feature-description
-              Small, focused groups for strong social support. Built-in virality: inviting friends and flatmates grows the product organically.
-            .feature-share
-              %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=Team Collaboration - Real-time collaboration with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
-                %i.bi-twitter-x
-              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
-                %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Team Collaboration - Real-time collaboration with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
-                %i.bi-envelope-fill
-
-        .col-md-6.col-lg-4
-          .feature-card
-            .feature-icon
-              %i.bi-robot
-            %h3.feature-title Social, not solitary
-            %p.feature-description
-              Social media–style comments, encouragement, and reactions keep users engaged.
-            .feature-share
-              %span.share-text Share:
-              = link_to "https://twitter.com/intent/tweet?text=AI Automation - Machine learning powered workflows with ResetLoop Project!&url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on X' do
-                %i.bi-twitter-x
-              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features", target: '_blank', rel: 'noopener noreferrer', class: 'share-icon', title: 'Share on LinkedIn' do
-                %i.bi-linkedin
-              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=AI Automation - Machine learning powered workflows with ResetLoop Project! Learn more: #{request.original_url}%23features", class: 'share-icon', title: 'Share via Email' do
-                %i.bi-envelope-fill
-
   / Stats Section
   %section.stats-section
     .container
@@ -156,8 +138,7 @@
           %i.bi-chat-quote-fill
           Testimonials
         %h2.section-title Powered by community, not willpower
-        %p.section-subtitle
-          Once micro-communities form, the software becomes socially indispensable.
+        %p.section-subtitle Once micro-communities form, the software becomes socially indispensable.
 
       .row.g-4
         .col-md-6.col-lg-4
@@ -216,8 +197,7 @@
           %i.bi-tag-fill
           Pricing
         %h2.section-title Start free. Grow with your group.
-        %p.section-subtitle
-          Clear plans for individuals, teams, and communities.
+        %p.section-subtitle Clear plans for individuals, teams, and communities.
 
       .row.g-4.justify-content-center
         .col-md-6.col-lg-4
@@ -237,7 +217,7 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 No leaderboard
-            = link_to 'Get Started', '#', class: 'btn btn-outline-amber pricing-cta'
+            = link_to 'Get Started', register_interest_path, class: 'btn btn-outline-amber pricing-cta'
 
         .col-md-6.col-lg-4
           .pricing-card.featured
@@ -260,8 +240,7 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 Team support
-
-            = link_to 'Get Started', '#', class: 'btn btn-primary-amber pricing-cta'
+            = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber pricing-cta'
 
         .col-md-6.col-lg-4
           .pricing-card
@@ -286,62 +265,61 @@
             = link_to 'Contact Sales', '#', class: 'btn btn-outline-amber pricing-cta'
 
   %section#faq.faq-section
-  .container
-    .text-center.mb-5
-      %span.section-badge
-        %i.bi-question-circle-fill
-        FAQ
-      %h2.section-title Frequently Asked Questions
-      %p.section-subtitle Find answers to common questions.
-
-    .accordion.faq-accordion#faqAccordion
-      - if @faqs.present?
-        - @faqs.each_with_index do |faq, index|
-          .accordion-item{ data: { faq_id: faq.id } }
-            %h2.accordion-header{id: "faqHead#{index}"}
-              %button.accordion-button.collapsed{
-                type: :button,
-                data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{index}" },
-                aria: { expanded: 'false', controls: "faqCollapse#{index}" }
-              }
-                = faq.question
-
-            %div{
-              id: "faqCollapse#{index}",
-              class: "accordion-collapse collapse",
-              aria: { labelledby: "faqHead#{index}" },
-              data: { bs_parent: "#faqAccordion" }
-            }
-              .accordion-body
-                = faq.answer
-      - else
-        %p.text-center.text-muted No FAQs available yet.
-  
-  .section.my-5
     .container
-      .row.justify-content-center
-        .col-lg-8.col-xl-6
-          .card.shadow-sm
-            .card-body.p-4
-              %h2.mb-4.text-center Submit a Question
-              = form_with model: @faq, url: faqs_path, local: true do |f|
-                - if @faq.errors.any?
-                  .alert.alert-danger
-                    %h4= "#{pluralize(@faq.errors.count, "error")} prevented this question from being submitted:"
-                    %ul
-                      - @faq.errors.full_messages.each do |msg|
-                        %li= msg
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-question-circle-fill
+          FAQ
+        %h2.section-title Frequently Asked Questions
+        %p.section-subtitle Find answers to common questions.
 
-                .mb-3
-                  = f.label :email, class: "form-label"
-                  = f.email_field :email, class: "form-control", placeholder: "Your email", required: true
+      .accordion.faq-accordion#faqAccordion
+        - if @faqs.present?
+          - @faqs.each_with_index do |faq, index|
+            .accordion-item{ data: { faq_id: faq.id } }
+              %h2.accordion-header{id: "faqHead#{index}"}
+                %button.accordion-button.collapsed{
+                  type: :button,
+                  data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{index}" },
+                  aria: { expanded: 'false', controls: "faqCollapse#{index}" }
+                }
+                  = faq.question
 
-                .mb-3
-                  = f.label :question, class: "form-label"
-                  = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type your question here...", required: true
+              %div{
+                id: "faqCollapse#{index}",
+                class: "accordion-collapse collapse",
+                aria: { labelledby: "faqHead#{index}" },
+                data: { bs_parent: "#faqAccordion" }
+              }
+                .accordion-body= faq.answer
+        - else
+          %p.text-center.text-muted No FAQs available yet.
 
-                .d-grid
-                  = f.submit "Submit Question", class: "btn btn-primary-amber"
+    .section.my-5
+      .container
+        .row.justify-content-center
+          .col-lg-8.col-xl-6
+            .card.shadow-sm
+              .card-body.p-4
+                %h2.mb-4.text-center Submit a Question
+                = form_with model: @faq, url: faqs_path, local: true do |f|
+                  - if @faq.errors.any?
+                    .alert.alert-danger
+                      %h4= "#{pluralize(@faq.errors.count, "error")} prevented this question from being submitted:"
+                      %ul
+                        - @faq.errors.full_messages.each do |msg|
+                          %li= msg
+
+                  .mb-3
+                    = f.label :email, class: "form-label"
+                    = f.email_field :email, class: "form-control", placeholder: "Your email", required: true
+
+                  .mb-3
+                    = f.label :question, class: "form-label"
+                    = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type your question here...", required: true
+
+                  .d-grid
+                    = f.submit "Submit Question", class: "btn btn-primary-amber"
 
   .mb-5
 
@@ -351,6 +329,76 @@
       %h2.cta-title Ready to build habits that actually stick?
       %p.cta-subtitle
         Join ResetLoop today and start your journey toward consistent, guilt-free progress with a supportive community.
-      = link_to '#', class: 'btn btn-cta' do
-        Start For Free
-        %i.bi-arrow-right.ms-2
+      - if user_signed_in? && current_user.customer?
+        = link_to register_interest_path, class: 'btn btn-cta' do
+          Start For Free
+          %i.bi-arrow-right.ms-2
+      - elsif user_signed_in?
+        = link_to dashboard_path, class: 'btn btn-cta' do
+          Go to Dashboard
+          %i.bi-arrow-right.ms-2
+      - else
+        = link_to register_interest_path, class: 'btn btn-cta' do
+          Start For Free
+          %i.bi-arrow-right.ms-2
+
+  / Footer
+  %footer.landing-footer
+    .container
+      .row.g-4
+        .col-lg-4.col-md-6
+          .footer-brand
+            .footer-logo
+              %span{ style: 'font-size: 1.5rem; font-weight: 700;' }
+                %span{ style: 'color: #f59e0b;' } ResetLoop
+                Project
+            %p.footer-description
+              Empowering teams to work smarter, not harder. The all-in-one platform for modern workflows.
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Product
+            %ul
+              %li= link_to 'Features', '#features'
+              %li= link_to 'Pricing', '#pricing'
+              %li= link_to 'Integrations', '#'
+              %li= link_to 'Changelog', '#'
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Company
+            %ul
+              %li= link_to 'About Us', '#'
+              %li= link_to 'Careers', '#'
+              %li= link_to 'Blog', '#'
+              %li= link_to 'Press', '#'
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Resources
+            %ul
+              %li= link_to 'Documentation', '#'
+              %li= link_to 'Help Center', '#'
+              %li= link_to 'Community', '#'
+              %li= link_to 'Status', '#'
+
+        .col-lg-2.col-md-6
+          .footer-links
+            %h5 Legal
+            %ul
+              %li= link_to 'Privacy Policy', '#'
+              %li= link_to 'Terms of Service', '#'
+              %li= link_to 'Cookie Policy', '#'
+              %li= link_to 'GDPR', '#'
+
+      .footer-bottom
+        %p.footer-copyright
+          © #{Date.current.year} ResetLoop Project. All rights reserved.
+        .footer-social
+          %span.share-label Share:
+          = link_to "https://twitter.com/intent/tweet?text=Check out ResetLoop Project - Transform your workflow with cutting-edge tools!&url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer', aria: { label: 'Share on X (Twitter)' } do
+            %i.bi-twitter-x
+          = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer', aria: { label: 'Share on LinkedIn' } do
+            %i.bi-linkedin
+          = link_to "mailto:?subject=Check out ResetLoop Project&body=I found this amazing platform that transforms workflows. Check it out: #{request.original_url}", aria: { label: 'Share via Email' } do
+            %i.bi-envelope-fill

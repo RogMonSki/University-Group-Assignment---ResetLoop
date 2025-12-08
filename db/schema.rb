@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_03_133240) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_08_153121) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,32 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_03_133240) do
     t.text "answer", default: ""
     t.boolean "visible", default: true
     t.integer "clicks", default: 0
+  end
+
+  create_table "interests", force: :cascade do |t|
+    t.string "username"
+    t.string "email"
+    t.string "phone"
+    t.text "details"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "ip_address"
+  end
+
+  create_table "page_visits", force: :cascade do |t|
+    t.string "page_url"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+  end
+
+  create_table "registrations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "referrer"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_registrations_on_user_id"
   end
 
   create_table "reviews", force: :cascade do |t|

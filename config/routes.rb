@@ -1,20 +1,29 @@
 Rails.application.routes.draw do
+  
+  resource :interests, only: [:create]
   devise_for :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
+  
   # Dashboards
   namespace :dashboard do
-    resource :admin, only: [:show], controller: 'admin'
+    resource :admin, only: [:show], controller: 'admin' do
+      get 'journey/:id', to: 'admin#journey', as: :journey
+    end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer'
     resources :users, only: [:new, :create, :edit, :update, :destroy]
   end
 
   # /dashboard redirects to /dashboard/customer
-  get 'dashboard', to: redirect('/dashboard/customer')
+  #get 'dashboard', to: redirect('/dashboard/customer')
+  get 'dashboard', to: 'pages#dashboard', as: :dashboard
 
   # Defines the root path route ("/")
   root "pages#home"
+
+  # ADD 'register_interest' into the 'pages'
+  get 'register_interest', to: 'pages#register_interest', as: :register_interest
+  post 'register_interest', to: 'pages#submit_interest', as: :submit_interest
 
   resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
     member do

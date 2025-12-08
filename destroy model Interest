@@ -1,0 +1,23 @@
+=> 
+[[32m#<Interest:0x00007f783eccaf48[0m
+  id: [34m[1m1[0m,
+  user_id: [34m[1m4[0m,
+  contact_preference: [31m[1m"[0m[31mEmail[0m[31m[1m"[0m,
+  notes: [31m[1m"[0m[31mI want this[0m[31m[1m"[0m,
+  created_at: [31m[1m"[0m[31m2025-12-05 14:46:17.450540000 +0000[0m[31m[1m"[0m,
+  updated_at: [31m[1m"[0m[31m2025-12-05 14:46:17.450540000 +0000[0m[31m[1m"[0m,
+  username: [36m[1mnil[0m,
+  email: [36m[1mnil[0m,
+  phone: [36m[1mnil[0m,
+  details: [36m[1mnil[0m[32m>[0m,
+ [32m#<Interest:0x00007f783e6b7f98[0m
+  id: [34m[1m2[0m,
+  user_id: [34m[1m4[0m,
+  contact_preference: [31m[1m"[0m[31mEmail[0m[31m[1m"[0m,
+  notes: [31m[1m"[0m[31mdfaskdlfnadslk[0m[31m[1m"[0m,
+  created_at: [31m[1m"[0m[31m2025-12-07 02:29:31.360147000 +0000[0m[31m[1m"[0m,
+  updated_at: [31m[1m"[0m[31m2025-12-07 02:29:31.360147000 +0000[0m[31m[1m"[0m,
+  username: [36m[1mnil[0m,
+  email: [36m[1mnil[0m,
+  phone: [36m[1mnil[0m,
+  details: [36m[1mnil[0m[32m>[0m]
