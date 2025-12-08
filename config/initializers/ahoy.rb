@@ -10,6 +10,6 @@ Ahoy.api = false
 Ahoy.geocode = true
 Ahoy.job_queue = :default
 Ahoy.logger = Rails.logger
-Ahoy.    = true
+Ahoy.server_side_visits = true
 
 Ahoy.user_method = :current_user
