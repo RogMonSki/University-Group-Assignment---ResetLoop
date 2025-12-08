@@ -23,4 +23,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :feature_events, only: [:create]
+
+
 end
+

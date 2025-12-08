@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_03_133240) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_08_222750) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_03_133240) do
     t.text "answer", default: ""
     t.boolean "visible", default: true
     t.integer "clicks", default: 0
+  end
+
+  create_table "feature_events", force: :cascade do |t|
+    t.string "feature_name"
+    t.string "event_type"
+    t.integer "duration"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "platform"
   end
 
   create_table "reviews", force: :cascade do |t|
