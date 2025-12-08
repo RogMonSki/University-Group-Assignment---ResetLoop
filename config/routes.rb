@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer'
+    resources :users, only: [:new, :create, :edit, :update, :destroy]
   end
 
   # /dashboard redirects to /dashboard/customer

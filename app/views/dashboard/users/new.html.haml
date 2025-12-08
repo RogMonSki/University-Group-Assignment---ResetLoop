@@ -1,0 +1,30 @@
+- content_for :title, "Add New User"
+
+.row.justify-content-center.p-5
+  .col-sm-8.col-lg-6
+    .card.card-light
+      = simple_form_for(@user, url: dashboard_users_path) do |f|
+        .card-header
+          %h5.mb-0
+            %i.bi-person-plus-fill.me-2
+            Add New User
+        .card-body
+          - if @user.errors.any?
+            .alert.alert-danger
+              %h6= "#{pluralize(@user.errors.count, 'error')} prohibited this user from being saved:"
+              %ul.mb-0
+                - @user.errors.full_messages.each do |message|
+                  %li= message
+
+          .mb-3= f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" }, placeholder: "user@example.com"
+          .mb-3= f.input :password, required: true, hint: "6 characters minimum", input_html: { autocomplete: "new-password" }
+          .mb-3= f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" }
+          .mb-3= f.input :role, collection: User.roles.keys.map { |r| [r.capitalize, r] }, selected: 'customer', include_blank: false, label: "Role"
+
+        .card-footer.d-flex.justify-content-between
+          = link_to dashboard_admin_path, class: 'btn btn-secondary' do
+            %i.bi-arrow-left.me-1
+            Cancel
+          %button.btn.btn-primary{ type: :submit }
+            %i.bi-check-lg.me-1
+            Create User

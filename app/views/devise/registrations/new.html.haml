@@ -1,6 +1,6 @@
 - content_for :title, "Sign up"
 
-.row.justify-content-center
+.row.justify-content-center.p-5
   .col-sm-6.col-lg-4
     .card.card-light
       = simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f|
@@ -12,6 +12,6 @@
           = f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" }
 
         .card-footer
-          %button.btn.btn-primary{ type: :submit }
+          %button.btn.btn-primary-amber{ type: :submit }
             Sign up
           .mt-3= render "devise/shared/links"

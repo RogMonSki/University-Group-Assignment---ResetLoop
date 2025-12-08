@@ -6,6 +6,7 @@ class PagesController < ApplicationController
     @faqs = Faq.where(visible: true).order(:id)
     @faq = Faq.new
   end
+
   def dashboard
     authenticate_user! # Have to login
 
@@ -18,12 +19,15 @@ class PagesController < ApplicationController
       redirect_to dashboard_customer_path
     end
   end
+
   def register_interest
     @interest = Interest.new
   end
+
   def submit_interest
     @interest = Interest.new(interest_params)
     @interest.ip_address = request.remote_ip
+
     if @interest.save
       redirect_to root_path, notice: "Thank you for registering your interest"
     else
@@ -36,6 +40,7 @@ class PagesController < ApplicationController
   def interest_params
     params.require(:interest).permit(:username, :email, :phone, :details)
   end
+
   def register_page_visit
     PageVisit.create(
       user: current_user,

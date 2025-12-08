@@ -1,11 +1,6 @@
-// Landing Page Styles - Amber/Orange Theme
-// =========================================
-
 @import "variables";
 @import "bootstrap";
 
-
-// Color Variables
 $amber-50: #fffbeb;
 $amber-100: #fef3c7;
 $amber-200: #fde68a;
@@ -22,7 +17,47 @@ $orange-400: #fb923c;
 $orange-500: #f97316;
 $orange-600: #ea580c;
 
-// Landing Page Layout
+.btn-primary-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(to bottom right, $amber-500, $orange-500);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  border: none;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  text-decoration: none; // Added this just in case
+
+  &:hover {
+    background: linear-gradient(to bottom right, $amber-600, $orange-600);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.btn-outline-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: white;
+  color: $amber-700;
+  border: 1px solid $gray-200;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: $gray-50;
+    color: $amber-800;
+    border-color: $amber-200;
+  }
+}
+
 .landing-page {
   // Hero Section
   .hero-section {
@@ -84,47 +119,6 @@ $orange-600: #ea580c;
       flex-wrap: wrap;
       gap: 1rem;
       justify-content: center;
-    }
-  }
-
-  // Buttons
-  .btn-primary-amber {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: linear-gradient(to bottom right, $amber-500, $orange-500);
-    color: white;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.5rem;
-    font-weight: 500;
-    border: none;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: linear-gradient(to bottom right, $amber-600, $orange-600);
-      color: white;
-      transform: translateY(-1px);
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    }
-  }
-
-  .btn-outline-amber {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background-color: white;
-    color: $amber-700;
-    border: 1px solid $gray-200;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.5rem;
-    font-weight: 500;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: $gray-50;
-      color: $amber-800;
-      border-color: $amber-200;
     }
   }
 
@@ -610,126 +604,128 @@ $orange-600: #ea580c;
       width: 100%;
     }
   }
+}
 
-  // Footer Section
-  .landing-footer {
-    background-color: $gray-900;
-    color: white;
-    padding: 4rem 0 2rem;
+// =========================================
+// 2. NAVBAR STYLES (Moved outside)
+// =========================================
+.landing-navbar {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid $gray-200;
+  padding: 1rem 0;
 
-    .footer-brand {
-      margin-bottom: 1.5rem;
+  .navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: $gray-900;
 
-      .footer-logo {
-        height: 2.5rem;
-        margin-bottom: 1rem;
-      }
+    .brand-highlight {
+      color: $amber-500;
+    }
+  }
 
-      .footer-description {
-        color: $gray-400;
-        font-size: 0.9375rem;
-        max-width: 20rem;
-      }
+  .nav-link {
+    color: $gray-600;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: color 0.2s ease;
+
+    &:hover,
+    &.active {
+      color: $amber-600;
+    }
+  }
+}
+
+// =========================================
+// 3. FOOTER STYLES (Moved outside)
+// =========================================
+.landing-footer {
+  background-color: $gray-900;
+  color: white;
+  padding: 4rem 0 2rem;
+
+  .footer-brand {
+    margin-bottom: 1.5rem;
+
+    .footer-logo {
+      height: 2.5rem;
+      margin-bottom: 1rem;
     }
 
-    .footer-links {
-      h5 {
-        color: white;
-        font-weight: 600;
-        font-size: 0.9375rem;
-        margin-bottom: 1rem;
-      }
+    .footer-description {
+      color: $gray-400;
+      font-size: 0.9375rem;
+      max-width: 20rem;
+    }
+  }
 
-      ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-
-        li {
-          margin-bottom: 0.5rem;
-
-          a {
-            color: $gray-400;
-            text-decoration: none;
-            font-size: 0.875rem;
-            transition: color 0.2s ease;
-
-            &:hover {
-              color: white;
-            }
-          }
-        }
-      }
+  .footer-links {
+    h5 {
+      color: white;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin-bottom: 1rem;
     }
 
-    .footer-bottom {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      margin-top: 3rem;
-      padding-top: 2rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
 
-      .footer-copyright {
-        color: $gray-400;
-        font-size: 0.875rem;
-      }
-
-      .footer-social {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-
-        .share-label {
-          color: $gray-500;
-          font-size: 0.75rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          font-weight: 500;
-        }
+      li {
+        margin-bottom: 0.5rem;
 
         a {
           color: $gray-400;
-          font-size: 1.25rem;
+          text-decoration: none;
+          font-size: 0.875rem;
           transition: color 0.2s ease;
 
           &:hover {
-            color: $amber-500;
+            color: white;
           }
         }
       }
     }
   }
 
-  // Navigation for landing page
-  &.has-landing-nav {
-    .landing-navbar {
-      background-color: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid $gray-200;
-      padding: 1rem 0;
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 3rem;
+    padding-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
 
-      .navbar-brand {
-        font-weight: 700;
-        font-size: 1.5rem;
-        color: $gray-900;
+    .footer-copyright {
+      color: $gray-400;
+      font-size: 0.875rem;
+    }
 
-        .brand-highlight {
-          color: $amber-500;
-        }
+    .footer-social {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .share-label {
+        color: $gray-500;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 500;
       }
 
-      .nav-link {
-        color: $gray-600;
-        font-weight: 500;
-        padding: 0.5rem 1rem;
+      a {
+        color: $gray-400;
+        font-size: 1.25rem;
         transition: color 0.2s ease;
 
-        &:hover,
-        &.active {
-          color: $amber-600;
+        &:hover {
+          color: $amber-500;
         }
       }
     }

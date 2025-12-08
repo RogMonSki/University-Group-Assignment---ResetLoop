@@ -1,0 +1,59 @@
+%footer.landing-footer
+  .container
+    .row.g-4
+      .col-lg-4.col-md-6
+        .footer-brand
+          .footer-logo
+            %span{ style: 'font-size: 1.5rem; font-weight: 700;' }
+              %span{ style: 'color: #f59e0b;' } ResetLoop
+              Project
+          %p.footer-description
+            Empowering teams to work smarter, not harder. The all-in-one platform for modern workflows.
+
+      .col-lg-2.col-md-6
+        .footer-links
+          %h5 Product
+          %ul
+            %li= link_to 'Features', '#features'
+            %li= link_to 'Pricing', '#pricing'
+            %li= link_to 'Integrations', '#'
+            %li= link_to 'Changelog', '#'
+
+      .col-lg-2.col-md-6
+        .footer-links
+          %h5 Company
+          %ul
+            %li= link_to 'About Us', '#'
+            %li= link_to 'Careers', '#'
+            %li= link_to 'Blog', '#'
+            %li= link_to 'Press', '#'
+
+      .col-lg-2.col-md-6
+        .footer-links
+          %h5 Resources
+          %ul
+            %li= link_to 'Documentation', '#'
+            %li= link_to 'Help Center', '#'
+            %li= link_to 'Community', '#'
+            %li= link_to 'Status', '#'
+
+      .col-lg-2.col-md-6
+        .footer-links
+          %h5 Legal
+          %ul
+            %li= link_to 'Privacy Policy', '#'
+            %li= link_to 'Terms of Service', '#'
+            %li= link_to 'Cookie Policy', '#'
+            %li= link_to 'GDPR', '#'
+
+    .footer-bottom
+      %p.footer-copyright
+        © #{Date.current.year} ResetLoop Project. All rights reserved.
+      .footer-social
+        %span.share-label Share:
+        = link_to "https://twitter.com/intent/tweet?text=Check out ResetLoop Project&url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer' do
+          %i.bi-twitter-x
+        = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer' do
+          %i.bi-linkedin
+        = link_to "mailto:?subject=Check out ResetLoop Project&body=Check it out: #{request.original_url}" do
+          %i.bi-envelope-fill

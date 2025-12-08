@@ -18,6 +18,7 @@ class Ability
     # Admins can access the admin dashboard
     if user.admin?
       can :show, :admin_dashboard
+      can :manage, User
     end
   end
 end

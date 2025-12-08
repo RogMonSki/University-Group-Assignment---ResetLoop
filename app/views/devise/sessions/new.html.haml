@@ -1,6 +1,6 @@
 - content_for :title, 'Log In'
 
-.row.justify-content-center
+.row.justify-content-center.m-5
   .col-sm-6.col-lg-4
     .card.card-light
       = simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f|
@@ -10,6 +10,6 @@
           = f.input :email, autofocus: true, required: true
           = f.input :password, required: true
         .card-footer
-          %button.btn.btn-primary{ type: :submit }
+          %button.btn.btn-primary-amber{ type: :submit }
             Log in
           .mt-3= render "devise/shared/links"

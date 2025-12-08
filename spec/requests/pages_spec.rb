@@ -24,8 +24,8 @@ RSpec.describe 'Pages', type: :request do
 
     it 'contains the hero section' do
       expect(response.body).to include('hero-section')
-      expect(response.body).to include('Transform Your Workflow')
-      expect(response.body).to include('with Genesys')
+      expect(response.body).to include('Habits that stick, without guilt.')
+      expect(response.body).to include('with ResetLoop')
     end
 
     it 'contains the features section' do
@@ -62,24 +62,23 @@ RSpec.describe 'Pages', type: :request do
 
     it 'contains the pricing section' do
       expect(response.body).to include('pricing-section')
-      expect(response.body).to include('Starter')
+      expect(response.body).to include('Free')
       expect(response.body).to include('Professional')
       expect(response.body).to include('Enterprise')
-      expect(response.body).to include('$19')
-      expect(response.body).to include('$49')
-      expect(response.body).to include('$99')
+      expect(response.body).to include('£0')
+      expect(response.body).to include('£13')
+      expect(response.body).to include('£25')
     end
 
     it 'contains the FAQ section' do
       expect(response.body).to include('faq-section')
-      expect(response.body).to include('How do I get started with Genesys?')
-      expect(response.body).to include('Can I integrate Genesys with my existing tools?')
-      expect(response.body).to include('Is my data secure with Genesys?')
+      expect(response.body).to include('Frequently Asked Questions')
+      expect(response.body).to include('faq-accordion')
     end
 
     it 'contains the CTA section' do
       expect(response.body).to include('cta-section')
-      expect(response.body).to include('Ready to Get Started?')
+      expect(response.body).to include('Ready to build habits that actually stick?')
     end
 
     it 'contains the footer' do
@@ -88,9 +87,9 @@ RSpec.describe 'Pages', type: :request do
     end
 
     it 'contains footer share links' do
-      expect(response.body).to include('Share on X (Twitter)')
-      expect(response.body).to include('Share on LinkedIn')
-      expect(response.body).to include('Share via Email')
+      expect(response.body).to include('twitter.com/intent/tweet')
+      expect(response.body).to include('linkedin.com/sharing/share-offsite')
+      expect(response.body).to include('mailto:')
     end
   end
 end

@@ -19,8 +19,8 @@
             - elsif user_signed_in?
               = link_to 'Go to Dashboard', dashboard_path, class: 'btn btn-primary-amber'
             - else
-              / UPDATED: 비로그인도 register_interest로
               = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber'
+
 
   / Hero Section
   %section.hero-section.text-center
@@ -44,7 +44,6 @@
             Go to Dashboard
             %i.bi-arrow-right.ms-2
         - else
-          / UPDATED: 비로그인도 Start For Free → register_interest
           = link_to register_interest_path, class: 'btn btn-primary-amber' do
             Start For Free
             %i.bi-arrow-right.ms-2
@@ -339,7 +338,6 @@
           Go to Dashboard
           %i.bi-arrow-right.ms-2
       - else
-        / UPDATED: 비로그인 → register_interest
         = link_to register_interest_path, class: 'btn btn-cta' do
           Start For Free
           %i.bi-arrow-right.ms-2
