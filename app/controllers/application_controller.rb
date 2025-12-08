@@ -23,4 +23,13 @@ class ApplicationController < ActionController::Base
       response.headers['Pragma'] = 'no-cache'
       response.headers['Expires'] = '-1'
     end
+    def after_sign_in(resource)
+      dashboard_path
+    end
+    def register_page_visit
+      PageVisit.create!(
+        ip_address: request.remote_ip,
+        page_url: request.path
+      )
+    end
 end

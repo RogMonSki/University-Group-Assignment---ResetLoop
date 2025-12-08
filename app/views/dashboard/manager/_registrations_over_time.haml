@@ -1,0 +1,82 @@
+%script{ src: "https://cdn.jsdelivr.net/npm/chart.js" }
+
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-person-lines-fill.me-2
+      Registrations Over Time Chart
+
+  - interests_by_date = @interests.present? ? @interests.group_by { |i| i.created_at.to_date }.transform_values(&:count).sort_by { |date, _| date }.to_h : {}
+  - interests_list = interests_by_date.values
+  - total_interests = interests_list.sum
+  - chart_data_json = interests_by_date.transform_keys { |date| date.strftime("%Y-%m-%d") }.to_json
+
+  .card-body
+    - if @interests.present?
+
+      %h6.text-muted.mb-2 Registration List
+      .list-group.list-group-flush.mb-4
+        - interests_by_date.reverse_each do |date, count|
+          .list-group-item.d-flex.justify-content-between.align-items-center.py-2
+            %strong= date.strftime("%Y-%m-%d")
+            %span.badge.bg-success.rounded-pill= "#{count} Interests"
+
+      %h6.text-muted.mb-3.mt-4 Chart
+      .chart-container.mb-4
+        %canvas#interestChart{"data-chart-data" => chart_data_json, height: "200"}
+
+    - else
+      .text-center.text-muted.py-4
+        %i.bi-person-plus.display-4.d-block.mb-2
+        %p.mb-2 Registration trends will appear here
+        %small.text-muted
+          Monitor how registrations change over time. This helps identify
+          successful marketing campaigns and seasonal patterns.
+
+  .card-footer.bg-transparent
+    - if @interests.present?
+      .row.text-center
+        .col-4
+          %h6.mb-0= interests_list.last || 0
+          %small.text-muted Latest Recorded
+        .col-4
+          %h6.mb-0= interests_list.last(7).sum
+          %small.text-muted Last 7 Days
+        .col-4
+          %h6.mb-0= total_interests
+          %small.text-muted Total (in report)
+    - else
+      .row.text-center
+        .col-4
+          %h6.mb-0 --
+          %small.text-muted Today
+        .col-4
+          %h6.mb-0 --
+          %small.text-muted This Week
+        .col-4
+          %h6.mb-0 --
+          %small.text-muted This Month
+
+:javascript
+  document.addEventListener("DOMContentLoaded", function() {
+    const canvas = document.getElementById("interestChart");
+    if (!canvas) return;
+
+    const data = JSON.parse(canvas.dataset.chartData);
+    const labels = Object.keys(data);
+    const values = Object.values(data);
+
+    new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Daily Registrations",
+          data: values,
+          borderColor: 'rgba(75, 192, 192, 1)',
+          tension: 0.25,
+          fill: false
+        }]
+      }
+    });
+  });
