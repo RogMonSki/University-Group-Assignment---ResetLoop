@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
   # browser cache. If your app does not deal with sensitive information then it
   # may be worth enabling caching for performance.
   before_action :update_headers_to_disable_caching
-
+  before_action :ensure_ahoy_visit
   # Handle unauthorized access - redirect to login if not signed in, or show access denied
   rescue_from CanCan::AccessDenied do |exception|
     if user_signed_in?
@@ -23,4 +23,9 @@ class ApplicationController < ActionController::Base
       response.headers['Pragma'] = 'no-cache'
       response.headers['Expires'] = '-1'
     end
+
+  private
+  def ensure_ahoy_visit
+    current_visit
+  end
 end

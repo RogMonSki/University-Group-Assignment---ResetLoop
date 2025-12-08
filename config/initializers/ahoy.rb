@@ -9,3 +9,7 @@ Ahoy.api = false
 # see https://github.com/ankane/ahoy#geocoding
 Ahoy.geocode = true
 Ahoy.job_queue = :default
+Ahoy.logger = Rails.logger
+Ahoy.    = true
+
+Ahoy.user_method = :current_user

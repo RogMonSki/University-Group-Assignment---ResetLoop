@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
   devise_for :users
+  # devise_for :users, controllers: {
+  #   registrations: "users/registrations"
+  # }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Dashboards
@@ -21,8 +24,13 @@ Rails.application.routes.draw do
 
   # text-based report page
   get "/reports/landing_geo",
-      to: "reports#landing_geo",
-      as: :landing_geo_report
+    to: "reports#landing_geo",
+    as: :landing_geo_report
+
+  get "reports/registrations_by_location",
+    to: "registration_reports#registrations_by_location",
+    as: :registrations_by_location_report
+
 
   resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
     member do
