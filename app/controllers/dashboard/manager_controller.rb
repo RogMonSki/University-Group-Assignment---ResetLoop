@@ -8,10 +8,11 @@ module Dashboard
       authorize! :show, :manager_dashboard
       # TODO: Load metrics data when analytics are implemented
       # @page_visits = PageVisit.analytics
-      # @registrations = Registration.analytics
       # @feature_interests = FeatureInterest.analytics
       # @feature_shares = FeatureShare.analytics
       # @pricing_interests = PricingInterest.analytics
+      @page_visits = PageVisit.analytics
+      @interests = Interest.all.order(created_at: :desc)
     end
   end
 end

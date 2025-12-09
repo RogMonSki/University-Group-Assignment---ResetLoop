@@ -1,0 +1,17 @@
+%h3 Landing Page Journey for #{ @interest.username || "Unknown User" }
+
+- if @page_visits.present?
+  %ul.list-group
+    - @page_visits.each do |visit|
+      %li.list-group-item
+        %strong= visit.page_url
+        %br/
+        %small.text-muted= "#{time_ago_in_words(visit.created_at)} ago"
+        %br/
+        %small.text-muted= "IP: #{visit.ip_address}"
+- else
+  %p.text-muted No recorded visits for this user.
+
+= link_to "Back to Dashboard",
+  dashboard_admin_path,
+  class: "btn btn-secondary mt-3"

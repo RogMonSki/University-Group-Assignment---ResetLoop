@@ -147,6 +147,7 @@ GEM
       capybara (>= 3.0)
       ruby2_keywords
     cgi (0.5.0)
+    chartkick (5.2.1)
     childprocess (5.1.0)
       logger (~> 1.5)
     chronic (0.10.2)
@@ -203,6 +204,8 @@ GEM
       rchardet (~> 1.8)
     globalid (1.2.1)
       activesupport (>= 6.1)
+    groupdate (6.7.0)
+      activesupport (>= 7.1)
     hamlit (3.0.3)
       temple (>= 0.8.2)
       thor
@@ -439,6 +442,7 @@ DEPENDENCIES
   capistrano-yarn
   capybara
   capybara-lockstep
+  chartkick
   daemons
   database_cleaner
   debug
@@ -451,6 +455,7 @@ DEPENDENCIES
   epi_deploy!
   factory_bot_rails
   geocoder
+  groupdate
   hamlit
   hamlit-rails
   launchy
