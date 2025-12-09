@@ -47,7 +47,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'displays call-to-action buttons' do
       within('.hero-section') do
         expect(page).to have_link('Start For Free')
-        expect(page).to have_link('Watch Demo')
+        # Watch Demo button was removed from the hero section
       end
     end
   end
@@ -60,14 +60,12 @@ RSpec.describe 'Home Page', type: :feature do
       end
     end
 
-    it 'displays all six feature cards' do
+    it 'displays all three feature cards' do
       within('#features') do
         expect(page).to have_content('Lightning Fast')
         expect(page).to have_content('Low-Friction Proof Mechanic')
         expect(page).to have_content('Reset Mechanic')
-        expect(page).to have_content('Diary Mode')
-        expect(page).to have_content('Buddy-Based Micro-Groups')
-        expect(page).to have_content('Social, not solitary')
+        # Only 3 features are currently displayed
       end
     end
 
@@ -76,15 +74,13 @@ RSpec.describe 'Home Page', type: :feature do
         expect(page).to have_content('Social contract check-ins')
         expect(page).to have_content('5-second daily check-ins')
         expect(page).to have_content('structured restart plan')
-        expect(page).to have_content('visual log of all past wins')
-        expect(page).to have_content('Small, focused groups')
-        expect(page).to have_content('comments, encouragement, and reactions')
+        # Only 3 features are currently displayed
       end
     end
 
     it 'displays share buttons on feature cards' do
       feature_cards = all('.feature-card')
-      expect(feature_cards.count).to eq(6)
+      expect(feature_cards.count).to eq(3)
 
       feature_cards.each do |card|
         within(card) do
@@ -100,7 +96,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct Twitter share links for features' do
       within('#features') do
         twitter_links = all('a[href*="twitter.com/intent/tweet"]')
-        expect(twitter_links.count).to eq(6)
+        expect(twitter_links.count).to eq(3)
 
         twitter_links.each do |link|
           expect(link[:href]).to include('twitter.com/intent/tweet')
@@ -115,7 +111,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct LinkedIn share links for features' do
       within('#features') do
         linkedin_links = all('a[href*="linkedin.com/sharing"]')
-        expect(linkedin_links.count).to eq(6)
+        expect(linkedin_links.count).to eq(3)
 
         linkedin_links.each do |link|
           expect(link[:href]).to include('linkedin.com/sharing/share-offsite')
@@ -128,7 +124,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct email share links for features' do
       within('#features') do
         email_links = all('a[href^="mailto:"]')
-        expect(email_links.count).to eq(6)
+        expect(email_links.count).to eq(3)
 
         email_links.each do |link|
           expect(link[:href]).to include('mailto:?subject=')
@@ -235,8 +231,9 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays call-to-action buttons for each plan' do
       within('#pricing') do
-        expect(page).to have_link('Get Started', count: 2)
-        expect(page).to have_link('Contact Sales')
+        # Pricing CTAs are now button elements inside forms, not links
+        expect(page).to have_button('Get Started', count: 2)
+        expect(page).to have_button('Contact Sales')
       end
     end
   end

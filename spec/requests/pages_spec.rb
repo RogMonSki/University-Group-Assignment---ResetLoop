@@ -31,11 +31,9 @@ RSpec.describe 'Pages', type: :request do
     it 'contains the features section' do
       expect(response.body).to include('features-section')
       expect(response.body).to include('Lightning Fast')
-      expect(response.body).to include('Enterprise Security')
-      expect(response.body).to include('Advanced Analytics')
-      expect(response.body).to include('Easy Integration')
-      expect(response.body).to include('Team Collaboration')
-      expect(response.body).to include('AI Automation')
+      expect(response.body).to include('Low-Friction Proof Mechanic')
+      expect(response.body).to include('Reset Mechanic')
+      # Only 3 features are currently displayed
     end
 
     it 'contains share functionality for features' do
