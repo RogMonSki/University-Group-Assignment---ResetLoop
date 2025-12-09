@@ -6,11 +6,15 @@ RSpec.describe "Registration reports", type: :request do
   describe "GET /reports/registrations_by_location" do
     let!(:visit_ny) { create(:ahoy_visit, country: "US", city: "New York") }
     let!(:visit_la) { create(:ahoy_visit, country: "US", city: "Los Angeles") }
+    let!(:visit_london) { create(:ahoy_visit, country: "UK", city: "London") }
+    let!(:visit_paris)  { create(:ahoy_visit, country: "FR", city: "Paris") }
     
     before do
       login_as(manager, scope: :user)
       create_list(:user, 2, ahoy_visit: visit_ny)
       create_list(:user, 1, ahoy_visit: visit_la)
+      create_list(:user, 3, ahoy_visit: visit_london)
+      create_list(:user, 1, ahoy_visit: visit_paris)
     end
 
     it "returns 200 OK" do
@@ -28,8 +32,19 @@ RSpec.describe "Registration reports", type: :request do
       expect(body).to include("New York")
       expect(body).to include("Los Angeles")
 
-      expect(response.body.scan(">2<").length).to be >= 1
+
+      expect(body).to include("UK")
+      expect(body).to include("London")
+      expect(body).to include("3")
+
+      expect(body).to include("FR")
+      expect(body).to include("Paris")
+      expect(body).to include("1")
+
       expect(response.body.scan(">1<").length).to be >= 1
+      expect(response.body.scan(">2<").length).to be >= 1
+      expect(response.body.scan(">3<").length).to be >= 1
+      expect(response.body.scan(">4<").length).to be >= 1
     end
   end
 end
