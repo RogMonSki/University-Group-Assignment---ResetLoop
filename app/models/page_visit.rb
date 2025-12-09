@@ -10,6 +10,7 @@
 #  user_id    :integer
 #
 class PageVisit < ApplicationRecord
+    belongs_to :user, optional: true
     def self.analytics
         self.where('created_at >= ?', 1.weeks.ago)
             .group("DATE(created_at)")

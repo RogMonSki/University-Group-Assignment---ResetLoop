@@ -125,6 +125,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_153121) do
     t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_pricing_interests_on_created_at"
     t.index ["plan"], name: "index_pricing_interests_on_plan"
+  end
+  
   create_table "interests", force: :cascade do |t|
     t.string "username"
     t.string "email"

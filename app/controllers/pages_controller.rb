@@ -1,5 +1,5 @@
 class PagesController < ApplicationController
-  layout 'landing', only: [:home]
+  #layout 'landing', only: [:home]
   before_action :register_page_visit, only: [:home]
 
   def home
