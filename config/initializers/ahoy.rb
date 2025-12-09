@@ -11,5 +11,6 @@ Ahoy.geocode = true
 Ahoy.job_queue = :default
 Ahoy.logger = Rails.logger
 Ahoy.server_side_visits = true
+Ahoy.cookies = true
 
 Ahoy.user_method = :current_user
