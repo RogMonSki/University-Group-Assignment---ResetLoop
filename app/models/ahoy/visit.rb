@@ -38,6 +38,13 @@
 class Ahoy::Visit < ApplicationRecord
   self.table_name = "ahoy_visits"
 
-  has_many :events, class_name: "Ahoy::Event"
-  belongs_to :user, optional: true
+  has_many :events,
+           class_name: "Ahoy::Event",
+           foreign_key: :visit_id,
+           inverse_of: :visit
+
+  has_many :users,
+           class_name: "User",
+           foreign_key: :ahoy_visit_id,
+           inverse_of: :ahoy_visit
 end

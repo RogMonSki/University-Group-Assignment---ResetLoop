@@ -1,9 +1,14 @@
-Rails.application.routes.draw do
-  
+Rails.application.routes.draw do  
   resource :interests, only: [:create]
-  devise_for :users
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   
+  # devise_for :users
+  # devise_for :users, controllers: {
+  #   registrations: "users/registrations"
+  # }
+  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  devise_for :users, controllers: {
+    registrations: "registrations"
+  }
   # Dashboards
   namespace :dashboard do
     resource :admin, only: [:show], controller: 'admin' do
@@ -31,6 +36,13 @@ Rails.application.routes.draw do
   # ADD 'register_interest' into the 'pages'
   get 'register_interest', to: 'pages#register_interest', as: :register_interest
   post 'register_interest', to: 'pages#submit_interest', as: :submit_interest
+    to: "reports#landing_geo",
+    as: :landing_geo_report
+
+  get "reports/registrations_by_location",
+    to: "registration_reports#registrations_by_location",
+    as: :registrations_by_location_report
+
 
   resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
     member do
