@@ -49,6 +49,10 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :feature_events, only: [:create]
+
+  post '/share', to: 'shares#create', as: :share_feature
+
   post 'pricing_interest/:plan',
     to: 'pricing_interests#track',
     as: :pricing_interest

@@ -7,6 +7,16 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
   let(:manager) { create(:user, :manager) }
 
   before do
+    # Create hover events
+    FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
+    FeatureEvent.create!(feature_name: 'Enterprise Security', event_type: 'hover', duration: 1200)
+    FeatureEvent.create!(feature_name: 'Advanced Analytics', event_type: 'hover', duration: 1800)
+
+    # Create share events
+    FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
+    FeatureEvent.create!(feature_name: 'Enterprise Security', event_type: 'share', platform: 'LinkedIn')
+    FeatureEvent.create!(feature_name: 'Advanced Analytics', event_type: 'share', platform: 'Email')
+
     login_as(manager, scope: :user)
     visit dashboard_manager_path
   end

@@ -108,6 +108,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
     t.integer "clicks", default: 0
   end
 
+  create_table "feature_events", force: :cascade do |t|
+    t.string "feature_name"
+    t.string "event_type"
+    t.integer "duration"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "platform"
+
   create_table "geo_visits", force: :cascade do |t|
     t.string "landing_page"
     t.string "country"

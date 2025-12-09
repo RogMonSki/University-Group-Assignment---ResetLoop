@@ -5,38 +5,27 @@
       Feature Interests
 
   .card-body
-    .text-center.text-muted.py-4
-      %i.bi-list-stars.display-4.d-block.mb-2
-      %p.mb-2 Interest in each feature will appear here
-      %small.text-muted
-        Track which features attract the most attention from visitors.
-        Use this data to prioritize development efforts.
+    - if @feature_interests.present?
+      - # Find the max hover count for scaling progress bars
+      - max_count = @feature_interests.map(&:hover_count).max
 
-    -# Placeholder for feature interest data
-    .feature-list.mt-3
-      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2.border-bottom
-        %span.text-muted Lightning Fast
-        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
-          .progress-bar.bg-secondary{ style: 'width: 0%' }
-        %span.text-muted --
+      .feature-list.mt-3
+        - @feature_interests.each do |f|
+          .feature-row.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+            %span= f.feature_name
 
-      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2.border-bottom
-        %span.text-muted Enterprise Security
-        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
-          .progress-bar.bg-secondary{ style: 'width: 0%' }
-        %span.text-muted --
+            .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
+              - percentage = (f.hover_count.to_f / max_count * 100).round
+              .progress-bar.bg-primary{ style: "width: #{percentage}%;" }
 
-      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2.border-bottom
-        %span.text-muted Advanced Analytics
-        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
-          .progress-bar.bg-secondary{ style: 'width: 0%' }
-        %span.text-muted --
+            %span= f.hover_count
+    - else
+      .text-center.text-muted.py-4
+        %i.bi-list-stars.display-4.d-block.mb-2
+        %p.mb-2 No feature interest data yet
+        %small.text-muted
+          Hover tracking has not recorded any interactions yet.
 
-      .placeholder-feature.d-flex.justify-content-between.align-items-center.py-2
-        %span.text-muted More...
-        .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
-          .progress-bar.bg-secondary{ style: 'width: 0%' }
-        %span.text-muted --
 
   .card-footer.bg-transparent.text-center
-    %small.text-muted Awaiting tracking implementation
+    %small.text-muted Tracking hovers of 1.5-2 seconds minimum.
