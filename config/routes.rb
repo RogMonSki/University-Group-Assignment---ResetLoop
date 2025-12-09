@@ -21,6 +21,13 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "pages#home"
 
+
+  get "/landing", to: "landing_pages#show", as: :landing
+
+  # text-based report page
+  get "/reports/landing_geo",
+      to: "reports#landing_geo",
+      as: :landing_geo_report
   # ADD 'register_interest' into the 'pages'
   get 'register_interest', to: 'pages#register_interest', as: :register_interest
   post 'register_interest', to: 'pages#submit_interest', as: :submit_interest

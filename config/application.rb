@@ -28,6 +28,8 @@ module Project
     config.action_dispatch.rescue_responses['Mime::Type::InvalidMimeType'] = :bad_request
     config.action_dispatch.rescue_responses['URI::InvalidURIError'] = :bad_request
     config.action_dispatch.rescue_responses['CanCan::AccessDenied'] = :forbidden
+    config.active_job.queue_adapter = :delayed_job
+
 
     config.time_zone = 'London'
 

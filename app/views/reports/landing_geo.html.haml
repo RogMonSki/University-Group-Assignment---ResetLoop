@@ -1,0 +1,26 @@
+%h1 Landing page visits by geographic location
+
+%p
+  This report counts visits that triggered a
+  %code Landing Page View
+  event (i.e. hits to
+  %code /
+  ), grouped by country, region, and city.
+
+%table
+  %thead
+    %tr
+      %th Country
+      %th Region
+      %th City
+      %th Visits
+  %tbody
+    - @stats.each do |(country, region, city), count|
+      - country_label = country.presence || "Unknown country"
+      - region_label  = region.presence  || "Unknown region"
+      - city_label    = city.presence    || "Unknown city"
+      %tr
+        %td= country_label
+        %td= region_label
+        %td= city_label
+        %td= count
