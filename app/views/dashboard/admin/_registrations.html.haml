@@ -4,17 +4,35 @@
       %i.bi-person-plus-fill.me-2
       Registrations
     %span.badge.bg-info
-      %i.bi-clock.me-1
-      Coming Soon
+      = @interests.count
+      New
 
   .card-body
-    .text-center.text-muted.py-4
-      %i.bi-person-plus.display-4.d-block.mb-2
-      %p.mb-2 User registrations of interest will appear here
-      %small.text-muted
-        This feature is under development. Users will be able to register their 
-        interest before creating an account, and you'll be able to manage those 
-        registrations from this section.
+    - if @interests.present?
+      .list-group.list-group-flush
+        - @interests.each do |interest|
+          .list-group-item.d-flex.justify-content-between.align-items-center
+            .d-flex.flex-column
+              %strong
+                = interest.username.presence || "No name"
+                %small.text-muted.ms-2
+                  = interest.email.presence || "No email"
+              %small.text-muted.mt-1
+                = truncate(interest.details, length: 50)
+
+            .d-flex.flex-column.align-items-end
+              %span.text-nowrap.text-muted.small
+                = time_ago_in_words(interest.created_at) + " ago"
+
+              = link_to "View Journey",
+                journey_dashboard_admin_path(interest.id),
+                class: "btn btn-sm btn-outline-primary mt-2"
+    - else
+      .text-center.text-muted.py-4
+        %i.bi-person-plus.display-4.d-block.mb-2
+        %p.mb-2 No current registered interest yet
+        %small.text-muted
+          Interest will be listed here
 
   .card-footer.bg-transparent
     %button.btn.btn-secondary.btn-sm{ disabled: true }

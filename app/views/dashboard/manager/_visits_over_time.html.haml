@@ -1,32 +1,83 @@
+%script{ src: "https://cdn.jsdelivr.net/npm/chart.js" }
+
 .card.h-100
   .card-header
     %h5.mb-0
       %i.bi-calendar-week.me-2
       Page Visits Over Time
 
-  .card-body
-    .text-center.text-muted.py-4
-      %i.bi-bar-chart.display-4.d-block.mb-2
-      %p.mb-2 Landing page visit trends will appear here
-      %small.text-muted
-        Track how your page visits change over days, weeks, and months.
-        Analytics data will be collected once tracking is implemented.
+  - visits_by_date = @page_visits || {}
+  - visits_list = visits_by_date.values
+  - total_visits = visits_list.sum
 
-    -# Placeholder for chart
-    .chart-placeholder.bg-light.rounded.p-4{ style: 'min-height: 200px;' }
-      .d-flex.align-items-center.justify-content-center.h-100
-        %span.text-muted
-          %i.bi-graph-up.me-2
-          Chart: Visits Over Time
+  .card-body
+    - if visits_by_date.present?
+      %h6.text-muted.mb-3 Landing Page Visits Over Time
+      
+      .list-group.list-group-flush.mb-4
+        - visits_by_date.each do |date, count|
+          .list-group-item.d-flex.justify-content-between.align-items-center.py-2
+            %strong= date
+            %span.badge.bg-primary.rounded-pill= "#{count} Visits"
+
+      / Line Chart
+      .chart-container
+        %canvas#visitsChart{
+          height: "200",
+          "data-chart-data" => visits_by_date.to_json
+        }
+
+    - else
+      .text-center.text-muted.py-4
+        %i.bi-bar-chart.display-4.d-block.mb-2
+        %p.mb-2 Landing page visit trends will appear here
+        %small.text-muted
+          Track how your page visits change over days, weeks, and months.
 
   .card-footer.bg-transparent
-    .row.text-center
-      .col-4
-        %h6.mb-0 --
-        %small.text-muted Today
-      .col-4
-        %h6.mb-0 --
-        %small.text-muted This Week
-      .col-4
-        %h6.mb-0 --
-        %small.text-muted This Month
+    - if visits_by_date.present?
+      .row.text-center
+        .col-4
+          %h6.mb-0= visits_list.last || 0
+          %small.text-muted Latest Recorded
+        .col-4
+          %h6.mb-0= visits_list.last(7).sum
+          %small.text-muted Last 7 Days
+        .col-4
+          %h6.mb-0= total_visits
+          %small.text-muted Total (in report)
+    - else
+      .row.text-center
+        .col-4
+          %h6.mb-0 --
+          %small.text-muted Today
+        .col-4
+          %h6.mb-0 --
+          %small.text-muted This Week
+        .col-4
+          %h6.mb-0 --
+          %small.text-muted This Month
+
+:javascript
+  document.addEventListener("DOMContentLoaded", function() {
+    const canvas = document.getElementById("visitsChart");
+    if (!canvas) return;
+
+    const chartData = JSON.parse(canvas.dataset.chartData);
+    const labels = Object.keys(chartData);
+    const values = Object.values(chartData);
+
+    new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Daily Page Visits",
+          data: values,
+          borderWidth: 2,
+          tension: 0.25,
+          fill: false
+        }]
+      }
+    });
+  });

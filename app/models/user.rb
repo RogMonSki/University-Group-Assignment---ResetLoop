@@ -33,4 +33,8 @@ class User < ApplicationRecord
          :trackable, :lockable
 
   enum :role, { customer: 0, manager: 1, admin: 2 }
+
+  def privileged?
+    manager? || admin?
+  end
 end

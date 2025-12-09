@@ -1,3 +1,14 @@
+# == Schema Information
+#
+# Table name: faq
+#
+#  id       :bigint           not null, primary key
+#  answer   :text             default("")
+#  clicks   :integer          default(0)
+#  email    :string           not null
+#  question :text             not null
+#  visible  :boolean          default(TRUE)
+#
 FactoryBot.define do
   factory :faq do
     email { "test@example.com" }
