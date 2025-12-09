@@ -35,7 +35,7 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
     end
 
     it 'shows chart placeholder' do
-      expect(page).to have_content('Chart: Visits Over Time')
+      expect(page).to have_content('Landing page visit trends will appear here')
     end
 
     it 'shows map placeholder' do
