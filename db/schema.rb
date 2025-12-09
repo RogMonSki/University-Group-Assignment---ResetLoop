@@ -10,7 +10,6 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
 ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
@@ -117,16 +116,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "pricing_interests", force: :cascade do |t|
-    t.string "plan"
-    t.string "ip_address"
-    t.string "user_agent"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["created_at"], name: "index_pricing_interests_on_created_at"
-    t.index ["plan"], name: "index_pricing_interests_on_plan"
-  end
-  
   create_table "interests", force: :cascade do |t|
     t.string "username"
     t.string "email"
@@ -143,6 +132,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
+  end
+
+  create_table "pricing_interests", force: :cascade do |t|
+    t.string "plan"
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_pricing_interests_on_created_at"
+    t.index ["plan"], name: "index_pricing_interests_on_plan"
   end
 
   create_table "registrations", force: :cascade do |t|

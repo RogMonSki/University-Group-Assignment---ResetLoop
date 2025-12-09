@@ -36,8 +36,6 @@ Rails.application.routes.draw do
   # ADD 'register_interest' into the 'pages'
   get 'register_interest', to: 'pages#register_interest', as: :register_interest
   post 'register_interest', to: 'pages#submit_interest', as: :submit_interest
-    to: "reports#landing_geo",
-    as: :landing_geo_report
 
   get "reports/registrations_by_location",
     to: "registration_reports#registrations_by_location",

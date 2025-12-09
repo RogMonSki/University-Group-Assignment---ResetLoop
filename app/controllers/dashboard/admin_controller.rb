@@ -21,12 +21,5 @@ module Dashboard
       @interest = Interest.find(params[:id])
       @page_visits = PageVisit.where(ip_address: @interest.ip_address).order(:created_at)
     end
-    private
-    # Check Admin Access
-    def authorize_admin!
-      unless current_user.admin?
-        reidrect_to dashboard_customer_path alret: "Cannot access"
-      end
-    end
   end
 end

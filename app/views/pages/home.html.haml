@@ -1,27 +1,4 @@
 .landing-page
-  / Navigation
-  %nav.navbar.navbar-expand-lg.landing-navbar.sticky-top
-    .container
-      = link_to root_path, class: 'navbar-brand' do
-        %span.brand-highlight ResetLoop
-        Project
-      %button.navbar-toggler{ type: :button, data: { bs_toggle: :collapse, bs_target: '#landingNav' }, aria: { controls: 'landingNav', expanded: 'false', label: 'Toggle navigation' } }
-        %span.navbar-toggler-icon
-      #landingNav.navbar-collapse.collapse
-        %ul.navbar-nav.ms-auto.align-items-center
-          %li.nav-item= link_to 'Features', '#features', class: 'nav-link'
-          %li.nav-item= link_to 'Testimonials', '#testimonials', class: 'nav-link'
-          %li.nav-item= link_to 'Pricing', '#pricing', class: 'nav-link'
-          %li.nav-item= link_to 'FAQ', '#faq', class: 'nav-link'
-          %li.nav-item.ms-lg-3
-            - if user_signed_in? && current_user.customer?
-              = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber'
-            - elsif user_signed_in?
-              = link_to 'Go to Dashboard', dashboard_path, class: 'btn btn-primary-amber'
-            - else
-              = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber'
-
-
   / Hero Section
   %section.hero-section.text-center
     .container
