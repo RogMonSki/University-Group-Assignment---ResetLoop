@@ -39,4 +39,12 @@ Rails.application.routes.draw do
     end
   end
 
+  post 'pricing_interest/:plan',
+    to: 'pricing_interests#track',
+    as: :pricing_interest
+
+  get 'pricing_interest_report',
+      to: 'pricing_interests#report',
+      as: :pricing_interest_report
+
 end
