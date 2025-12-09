@@ -1,8 +1,5 @@
 module Users
   class RegistrationsController < Devise::RegistrationsController
-    before_action :authenticate_user!, only: [:landing_geo]
-    before_action :require_manager,    only: [:landing_geo]
-
     def create
       super do |resource|
         if resource.persisted?
@@ -14,14 +11,6 @@ module Users
 
           ahoy.track("user_registration")
         end
-      end
-    end
-
-    private
-
-    def require_manager
-      unless current_user&.manager?
-        redirect_to root_path, alert: 'Access denied.'
       end
     end
   end

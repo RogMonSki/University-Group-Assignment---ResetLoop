@@ -1,6 +1,6 @@
 class RegistrationReportsController < ApplicationController
-  before_action :authenticate_user!, only: [:landing_geo]
-  before_action :require_manager,    only: [:landing_geo]
+  before_action :authenticate_user!, only: [:registrations_by_location]
+  before_action :require_manager,    only: [:registrations_by_location]
   
   def registrations_by_location
     @registration_stats =
