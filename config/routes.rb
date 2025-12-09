@@ -25,6 +25,8 @@ Rails.application.routes.draw do
 
   resources :feature_events, only: [:create]
 
+  post '/share', to: 'shares#create', as: :share_feature
+
 
 end
 

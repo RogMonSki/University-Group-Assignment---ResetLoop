@@ -15,7 +15,11 @@ module Dashboard
                      .select(
                        "feature_name, COUNT(*) AS hover_count, AVG(duration) AS avg_hover_duration"
                      )
-      # @feature_shares = FeatureShare.analytics
+      @feature_shares = FeatureEvent
+                      .where(event_type: "share")
+                      .group(:feature_name, :platform)
+                      .select("feature_name, platform, COUNT(*) AS share_count")
+                      .to_a
       # @pricing_interests = PricingInterest.analytics
     end
   end

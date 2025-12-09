@@ -5,32 +5,21 @@
       Feature Shares
 
   .card-body
-    .text-center.text-muted.py-4
-      %i.bi-share-fill.display-4.d-block.mb-2
-      %p.mb-2 Sharing frequency for each feature will appear here
-      %small.text-muted
-        See which features users share most often on social media.
-        Higher shares indicate strong word-of-mouth potential.
-
-    -# Placeholder for sharing data
+   
+    -# Dynamic share stats
     .share-stats.mt-3
-      .placeholder-share.d-flex.justify-content-between.align-items-center.py-2.border-bottom
-        .share-feature
-          %i.bi-twitter-x.me-2
-          Twitter/X
-        %span.text-muted --
-
-      .placeholder-share.d-flex.justify-content-between.align-items-center.py-2.border-bottom
-        .share-feature
-          %i.bi-linkedin.me-2
-          LinkedIn
-        %span.text-muted --
-
-      .placeholder-share.d-flex.justify-content-between.align-items-center.py-2
-        .share-feature
-          %i.bi-envelope.me-2
-          Email
-        %span.text-muted --
+      - # Assuming @feature_shares is grouped by feature_name and platform
+      - @feature_shares.each do |share|
+        .share-row.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+          .share-feature
+            - icon_class = case share.platform
+              - when "twitter" then "bi-twitter-x"
+              - when "linkedin" then "bi-linkedin"
+              - when "email" then "bi-envelope"
+              - else "bi-share"
+            %i{ class: "#{icon_class} me-2" }
+            = "#{share.feature_name} (#{share.platform.capitalize})"
+          %span.text-muted= share.share_count
 
   .card-footer.bg-transparent.text-center
-    %small.text-muted Awaiting share tracking implementation
+    %small.text-muted Sharing data updates in real time
