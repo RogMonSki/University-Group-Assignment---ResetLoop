@@ -217,7 +217,7 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 No leaderboard
-            = link_to 'Get Started', register_interest_path, class: 'btn btn-outline-amber pricing-cta'
+            = button_to 'Get Started', pricing_interest_path(plan: 'free'), data: { turbo_method: :post }, class: 'btn btn-outline-amber pricing-cta'
 
         .col-md-6.col-lg-4
           .pricing-card.featured
@@ -240,7 +240,8 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 Team support
-            = link_to 'Get Started', register_interest_path, class: 'btn btn-primary-amber pricing-cta'
+
+            = button_to 'Get Started', pricing_interest_path(plan: 'professional'), data: { turbo_method: :post }, class: 'btn btn-primary-amber pricing-cta'
 
         .col-md-6.col-lg-4
           .pricing-card
@@ -262,7 +263,7 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 Priority team support
-            = link_to 'Contact Sales', '#', class: 'btn btn-outline-amber pricing-cta'
+            = button_to 'Contact Sales', pricing_interest_path(plan: 'enterprise'), data: { turbo_method: :post }, class: 'btn btn-outline-amber pricing-cta'
 
   %section#faq.faq-section
     .container
