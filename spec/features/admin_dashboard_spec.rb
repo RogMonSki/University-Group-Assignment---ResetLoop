@@ -52,14 +52,14 @@ RSpec.describe 'Admin Dashboard', type: :feature, js: true do
       end
     end
 
-    it 'shows coming soon notice' do
+    it 'shows empty state message' do
       within('.admin-dashboard') do
-        expect(page).to have_content('Coming Soon')
+        expect(page).to have_content('No current registered interest yet')
       end
     end
 
     it 'displays placeholder text' do
-      expect(page).to have_content('User registrations of interest will appear here')
+      expect(page).to have_content('Interest will be listed here')
     end
   end
 

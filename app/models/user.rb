@@ -19,11 +19,17 @@
 #  unlock_token           :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
+#  ahoy_visit_id          :bigint
 #
 # Indexes
 #
+#  index_users_on_ahoy_visit_id         (ahoy_visit_id)
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (ahoy_visit_id => ahoy_visits.id)
 #
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
@@ -31,6 +37,14 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
          :trackable, :lockable
+
+  belongs_to :ahoy_visit,
+             class_name: "Ahoy::Visit",
+             optional: true
+
+  has_many :ahoy_events,
+           class_name: "Ahoy::Event",
+           dependent: :nullify
 
   enum :role, { customer: 0, manager: 1, admin: 2 }
 

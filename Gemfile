@@ -10,6 +10,10 @@ gem "pg", "~> 1.1"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", "< 8"
 
+# For creating chart
+gem "chartkick"
+gem "groupdate"
+
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 # gem "jbuilder"
 
@@ -56,6 +60,9 @@ gem 'sanitize_email'
 
 gem 'sentry-ruby'
 gem 'sentry-rails'
+
+gem "ahoy_matey"
+gem "geocoder"
 
 group :development, :test do
   gem 'factory_bot_rails'

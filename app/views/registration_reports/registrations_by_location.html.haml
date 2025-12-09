@@ -1,0 +1,19 @@
+%h1 User Registrations by Location
+
+- if @registration_stats.any?
+  %table
+    %thead
+      %tr
+        %th Index
+        %th Country
+        %th City
+        %th Registrations
+    %tbody
+      - @registration_stats.each_with_index do |(country, city, count), index|
+        %tr
+          %td= index + 1
+          %td= country
+          %td= city
+          %td= count
+- else
+  %p No registrations found (or no registrations with associated location).

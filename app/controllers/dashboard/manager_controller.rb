@@ -21,6 +21,8 @@ module Dashboard
                       .select("feature_name, platform, COUNT(*) AS share_count")
                       .to_a
       # @pricing_interests = PricingInterest.analytics
+      @page_visits = PageVisit.analytics
+      @interests = Interest.all.order(created_at: :desc)
     end
   end
 end

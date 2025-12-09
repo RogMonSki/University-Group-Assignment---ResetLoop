@@ -14,6 +14,12 @@ module Dashboard
       # @questions = Question.all
       # TODO: Load reviews when model is implemented
       # @reviews = Review.all
+      @interests = Interest.all.order(created_at: :desc)
+    end
+
+    def journey
+      @interest = Interest.find(params[:id])
+      @page_visits = PageVisit.where(ip_address: @interest.ip_address).order(:created_at)
     end
   end
 end
