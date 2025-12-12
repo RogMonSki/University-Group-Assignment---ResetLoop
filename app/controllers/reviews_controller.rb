@@ -2,7 +2,7 @@
 class ReviewsController < ApplicationController
   before_action :authenticate_user!, only: [:toggle_visibility, :create]
 
-  before_action :authorize_admin!, only: [:toggle_visibility, :update_review_priority]
+  before_action :authorize_admin!, only: [:toggle_visibility, :update_priority]
   def index
     @limit = 5
     @offset = params[:offset].to_i
@@ -49,7 +49,7 @@ class ReviewsController < ApplicationController
     end
   end
 
-  def update_review_priority
+  def update_priority
     # find the review and fetch new priority
     @review = Review.find(params[:id])
     new_priority = params[:priority].to_i

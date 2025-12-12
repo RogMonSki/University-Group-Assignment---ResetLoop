@@ -31,7 +31,10 @@ Rails.application.routes.draw do
     member do # only members increment views and create requests
       patch :increment_views  
       post :create
-      patch :toggle_visibility # admin authentication happens in the controller itself
+      
+      # admin authentication happens in the controller itself
+      patch :toggle_visibility 
+      patch :update_priority
     end
   end
 
@@ -54,7 +57,6 @@ Rails.application.routes.draw do
     member do
       post :increment_click
       patch :toggle_visibility
-      patch :update_review_priority
     end
   end
 

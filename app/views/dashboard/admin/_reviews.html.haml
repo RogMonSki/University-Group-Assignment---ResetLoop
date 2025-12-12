@@ -65,7 +65,9 @@
                         review_date: review.created_at.strftime("%D"),
                         review_views: number_with_delimiter(review.views),
                         review_visibility: review.visibility,
-                        toggle_url: toggle_visibility_review_path(review)
+                        review_priority: review.priority,
+                        toggle_url: toggle_visibility_review_path(review),
+                        update_priority_url: update_priority_review_path(review)
                       }
                     }
                       %i.bi.bi-gear-fill.me-1
@@ -110,7 +112,9 @@
                         review_date: review.created_at.strftime("%D"),
                         review_views: number_with_delimiter(review.views),
                         review_visibility: review.visibility,
-                        toggle_url: toggle_visibility_review_path(review)
+                        review_priority: review.priority,
+                        toggle_url: toggle_visibility_review_path(review),
+                        update_priority_url: update_priority_review_path(review)
                       }
                     }
                       %i.bi.bi-gear-fill.me-1
