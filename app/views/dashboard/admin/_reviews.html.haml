@@ -13,7 +13,7 @@
         %tr
           %th Author
           %th Content
-          %th.text-center Views  / Added this header
+          %th.text-center Views
           %th.text-center Status
           %th.text-end Action
       %tbody
@@ -54,7 +54,7 @@
                 class: review.visibility ? 'btn-outline-danger' : 'btn-success',
                 data: { id: review.id, url: toggle_visibility_review_path(review) } 
               }
-                = review.visibility ? "Hide" : "Approve"
+                = review.visibility ? "Hide" : "Show"
 
   .card-footer.bg-transparent.d-flex.justify-content-between
     %button.btn.btn-secondary.btn-sm{ disabled: true }

@@ -42,8 +42,10 @@ class ReviewsController < ApplicationController
   def toggle_visibility
     # POST call, toggles an indidivual posts visibility    
     @review = Review.find(params[:id])
+
+
     if @review.update(visibility: !@review.visibility)
-      render json: { visibility: @review.visibility, status_text: "Success" }
+      render json: { visibility: @review.visibility, status_text: @review.visibility ? "Visible" : "Hidden", button_text: @review.visibility ? "Hide" : "Show"}
     end
   end
 
