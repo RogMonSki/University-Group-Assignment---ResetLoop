@@ -30,8 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // adding this to turbo load ensures both content loaded by rails and turbo gets found
 document.addEventListener("turbo:load", () => {
   addReviewModalListener();
-  addAdminReviewToggleListener();
-  
+  openAdminReviewModal();
 });
 
 // --- Feature hover and share tracking ---
@@ -112,10 +111,10 @@ function addReviewModalListener() {
       e.stopPropagation();
 
       const reviewId = trigger.getAttribute('data-review-id');
-      
+
       listContainer.querySelectorAll('.list-group-item').forEach(li => li.classList.remove('testimonial-highlight'));
       trigger.classList.add('testimonial-highlight');
-      
+
       // disable all review items that aren't selected
       displayContainer.querySelectorAll('.full-review-card').forEach(card => {
         if (card.getAttribute('data-review-id') === reviewId) {
@@ -124,10 +123,10 @@ function addReviewModalListener() {
           card.style.display = 'none';
         }
       });
-      
+
       // don't increment if already selected
       if (trigger.classList.contains('testimonial-highlight')) return;
-      
+
       // send increment view request
       fetch(`/reviews/${reviewId}/increment_views`, {
         method: 'PATCH',
@@ -140,7 +139,7 @@ function addReviewModalListener() {
   });
 }
 
-function addAdminReviewToggleListener(){
+function addAdminReviewToggleListener() {
   const table = document.getElementById('admin-reviews-table');
   if (!table) return;
 
@@ -163,7 +162,7 @@ function addAdminReviewToggleListener(){
 
       if (response.ok) {
         const data = await response.json();
-        
+
         const badge = document.getElementById(`status-badge-${reviewId}`);
         badge.textContent = data.status_text;
         badge.className = `badge rounded-pill ${data.visibility ? 'bg-success' : 'bg-secondary'}`;
@@ -175,5 +174,75 @@ function addAdminReviewToggleListener(){
       console.error("Update failed", error);
       alert("Could not update review visibility.");
     }
+  });
+}
+
+function openAdminReviewModal() {
+  const modal = document.getElementById('manage-review-modal');
+
+  modal.addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+
+    // extract data from button
+    const reviewId = button.dataset.reviewId;
+    const title = button.dataset.reviewTitle;
+    const content = button.dataset.reviewContent;
+    const author = button.dataset.reviewAuthor;
+    const date = button.dataset.reviewDate;
+    const views = button.dataset.reviewViews;
+    const visibility = button.dataset.reviewVisibility === 'true';
+    const toggleUrl = button.dataset.toggleUrl;
+
+    // update modal content
+    document.getElementById('modal-review-title').textContent = title;
+    document.getElementById('modal-review-author').textContent = author;
+    document.getElementById('modal-review-date').textContent = date;
+    document.getElementById('modal-review-views').textContent = views;
+    document.getElementById('modal-review-content').textContent = content;
+
+    // update status badge
+    const statusBadge = document.getElementById('modal-status-badge');
+    statusBadge.textContent = visibility ? 'Visible' : 'Hidden';
+    statusBadge.className = 'badge rounded-pill ms-2 ' + (visibility ? 'bg-success' : 'bg-secondary');
+
+    // update toggle button
+    const toggleBtn = document.getElementById('modal-toggle-btn');
+    toggleBtn.className = 'btn btn-sm ' + (visibility ? 'btn-danger' : 'btn-success');
+    toggleBtn.innerHTML = '<i class="bi ' + (visibility ? 'bi-eye-slash-fill' : 'bi-eye-fill') + '"></i> ' + (visibility ? 'Hide Review' : 'Show Review');
+
+    // toggle review visibility
+    toggleBtn.onclick = async function () {
+      try {
+        const response = await fetch(toggleUrl, {
+          method: 'PATCH',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Content-Type': 'application/json'
+          }
+        })
+        if (response.ok) {
+          const data = await response.json();
+          const rowBadge = document.getElementById('status-badge-' + reviewId);
+
+          if (rowBadge) {
+            rowBadge.textContent = data.visibility ? 'Visible' : 'Hidden';
+            rowBadge.className = 'badge rounded-pill ' + (data.visibility ? 'bg-success' : 'bg-secondary');
+          }
+
+          // update modal
+          statusBadge.textContent = data.visibility ? 'Visible' : 'Hidden';
+          statusBadge.className = 'badge rounded-pill ms-2 ' + (data.visibility ? 'bg-success' : 'bg-secondary');
+
+          toggleBtn.className = 'btn btn-sm ' + (data.visibility ? 'btn-danger' : 'btn-success');
+          toggleBtn.innerHTML = '<i class="bi ' + (data.visibility ? 'bi-eye-slash-fill' : 'bi-eye-fill') + '"></i> ' + (data.visibility ? 'Hide Review' : 'Show Review');
+
+          // update button data attribute for next time
+          button.dataset.reviewVisibility = data.visibility;
+        }
+      } catch (error) {
+        console.error("Update failed", error);
+        alert("Could not update review visibility.");
+      }
+    };
   });
 }
