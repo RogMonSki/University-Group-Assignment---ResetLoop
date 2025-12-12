@@ -1,16 +1,16 @@
-  class RegistrationsController < Devise::RegistrationsController
-    def create
-      super do |resource|
-        if resource.persisted?
-          visit = try(:current_visit)
+# frozen_string_literal: true
 
-          if visit.present?
-            resource.update_column(:ahoy_visit_id, visit.id)
-          end
+class RegistrationsController < Devise::RegistrationsController
+  def create
+    super do |resource|
+      if resource.persisted?
+        visit = try(:current_visit)
 
-          ahoy.track("user_registration")
-        end
+        resource.update_column(:ahoy_visit_id, visit.id) if visit.present?
+
+        ahoy.track('user_registration')
       end
     end
   end
+end
 # end

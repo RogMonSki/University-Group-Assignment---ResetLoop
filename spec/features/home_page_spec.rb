@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Home Page', type: :feature do
@@ -151,7 +153,7 @@ RSpec.describe 'Home Page', type: :feature do
 
   describe 'Testimonials Section' do
     let(:reviewer) { create(:user, :customer) }
-    
+
     before do
       # Create featured reviews that will appear on the home page
       Review.create!(

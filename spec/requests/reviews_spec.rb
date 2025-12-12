@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Reviews', type: :request do
@@ -48,10 +50,10 @@ RSpec.describe 'Reviews', type: :request do
 
   describe 'PATCH /reviews/:id/increment_views' do
     it 'increments the view count' do
-      expect {
+      expect do
         patch increment_views_review_path(review)
         review.reload
-      }.to change { review.views }.by(1)
+      end.to change { review.views }.by(1)
     end
 
     it 'returns no content status' do
@@ -84,9 +86,9 @@ RSpec.describe 'Reviews', type: :request do
         end
 
         it 'creates a new review' do
-          expect {
+          expect do
             post reviews_path, params: valid_params
-          }.to change(Review, :count).by(1)
+          end.to change(Review, :count).by(1)
         end
 
         it 'redirects to root with success notice' do

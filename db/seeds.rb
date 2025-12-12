@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # This file should contain all the record creation needed to seed the database with its default values.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 #
@@ -6,14 +8,13 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
-puts "Clearing old data..."
+puts 'Clearing old data...'
 User.delete_all
 Faq.delete_all
-puts "Old data cleared."
-
+puts 'Old data cleared.'
 
 # Sample users for each role
-puts "Creating sample users..."
+puts 'Creating sample users...'
 
 admin = User.find_or_initialize_by(email: 'admin@example.com')
 admin.password = 'password12345'
@@ -36,36 +37,34 @@ customer.role = :customer
 customer.save!
 puts "  Created customer: #{customer.email}"
 
-puts "Done! Sample users created with password: password12345"
+puts 'Done! Sample users created with password: password12345'
 
-puts "Seeding Reviews..."
+puts 'Seeding Reviews...'
 
-titles = ["Amazing Service", "Not what I expected", "Highly Recommend", "Decent quality", "Will buy again", "Won't buy again", "Good service", "Bad service", "Whats the point?", "Helped me get in shape!"]
-content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
-name = "Jone Doe"
+titles = ['Amazing Service', 'Not what I expected', 'Highly Recommend', 'Decent quality', 'Will buy again',
+          "Won't buy again", 'Good service', 'Bad service', 'Whats the point?', 'Helped me get in shape!']
+content = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.'
+name = 'Jone Doe'
 
 10.times do |i|
   review = Review.create!(
     review_title: titles.sample,
-    name:         name,
-    review:       content,
-    rating:       rand(1..5),
-    views:        0,
-    visibility:   true,
-    user:         customer,
-    priority:     0, 
-    created_at:   Time.current - rand(1..100).days
+    name: name,
+    review: content,
+    rating: rand(1..5),
+    views: 0,
+    visibility: true,
+    user: customer,
+    priority: 0,
+    created_at: Time.current - rand(1..100).days
   )
 
   # make top 3 reviews
-  if i+1 <= 4 then
-    review.update_attribute("priority", i)
-  end
+  review.update_attribute('priority', i) if i + 1 <= 4
 end
 puts "Created #{Review.count} reviews."
 
-
-puts "Creating sample FAQs..."
+puts 'Creating sample FAQs...'
 
 faqs = [
   {
@@ -125,4 +124,4 @@ faqs.each do |faq_attrs|
   puts "  Created/updated FAQ: #{faq.question}"
 end
 
-puts "Done! Sample FAQs created."
+puts 'Done! Sample FAQs created.'

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Dashboard::Users', type: :request do
@@ -68,7 +70,9 @@ RSpec.describe 'Dashboard::Users', type: :request do
   describe 'POST /dashboard/users' do
     context 'when not logged in' do
       it 'redirects to login page' do
-        post dashboard_users_path, params: { user: { email: 'new@example.com', password: 'password12345', password_confirmation: 'password12345' } }
+        post dashboard_users_path,
+             params: { user: { email: 'new@example.com', password: 'password12345',
+                               password_confirmation: 'password12345' } }
         expect(response).to redirect_to(new_user_session_path)
       end
     end
@@ -79,14 +83,18 @@ RSpec.describe 'Dashboard::Users', type: :request do
       before { sign_in customer }
 
       it 'denies access and redirects to root' do
-        post dashboard_users_path, params: { user: { email: 'new@example.com', password: 'password12345', password_confirmation: 'password12345' } }
+        post dashboard_users_path,
+             params: { user: { email: 'new@example.com', password: 'password12345',
+                               password_confirmation: 'password12345' } }
         expect(response).to redirect_to(root_path)
       end
 
       it 'does not create a user' do
-        expect {
-          post dashboard_users_path, params: { user: { email: 'new@example.com', password: 'password12345', password_confirmation: 'password12345' } }
-        }.not_to change(User, :count)
+        expect do
+          post dashboard_users_path,
+               params: { user: { email: 'new@example.com', password: 'password12345',
+                                 password_confirmation: 'password12345' } }
+        end.not_to change(User, :count)
       end
     end
 
@@ -96,14 +104,18 @@ RSpec.describe 'Dashboard::Users', type: :request do
       before { sign_in manager }
 
       it 'denies access and redirects to root' do
-        post dashboard_users_path, params: { user: { email: 'new@example.com', password: 'password12345', password_confirmation: 'password12345' } }
+        post dashboard_users_path,
+             params: { user: { email: 'new@example.com', password: 'password12345',
+                               password_confirmation: 'password12345' } }
         expect(response).to redirect_to(root_path)
       end
 
       it 'does not create a user' do
-        expect {
-          post dashboard_users_path, params: { user: { email: 'new@example.com', password: 'password12345', password_confirmation: 'password12345' } }
-        }.not_to change(User, :count)
+        expect do
+          post dashboard_users_path,
+               params: { user: { email: 'new@example.com', password: 'password12345',
+                                 password_confirmation: 'password12345' } }
+        end.not_to change(User, :count)
       end
     end
 
@@ -125,9 +137,9 @@ RSpec.describe 'Dashboard::Users', type: :request do
         end
 
         it 'creates a new user' do
-          expect {
+          expect do
             post dashboard_users_path, params: valid_params
-          }.to change(User, :count).by(1)
+          end.to change(User, :count).by(1)
         end
 
         it 'redirects to admin dashboard' do
@@ -141,12 +153,16 @@ RSpec.describe 'Dashboard::Users', type: :request do
         end
 
         it 'creates user with manager role' do
-          post dashboard_users_path, params: { user: { email: 'manager@example.com', password: 'password12345', password_confirmation: 'password12345', role: 'manager' } }
+          post dashboard_users_path,
+               params: { user: { email: 'manager@example.com', password: 'password12345', password_confirmation: 'password12345',
+                                 role: 'manager' } }
           expect(User.last.role).to eq('manager')
         end
 
         it 'creates user with admin role' do
-          post dashboard_users_path, params: { user: { email: 'admin2@example.com', password: 'password12345', password_confirmation: 'password12345', role: 'admin' } }
+          post dashboard_users_path,
+               params: { user: { email: 'admin2@example.com', password: 'password12345', password_confirmation: 'password12345',
+                                 role: 'admin' } }
           expect(User.last.role).to eq('admin')
         end
 
@@ -158,33 +174,40 @@ RSpec.describe 'Dashboard::Users', type: :request do
 
       context 'with invalid parameters' do
         it 'does not create a user with blank email' do
-          expect {
-            post dashboard_users_path, params: { user: { email: '', password: 'password12345', password_confirmation: 'password12345' } }
-          }.not_to change(User, :count)
+          expect do
+            post dashboard_users_path,
+                 params: { user: { email: '', password: 'password12345', password_confirmation: 'password12345' } }
+          end.not_to change(User, :count)
         end
 
         it 'renders new template when email is blank' do
-          post dashboard_users_path, params: { user: { email: '', password: 'password12345', password_confirmation: 'password12345' } }
+          post dashboard_users_path,
+               params: { user: { email: '', password: 'password12345', password_confirmation: 'password12345' } }
           expect(response).to have_http_status(:unprocessable_entity)
         end
 
         it 'does not create a user with mismatched passwords' do
-          expect {
-            post dashboard_users_path, params: { user: { email: 'user@example.com', password: 'password12345', password_confirmation: 'different' } }
-          }.not_to change(User, :count)
+          expect do
+            post dashboard_users_path,
+                 params: { user: { email: 'user@example.com', password: 'password12345',
+                                   password_confirmation: 'different' } }
+          end.not_to change(User, :count)
         end
 
         it 'does not create a user with short password' do
-          expect {
-            post dashboard_users_path, params: { user: { email: 'user@example.com', password: '123', password_confirmation: '123' } }
-          }.not_to change(User, :count)
+          expect do
+            post dashboard_users_path,
+                 params: { user: { email: 'user@example.com', password: '123', password_confirmation: '123' } }
+          end.not_to change(User, :count)
         end
 
         it 'does not create a user with duplicate email' do
           create(:user, email: 'existing@example.com')
-          expect {
-            post dashboard_users_path, params: { user: { email: 'existing@example.com', password: 'password12345', password_confirmation: 'password12345' } }
-          }.not_to change(User, :count)
+          expect do
+            post dashboard_users_path,
+                 params: { user: { email: 'existing@example.com', password: 'password12345',
+                                   password_confirmation: 'password12345' } }
+          end.not_to change(User, :count)
         end
       end
     end
@@ -200,9 +223,9 @@ RSpec.describe 'Dashboard::Users', type: :request do
       end
 
       it 'does not delete the user' do
-        expect {
+        expect do
           delete dashboard_user_path(user_to_delete)
-        }.not_to change(User, :count)
+        end.not_to change(User, :count)
       end
     end
 
@@ -218,9 +241,9 @@ RSpec.describe 'Dashboard::Users', type: :request do
       end
 
       it 'does not delete the user' do
-        expect {
+        expect do
           delete dashboard_user_path(user_to_delete)
-        }.not_to change(User, :count)
+        end.not_to change(User, :count)
       end
     end
 
@@ -236,9 +259,9 @@ RSpec.describe 'Dashboard::Users', type: :request do
       end
 
       it 'does not delete the user' do
-        expect {
+        expect do
           delete dashboard_user_path(user_to_delete)
-        }.not_to change(User, :count)
+        end.not_to change(User, :count)
       end
     end
 
@@ -249,9 +272,9 @@ RSpec.describe 'Dashboard::Users', type: :request do
       before { sign_in admin }
 
       it 'deletes the user' do
-        expect {
+        expect do
           delete dashboard_user_path(user_to_delete)
-        }.to change(User, :count).by(-1)
+        end.to change(User, :count).by(-1)
       end
 
       it 'redirects to admin dashboard' do
@@ -266,16 +289,16 @@ RSpec.describe 'Dashboard::Users', type: :request do
 
       it 'can delete a manager user' do
         manager_user = create(:user, :manager)
-        expect {
+        expect do
           delete dashboard_user_path(manager_user)
-        }.to change(User, :count).by(-1)
+        end.to change(User, :count).by(-1)
       end
 
       it 'can delete another admin user' do
         another_admin = create(:user, :admin)
-        expect {
+        expect do
           delete dashboard_user_path(another_admin)
-        }.to change(User, :count).by(-1)
+        end.to change(User, :count).by(-1)
       end
     end
   end
@@ -413,7 +436,8 @@ RSpec.describe 'Dashboard::Users', type: :request do
         end
 
         it 'updates the user role' do
-          patch dashboard_user_path(user_to_update), params: { user: { email: 'original@example.com', role: 'manager' } }
+          patch dashboard_user_path(user_to_update),
+                params: { user: { email: 'original@example.com', role: 'manager' } }
           expect(user_to_update.reload.role).to eq('manager')
         end
 
@@ -429,13 +453,16 @@ RSpec.describe 'Dashboard::Users', type: :request do
 
         it 'updates password when provided' do
           old_password = user_to_update.encrypted_password
-          patch dashboard_user_path(user_to_update), params: { user: { email: 'original@example.com', password: 'newpassword12345', password_confirmation: 'newpassword12345' } }
+          patch dashboard_user_path(user_to_update),
+                params: { user: { email: 'original@example.com', password: 'newpassword12345',
+                                  password_confirmation: 'newpassword12345' } }
           expect(user_to_update.reload.encrypted_password).not_to eq(old_password)
         end
 
         it 'does not change password when left blank' do
           old_password = user_to_update.encrypted_password
-          patch dashboard_user_path(user_to_update), params: { user: { email: 'updated@example.com', password: '', password_confirmation: '' } }
+          patch dashboard_user_path(user_to_update),
+                params: { user: { email: 'updated@example.com', password: '', password_confirmation: '' } }
           expect(user_to_update.reload.encrypted_password).to eq(old_password)
         end
 
@@ -458,7 +485,8 @@ RSpec.describe 'Dashboard::Users', type: :request do
 
         it 'does not update user with mismatched passwords' do
           old_password = user_to_update.encrypted_password
-          patch dashboard_user_path(user_to_update), params: { user: { password: 'newpassword12345', password_confirmation: 'different' } }
+          patch dashboard_user_path(user_to_update),
+                params: { user: { password: 'newpassword12345', password_confirmation: 'different' } }
           expect(user_to_update.reload.encrypted_password).to eq(old_password)
         end
 

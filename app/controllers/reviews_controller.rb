@@ -1,8 +1,10 @@
+# frozen_string_literal: true
+
 # app/controllers/reviews_controller.rb
 class ReviewsController < ApplicationController
-  before_action :authenticate_user!, only: [:toggle_visibility, :create]
+  before_action :authenticate_user!, only: %i[toggle_visibility create]
 
-  before_action :authorize_admin!, only: [:toggle_visibility, :update_priority]
+  before_action :authorize_admin!, only: %i[toggle_visibility update_priority]
   def index
     @limit = 5
     @offset = params[:offset].to_i
@@ -16,37 +18,37 @@ class ReviewsController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.turbo_stream 
+      format.turbo_stream
     end
   end
 
   def increment_views
     @review = Review.find(params[:id])
     @review.increment!(:views)
-  
+
     head :no_content # We don't need to return HTML, just a success signal
   end
 
   def create
     @review = Review.new(review_params)
-    
+
     @review.user = current_user
 
     if @review.save
-      redirect_to root_path, notice: "Thank you! Your review has been submitted for moderation."
+      redirect_to root_path, notice: 'Thank you! Your review has been submitted for moderation.'
     else
-      redirect_to root_path, alert: "There was an error with your submission. Please check all fields."
+      redirect_to root_path, alert: 'There was an error with your submission. Please check all fields.'
     end
   end
 
   def toggle_visibility
-    # POST call, toggles an indidivual posts visibility    
+    # POST call, toggles an indidivual posts visibility
     @review = Review.find(params[:id])
 
+    return unless @review.update(visibility: !@review.visibility)
 
-    if @review.update(visibility: !@review.visibility)
-      render json: { visibility: @review.visibility, status_text: @review.visibility ? "Visible" : "Hidden", button_text: @review.visibility ? "Hide" : "Show"}
-    end
+    render json: { visibility: @review.visibility, status_text: @review.visibility ? 'Visible' : 'Hidden',
+                   button_text: @review.visibility ? 'Hide' : 'Show' }
   end
 
   def update_priority
@@ -55,17 +57,16 @@ class ReviewsController < ApplicationController
     new_priority = params[:priority].to_i
 
     # validate priority and check we don't already have 3 reviews featured
-    if new_priority < 0 || new_priority > 3
+    if new_priority.negative? || new_priority > 3
       render json: { success: false, error: 'Priority must be between 0 and 3' }
       return
-    elsif new_priority > 0 && Review.where('priority > 0').where.not(id: @review.id).count >= 3
+    elsif new_priority.positive? && Review.where('priority > 0').where.not(id: @review.id).count >= 3
       render json: { success: false, error: 'Maximum 3 featured reviews allowed' }
-      return 
+      return
     end
 
     @review.update(priority: new_priority)
     render json: { success: true, priority: @review.priority }
-
   end
 
   private
@@ -75,8 +76,8 @@ class ReviewsController < ApplicationController
   end
 
   def authorize_admin!
-    unless current_user&.admin?
-      render json: { error: "Unauthorized access" }, status: :forbidden
-    end
+    return if current_user&.admin?
+
+    render json: { error: 'Unauthorized access' }, status: :forbidden
   end
 end

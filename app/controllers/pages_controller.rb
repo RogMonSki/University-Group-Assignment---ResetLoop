@@ -1,11 +1,13 @@
+# frozen_string_literal: true
+
 class PagesController < ApplicationController
-  #layout 'landing', only: [:home]
+  # layout 'landing', only: [:home]
   before_action :register_page_visit, only: [:home]
 
   def home
     @faqs = Faq.where(visible: true).order(:id)
     @faq = Faq.new
-    ahoy.track "Landing Page View"
+    ahoy.track 'Landing Page View'
 
     @featured_reviews = Review.where(visibility: true).where.not(priority: 0).order(:priority)[0..2]
 
@@ -38,7 +40,7 @@ class PagesController < ApplicationController
     @interest.ip_address = request.remote_ip
 
     if @interest.save
-      redirect_to root_path, notice: "Thank you for registering your interest"
+      redirect_to root_path, notice: 'Thank you for registering your interest'
     else
       render :register_interest
     end

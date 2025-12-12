@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -131,8 +133,8 @@ RSpec.describe User, type: :model do
 
     describe 'devise modules' do
       it 'includes all expected security modules' do
-        expected_modules = [:database_authenticatable, :registerable, :recoverable,
-                           :rememberable, :validatable, :trackable, :lockable]
+        expected_modules = %i[database_authenticatable registerable recoverable
+                              rememberable validatable trackable lockable]
         expected_modules.each do |mod|
           expect(User.devise_modules).to include(mod)
         end

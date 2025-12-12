@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: feature_events
@@ -14,5 +16,5 @@
 class FeatureEvent < ApplicationRecord
   validates :feature_name, presence: true
   validates :event_type, presence: true
-  validates :platform, presence: true, if: -> { event_type == "share" }
+  validates :platform, presence: true, if: -> { event_type == 'share' }
 end

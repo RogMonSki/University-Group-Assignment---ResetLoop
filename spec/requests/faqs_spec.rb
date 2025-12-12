@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Faqs', type: :request do
@@ -7,9 +9,9 @@ RSpec.describe 'Faqs', type: :request do
     let!(:faq) { create(:faq, clicks: 5) }
 
     it 'increments the FAQ click count' do
-      expect {
+      expect do
         post increment_click_faq_path(faq)
-      }.to change { faq.reload.clicks }.from(5).to(6)
+      end.to change { faq.reload.clicks }.from(5).to(6)
     end
 
     it 'returns ok status' do
@@ -140,9 +142,9 @@ RSpec.describe 'Faqs', type: :request do
       end
 
       it 'does not delete the FAQ' do
-        expect {
+        expect do
           delete faq_path(faq)
-        }.not_to change(Faq, :count)
+        end.not_to change(Faq, :count)
       end
     end
 
@@ -157,9 +159,9 @@ RSpec.describe 'Faqs', type: :request do
       end
 
       it 'does not delete the FAQ' do
-        expect {
+        expect do
           delete faq_path(faq)
-        }.not_to change(Faq, :count)
+        end.not_to change(Faq, :count)
       end
     end
 
@@ -174,9 +176,9 @@ RSpec.describe 'Faqs', type: :request do
       end
 
       it 'does not delete the FAQ' do
-        expect {
+        expect do
           delete faq_path(faq)
-        }.not_to change(Faq, :count)
+        end.not_to change(Faq, :count)
       end
     end
 
@@ -186,9 +188,9 @@ RSpec.describe 'Faqs', type: :request do
       before { sign_in admin }
 
       it 'deletes the FAQ' do
-        expect {
+        expect do
           delete faq_path(faq)
-        }.to change(Faq, :count).by(-1)
+        end.to change(Faq, :count).by(-1)
       end
 
       it 'redirects to admin dashboard with success notice' do

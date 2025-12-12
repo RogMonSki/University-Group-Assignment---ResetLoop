@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -32,12 +34,11 @@
 #  fk_rails_...  (ahoy_visit_id => ahoy_visits.id)
 #
 
-
 FactoryBot.define do
   factory :user do
     sequence(:email) { |n| "user#{n}@example.com" }
-    password { "password12345" }
-    password_confirmation { "password12345" }
+    password { 'password12345' }
+    password_confirmation { 'password12345' }
 
     trait :admin do
       role { :admin }

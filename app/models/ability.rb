@@ -11,14 +11,12 @@ class Ability
     can :show, :customer_dashboard
 
     # Managers can access the manager dashboard
-    if user.manager? || user.admin?
-      can :show, :manager_dashboard
-    end
+    can :show, :manager_dashboard if user.manager? || user.admin?
 
     # Admins can access the admin dashboard
-    if user.admin?
-      can :show, :admin_dashboard
-      can :manage, User
-    end
+    return unless user.admin?
+
+    can :show, :admin_dashboard
+    can :manage, User
   end
 end

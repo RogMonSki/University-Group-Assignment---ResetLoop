@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreatePricingInterests < ActiveRecord::Migration[8.0]
   def change
     create_table :pricing_interests do |t|

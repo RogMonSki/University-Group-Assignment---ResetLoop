@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: pricing_interests
@@ -16,8 +18,8 @@
 #
 FactoryBot.define do
   factory :pricing_interest do
-    plan { "free" }
-    ip_address { "127.0.0.1" }
-    user_agent { "RSpec Browser" }
+    plan { 'free' }
+    ip_address { '127.0.0.1' }
+    user_agent { 'RSpec Browser' }
   end
 end

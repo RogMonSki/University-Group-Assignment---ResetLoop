@@ -1,9 +1,11 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Customer Dashboard', type: :feature do
-  # Note: Due to ActiveRecord session store configuration, feature tests for
+  # NOTE: Due to ActiveRecord session store configuration, feature tests for
   # authenticated pages require additional setup. Authorization is tested in
-  # request specs (spec/requests/dashboard/customer_spec.rb). 
+  # request specs (spec/requests/dashboard/customer_spec.rb).
   # These tests verify the dashboard structure when accessed directly.
 
   describe 'dashboard content', js: true do

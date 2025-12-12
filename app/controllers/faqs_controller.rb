@@ -1,7 +1,9 @@
+# frozen_string_literal: true
+
 class FaqsController < ApplicationController
-  before_action :authenticate_user!, only: [:update, :toggle_visibility, :destroy]
-  before_action :require_admin, only: [:update, :toggle_visibility, :destroy]
-  before_action :set_faq, only: [:update, :toggle_visibility, :destroy]
+  before_action :authenticate_user!, only: %i[update toggle_visibility destroy]
+  before_action :require_admin, only: %i[update toggle_visibility destroy]
+  before_action :set_faq, only: %i[update toggle_visibility destroy]
 
   def index
     @faqs = Faq.where(visible: true).order(:id)
@@ -22,9 +24,9 @@ class FaqsController < ApplicationController
     @faq.visible = false
 
     if @faq.save
-      redirect_to root_path, notice: "Your question has been submitted for review!"
+      redirect_to root_path, notice: 'Your question has been submitted for review!'
     else
-      flash.now[:alert] = "Please fix the errors below."
+      flash.now[:alert] = 'Please fix the errors below.'
       render :new
     end
   end
@@ -63,8 +65,8 @@ class FaqsController < ApplicationController
   end
 
   def require_admin
-    unless current_user&.admin?
-      redirect_to root_path, alert: 'Access denied.'
-    end
+    return if current_user&.admin?
+
+    redirect_to root_path, alert: 'Access denied.'
   end
 end

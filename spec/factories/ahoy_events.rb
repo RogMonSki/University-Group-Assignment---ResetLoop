@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: ahoy_events
@@ -17,11 +19,11 @@
 #  index_ahoy_events_on_visit_id       (visit_id)
 #
 FactoryBot.define do
-  factory :ahoy_event, class: "Ahoy::Event" do
+  factory :ahoy_event, class: 'Ahoy::Event' do
     association :visit, factory: :ahoy_visit
 
-    name       { "Landing Page View" }
+    name       { 'Landing Page View' }
     time       { Time.current }
-    properties { { "page" => "/" } }
+    properties { { 'page' => '/' } }
   end
 end

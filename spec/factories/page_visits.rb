@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: page_visits
@@ -11,7 +13,7 @@
 #
 FactoryBot.define do
   factory :page_visit do
-    page_url { "MyString" }
-    ip_address { "MyString" }
+    page_url { 'MyString' }
+    ip_address { 'MyString' }
   end
 end

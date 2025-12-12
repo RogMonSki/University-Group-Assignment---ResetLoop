@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: page_visits
@@ -66,7 +68,7 @@ RSpec.describe PageVisit, type: :model do
 
     it 'formats dates correctly' do
       analytics = PageVisit.analytics
-      analytics.keys.each do |key|
+      analytics.each_key do |key|
         expect(key).to match(/\d{2}-\d{2}-\d{2}/)
       end
     end

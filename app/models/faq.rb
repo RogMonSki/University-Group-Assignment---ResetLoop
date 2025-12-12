@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: faq
@@ -10,6 +12,6 @@
 #  visible  :boolean          default(TRUE)
 #
 class Faq < ApplicationRecord
-  self.table_name = "faq"  # explicitly use singular table name
+  self.table_name = 'faq' # explicitly use singular table name
   validates :question, :email, presence: true
 end

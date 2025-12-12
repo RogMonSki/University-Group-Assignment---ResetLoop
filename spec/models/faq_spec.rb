@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: faq
@@ -32,7 +34,7 @@ RSpec.describe Faq, type: :model do
   describe 'default values' do
     let(:faq) { described_class.create!(email: 'test@example.com', question: 'Test question') }
 
-    #admin questions and seeded questions, all user input questions are then changed to visible = false
+    # admin questions and seeded questions, all user input questions are then changed to visible = false
     it 'sets visible to true by default' do
       faq = Faq.create(email: 'test@example.com', question: 'Test question')
       expect(faq.visible).to eq true
@@ -43,7 +45,7 @@ RSpec.describe Faq, type: :model do
     end
 
     it 'sets answer to empty string by default' do
-      expect(faq.answer).to eq("")
+      expect(faq.answer).to eq('')
     end
   end
 

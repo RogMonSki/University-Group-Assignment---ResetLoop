@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Interests', type: :request do
@@ -29,9 +31,9 @@ RSpec.describe 'Interests', type: :request do
         end
 
         it 'creates a new interest record' do
-          expect {
+          expect do
             post interests_path, params: valid_params
-          }.to change(Interest, :count).by(1)
+          end.to change(Interest, :count).by(1)
         end
 
         it 'redirects to dashboard with success notice' do
@@ -50,7 +52,7 @@ RSpec.describe 'Interests', type: :request do
       context 'when save fails' do
         it 'redirects to register_interest_path with alert' do
           allow_any_instance_of(Interest).to receive(:save).and_return(false)
-          
+
           post interests_path, params: { interest: { email: 'test@example.com' } }
           expect(response).to redirect_to(register_interest_path)
         end

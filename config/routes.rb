@@ -1,13 +1,15 @@
-Rails.application.routes.draw do  
+# frozen_string_literal: true
+
+Rails.application.routes.draw do
   resource :interests, only: [:create]
-  
+
   # devise_for :users
   # devise_for :users, controllers: {
   #   registrations: "users/registrations"
   # }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   devise_for :users, controllers: {
-    registrations: "registrations"
+    registrations: 'registrations'
   }
   # Dashboards
   namespace :dashboard do
@@ -16,33 +18,33 @@ Rails.application.routes.draw do
     end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer'
-    resources :users, only: [:new, :create, :edit, :update, :destroy]
+    resources :users, only: %i[new create edit update destroy]
   end
 
   # /dashboard redirects to /dashboard/customer
-  #get 'dashboard', to: redirect('/dashboard/customer')
+  # get 'dashboard', to: redirect('/dashboard/customer')
   get 'dashboard', to: 'pages#dashboard', as: :dashboard
 
   # Defines the root path route ("/")
-  root "pages#home"
+  root 'pages#home'
 
   # define review controller
-  resources :reviews, only: [:index, :create] do
+  resources :reviews, only: %i[index create] do
     member do # only members increment views and create requests
-      patch :increment_views  
-      
+      patch :increment_views
+
       # admin authentication happens in the controller itself
-      patch :toggle_visibility 
+      patch :toggle_visibility
       patch :update_priority
     end
   end
 
-  get "/landing", to: "landing_pages#show", as: :landing
+  get '/landing', to: 'landing_pages#show', as: :landing
 
   get 'register_interest', to: 'pages#register_interest', as: :register_interest
   post 'register_interest', to: 'pages#submit_interest', as: :submit_interest
 
-  resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
+  resources :faqs, only: %i[index new create edit update destroy] do
     member do
       post :increment_click
       patch :toggle_visibility
@@ -54,7 +56,6 @@ Rails.application.routes.draw do
   post '/share', to: 'shares#create', as: :share_feature
 
   post 'pricing_interest/:plan',
-    to: 'pricing_interests#track',
-    as: :pricing_interest
-
+       to: 'pricing_interests#track',
+       as: :pricing_interest
 end

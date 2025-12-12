@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: interests
@@ -13,9 +15,9 @@
 #
 FactoryBot.define do
   factory :interest do
-    username { "MyString" }
-    email { "MyString" }
-    phone { "MyString" }
-    details { "MyText" }
+    username { 'MyString' }
+    email { 'MyString' }
+    phone { 'MyString' }
+    details { 'MyText' }
   end
 end

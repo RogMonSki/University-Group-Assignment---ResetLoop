@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: feature_events
@@ -12,8 +14,8 @@
 #
 FactoryBot.define do
   factory :feature_event do
-    feature_name { "MyString" }
-    event_type { "MyString" }
+    feature_name { 'MyString' }
+    event_type { 'MyString' }
     duration { 1 }
   end
 end

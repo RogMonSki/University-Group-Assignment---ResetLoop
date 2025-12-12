@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Pages', type: :request do
@@ -84,8 +86,8 @@ RSpec.describe 'Pages', type: :request do
         visibility: true,
         priority: 3
       )
-      get root_path  # Re-request after creating reviews
-      
+      get root_path # Re-request after creating reviews
+
       expect(response.body).to include('testimonials-section')
       expect(response.body).to include('Sarah Mitchell')
       expect(response.body).to include('James Davidson')
@@ -151,9 +153,9 @@ RSpec.describe 'Pages', type: :request do
       end
 
       it 'creates a new interest' do
-        expect {
+        expect do
           post submit_interest_path, params: valid_params
-        }.to change(Interest, :count).by(1)
+        end.to change(Interest, :count).by(1)
       end
 
       it 'stores the IP address' do

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -39,11 +41,11 @@ class User < ApplicationRecord
          :trackable, :lockable
 
   belongs_to :ahoy_visit,
-             class_name: "Ahoy::Visit",
+             class_name: 'Ahoy::Visit',
              optional: true
 
   has_many :ahoy_events,
-           class_name: "Ahoy::Event",
+           class_name: 'Ahoy::Event',
            dependent: :nullify
 
   has_many :reviews

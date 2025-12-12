@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: page_visits
@@ -10,13 +12,13 @@
 #  user_id    :integer
 #
 class PageVisit < ApplicationRecord
-    belongs_to :user, optional: true
-    def self.analytics
-        self.where('created_at >= ?', 1.weeks.ago)
-            .group("DATE(created_at)")
-            .count
-            .sort
-            .to_h
-            .transform_keys{ |date| date.strftime('%y-%m-%d') }
-    end
+  belongs_to :user, optional: true
+  def self.analytics
+    where('created_at >= ?', 1.weeks.ago)
+      .group('DATE(created_at)')
+      .count
+      .sort
+      .to_h
+      .transform_keys { |date| date.strftime('%y-%m-%d') }
+  end
 end

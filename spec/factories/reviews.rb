@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: reviews
@@ -24,6 +26,6 @@
 #
 FactoryBot.define do
   factory :review do
-    review_title { "MyText" }
+    review_title { 'MyText' }
   end
 end

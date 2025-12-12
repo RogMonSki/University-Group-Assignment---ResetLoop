@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: reviews
@@ -24,7 +26,6 @@
 #
 class Review < ApplicationRecord
   belongs_to :user
-
 
   def is_visible?
     visibility?

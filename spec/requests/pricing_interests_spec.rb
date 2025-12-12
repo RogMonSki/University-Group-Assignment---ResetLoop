@@ -1,34 +1,36 @@
-require "rails_helper"
+# frozen_string_literal: true
 
-RSpec.describe "PricingInterests", type: :request do
-  describe "POST /pricing_interest/:plan (track)" do
-    it "creates a pricing interest and redirects for a valid plan" do
-      expect {
-        post pricing_interest_path("free")
-      }.to change(PricingInterest, :count).by(1)
+require 'rails_helper'
 
-      expect(response).to redirect_to(root_path(anchor: "pricing"))
+RSpec.describe 'PricingInterests', type: :request do
+  describe 'POST /pricing_interest/:plan (track)' do
+    it 'creates a pricing interest and redirects for a valid plan' do
+      expect do
+        post pricing_interest_path('free')
+      end.to change(PricingInterest, :count).by(1)
+
+      expect(response).to redirect_to(root_path(anchor: 'pricing'))
 
       interest = PricingInterest.last
-      expect(interest.plan).to eq("free")
+      expect(interest.plan).to eq('free')
     end
 
-    it "stores ip_address and user_agent" do
-      headers = { "HTTP_USER_AGENT" => "RSpec Browser" }
+    it 'stores ip_address and user_agent' do
+      headers = { 'HTTP_USER_AGENT' => 'RSpec Browser' }
 
-      post pricing_interest_path("professional"), headers: headers
+      post pricing_interest_path('professional'), headers: headers
 
       interest = PricingInterest.last
-      expect(interest.user_agent).to eq("RSpec Browser")
+      expect(interest.user_agent).to eq('RSpec Browser')
       expect(interest.ip_address).to be_present
     end
 
-    it "does NOT create a record for an unknown plan but still redirects" do
-      expect {
-        post pricing_interest_path("gold")
-      }.not_to change(PricingInterest, :count)
+    it 'does NOT create a record for an unknown plan but still redirects' do
+      expect do
+        post pricing_interest_path('gold')
+      end.not_to change(PricingInterest, :count)
 
-      expect(response).to redirect_to(root_path(anchor: "pricing"))
+      expect(response).to redirect_to(root_path(anchor: 'pricing'))
     end
   end
 end

@@ -1,7 +1,9 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Admin Dashboard', type: :feature, js: true do
-  # Note: Authorization is tested in request specs (spec/requests/dashboard/admin_spec.rb).
+  # NOTE: Authorization is tested in request specs (spec/requests/dashboard/admin_spec.rb).
   # These tests verify the dashboard structure and content.
 
   let(:admin) { create(:user, :admin) }

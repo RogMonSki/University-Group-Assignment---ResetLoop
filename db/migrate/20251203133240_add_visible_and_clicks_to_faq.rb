@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class AddVisibleAndClicksToFaq < ActiveRecord::Migration[8.0]
   def change
     add_column :faqs, :visible, :boolean, default: true

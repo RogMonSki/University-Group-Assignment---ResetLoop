@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class PricingInterestsController < ApplicationController
   # before_action :authenticate_user!, only: [:report]
   # before_action :require_admin, only: [:report]

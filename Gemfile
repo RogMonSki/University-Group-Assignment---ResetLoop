@@ -1,19 +1,26 @@
-source "https://rubygems.org"
+# frozen_string_literal: true
+
+source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.0.2", ">= 8.0.2.1"
-gem "turbo-rails"
+gem 'rack', '>= 3.2.3'
+gem 'rails', '~> 8.0.2', '>= 8.0.2.1'
+gem 'rubocop'
+gem 'rubocop-rails'
+gem 'rubocop-rspec'
+gem 'turbo-rails'
+gem 'uri', '>= 1.0.4'
 
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem 'pg', '~> 1.1'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "< 8"
+gem 'puma', '< 8'
 
 # For creating chart
-gem "chartkick"
-gem "groupdate"
+gem 'chartkick'
+gem 'groupdate'
 
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 # gem "jbuilder"
@@ -31,13 +38,13 @@ gem "groupdate"
 # gem "image_processing", "~> 1.2"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem "tzinfo-data", platforms: %i[ windows jruby ]
+gem 'tzinfo-data', platforms: %i[windows jruby]
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", require: false
-gem 'mutex_m', require: false
-gem 'drb', require: false
 gem 'base64'
+gem 'bootsnap', require: false
+gem 'drb', require: false
+gem 'mutex_m', require: false
 
 gem 'activerecord-session_store'
 gem 'hamlit'
@@ -49,21 +56,21 @@ gem 'draper'
 
 gem 'shakapacker'
 
-gem 'devise'
 gem 'cancancan'
+gem 'devise'
 
-gem 'whenever'
+gem 'daemons'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
-gem 'daemons'
+gem 'whenever'
 
 gem 'sanitize_email'
 
-gem 'sentry-ruby'
 gem 'sentry-rails'
+gem 'sentry-ruby'
 
-gem "ahoy_matey"
-gem "geocoder"
+gem 'ahoy_matey'
+gem 'geocoder'
 
 group :development, :test do
   gem 'factory_bot_rails'
@@ -71,33 +78,33 @@ end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
-  gem "web-console"
+  gem 'web-console'
 
-  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+  gem 'debug', platforms: %i[mri windows], require: 'debug/prelude'
 
-  gem 'letter_opener'
   gem 'annotaterb'
   gem 'brakeman'
   gem 'bundler-audit'
+  gem 'letter_opener'
 
   gem 'capistrano'
-  gem 'capistrano-rails', require: false
   gem 'capistrano-bundler', require: false
-  gem 'capistrano-rvm', require: false
   gem 'capistrano-passenger', require: false
+  gem 'capistrano-rails', require: false
+  gem 'capistrano-rvm', require: false
   gem 'capistrano-yarn', require: false
 
-  gem 'epi_deploy', git: 'https://github.com/epigenesys/epi_deploy.git'
   gem 'bcrypt_pbkdf', '>= 1.0', '< 2.0'
   gem 'ed25519', '>= 1.2', '< 2.0'
+  gem 'epi_deploy', git: 'https://github.com/epigenesys/epi_deploy.git'
 end
 
 group :test do
-  gem 'rspec-rails'
   gem 'capybara'
   gem 'capybara-lockstep'
-  gem 'selenium-webdriver'
   gem 'database_cleaner'
   gem 'launchy'
+  gem 'rspec-rails'
+  gem 'selenium-webdriver'
   gem 'simplecov'
 end

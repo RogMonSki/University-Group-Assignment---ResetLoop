@@ -1,7 +1,9 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 RSpec.describe 'Manager Dashboard', type: :feature, js: true do
-  # Note: Authorization is tested in request specs (spec/requests/dashboard/manager_spec.rb).
+  # NOTE: Authorization is tested in request specs (spec/requests/dashboard/manager_spec.rb).
   # These tests verify the dashboard structure and content.
 
   let(:manager) { create(:user, :manager) }
@@ -92,7 +94,7 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
 
     it 'displays share platforms' do
       within('.manager-dashboard') do
-        expect(page).to have_content(/twitter\/x/i)
+        expect(page).to have_content(%r{twitter/x}i)
         expect(page).to have_content(/linkedin/i)
         expect(page).to have_content(/email/i)
       end
