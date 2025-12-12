@@ -27,10 +27,9 @@ Rails.application.routes.draw do
   root "pages#home"
 
   # define review controller
-  resources :reviews, only: [:index] do
+  resources :reviews, only: [:index, :create] do
     member do # only members increment views and create requests
       patch :increment_views  
-      post :create
       
       # admin authentication happens in the controller itself
       patch :toggle_visibility 
