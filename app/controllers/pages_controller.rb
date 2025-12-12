@@ -5,6 +5,9 @@ class PagesController < ApplicationController
   def home
     @faqs = Faq.where(visible: true).order(:id)
     @faq = Faq.new
+
+    @all_reviews = Review.where(visibility: true)
+    @featured_reviews = Review.where(visibility: true).where.not(priority: 0).order(:priority)
   end
 
   def dashboard

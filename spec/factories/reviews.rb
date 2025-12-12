@@ -3,6 +3,7 @@
 # Table name: reviews
 #
 #  id           :bigint           not null, primary key
+#  name         :string           not null
 #  priority     :integer          default(0), not null
 #  rating       :integer          not null
 #  review       :text             not null

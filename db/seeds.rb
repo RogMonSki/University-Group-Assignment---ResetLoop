@@ -42,10 +42,12 @@ puts "Seeding Reviews..."
 
 titles = ["Amazing Service", "Not what I expected", "Highly Recommend", "Decent quality", "Will buy again"]
 content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+name = "Jone Doe"
 
 5.times do |i|
   review = Review.create!(
     review_title: titles.sample,
+    name:         name,
     review:       content,
     rating:       rand(1..5),
     views:        0,
