@@ -210,53 +210,24 @@
         %p.section-subtitle Once micro-communities form, the software becomes socially indispensable.
 
       .row.g-4
-        .col-md-6.col-lg-4
-          .testimonial-card
-            .testimonial-rating
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-            %p.testimonial-text
-              "ResetLoop has completely transformed how our team works. We've seen a 40% increase in productivity since switching."
-            .testimonial-author
-              .author-avatar SM
-              .author-info
-                .author-name Sarah Mitchell
-                .author-role CEO, TechStart Inc.
+        - @featured_reviews.each do |featured_review|
+          .col-md-6.col-lg-4
+            = render 'reviews/featured_review', review: featured_review
+          
+        .container-sm.mt-5
+          .d-flex.justify-content-center.align-items-center.gap-3
+            = render 'components/modal',
+              modal_open: 'See customer testimonials',
+              modal_id: 'view_reviews',
+              modal_title: 'Customer Testimonials',
+              modal_body: 'reviews/view'
+            - if user_signed_in?
+              = render 'components/modal',
+                modal_open: 'Leave a review',
+                modal_id: 'submit_review',
+                modal_title: 'Leave a Review',
+                modal_body: 'reviews/submit_review'
 
-        .col-md-6.col-lg-4
-          .testimonial-card
-            .testimonial-rating
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-            %p.testimonial-text
-              "The best investment we've made this year. The automation features alone have saved us countless hours."
-            .testimonial-author
-              .author-avatar JD
-              .author-info
-                .author-name James Davidson
-                .author-role CTO, InnovateLabs
-
-        .col-md-6.col-lg-4
-          .testimonial-card
-            .testimonial-rating
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-              %i.bi-star-fill
-            %p.testimonial-text
-              "Outstanding support team and intuitive interface. Our onboarding was seamless and the results were immediate."
-            .testimonial-author
-              .author-avatar EW
-              .author-info
-                .author-name Emily Watson
-                .author-role Product Manager, DataFlow
 
   / Pricing Section
   %section#pricing.pricing-section

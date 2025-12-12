@@ -1,0 +1,15 @@
+- if review.is_visible?
+  .testimonial-card
+    .testimonial-title
+      = review.review_title
+    .testimonial-rating
+      - review.rating.times do |t|
+        %i.bi-star-fill
+    %p.testimonial-text
+      = review.review
+    .testimonial-author
+      .author-info
+        .author-name 
+          = review.name
+        
+

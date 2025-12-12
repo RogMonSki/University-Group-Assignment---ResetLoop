@@ -1,4 +1,5 @@
 {
+  "actioncable.js": "/packs/js/actioncable.chunk.js",
   "application.js": "/packs/js/application.js",
   "css/styles.css.map": "/packs/css/styles.css.map",
   "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css": "/packs/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
@@ -9,6 +10,7 @@
         "js": [
           "/packs/js/runtime.js",
           "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js",
+          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/application.js"
         ]
       }
@@ -26,11 +28,19 @@
       }
     }
   },
+  "js/actioncable.chunk.js.map": "/packs/js/actioncable.chunk.js.map",
   "js/application.js.map": "/packs/js/application.js.map",
   "js/runtime.js.map": "/packs/js/runtime.js.map",
   "js/styles.js.map": "/packs/js/styles.js.map",
+<<<<<<< HEAD
   "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js": "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js",
   "js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js.map": "/packs/js/vendors-node_modules_rails_ujs_lib_assets_compiled_rails-ujs_js-node_modules_bootstrap_dist_j-562a5e.js.map",
+=======
+  "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js": "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
+  "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map": "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map",
+  "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
+  "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map",
+>>>>>>> b5b0b0ce0c6f2b8bf57bf68eb4f560bec8bceba0
   "runtime.js": "/packs/js/runtime.js",
   "static/images/logo.png": "/packs/static/images/logo-e354eeb1b79dfbb2ace8.png",
   "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a": "/packs/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a",

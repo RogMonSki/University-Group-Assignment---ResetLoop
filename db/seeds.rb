@@ -38,6 +38,32 @@ puts "  Created customer: #{customer.email}"
 
 puts "Done! Sample users created with password: password12345"
 
+puts "Seeding Reviews..."
+
+titles = ["Amazing Service", "Not what I expected", "Highly Recommend", "Decent quality", "Will buy again", "Won't buy again", "Good service", "Bad service", "Whats the point?", "Helped me get in shape!"]
+content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+name = "Jone Doe"
+
+10.times do |i|
+  review = Review.create!(
+    review_title: titles.sample,
+    name:         name,
+    review:       content,
+    rating:       rand(1..5),
+    views:        0,
+    visibility:   true,
+    user:         customer,
+    priority:     0, 
+    created_at:   Time.current - rand(1..100).days
+  )
+
+  # make top 3 reviews
+  if i+1 <= 4 then
+    review.update_attribute("priority", i)
+  end
+end
+puts "Created #{Review.count} reviews."
+
 
 puts "Creating sample FAQs..."
 

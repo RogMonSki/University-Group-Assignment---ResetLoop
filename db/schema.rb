@@ -145,11 +145,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_132356) do
   end
 
   create_table "reviews", force: :cascade do |t|
-    t.text "review", null: false
-    t.integer "views", null: false
-    t.boolean "visibility", null: false
-    t.string "email", null: false
+    t.text "review_title", default: "", null: false
+    t.text "review", default: "", null: false
+    t.integer "rating", default: 0, null: false
+    t.integer "views", default: 0, null: false
+    t.boolean "visibility", default: false, null: false
+    t.bigint "user_id", null: false
+    t.integer "priority", default: 0, null: false
     t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "name", null: false
+    t.index ["user_id"], name: "index_reviews_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -184,5 +190,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_132356) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "reviews", "users"
   add_foreign_key "users", "ahoy_visits"
 end

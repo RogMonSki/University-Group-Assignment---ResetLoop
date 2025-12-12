@@ -1,0 +1,18 @@
+- if review.is_visible?
+  .review-link
+    %button.list-group-item.list-group-item-action{ 
+      type: 'button',
+      'data-review-id': review.id, 
+        class: (index == 0 ? 'testimonial-highlight' : '') 
+      }
+      .d-flex.w-100.justify-content-between
+        %h6.mb-1.text-truncate.testimonial-title
+          = review.review_title  
+      .testimonial-rating.small
+        - review.rating.times do
+          %i.bi-star-fill
+
+      .small.text-secondary.testimonial-author
+        .author-info 
+          .author-name
+            = "- #{review.name}"

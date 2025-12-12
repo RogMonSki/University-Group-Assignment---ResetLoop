@@ -46,6 +46,7 @@ class User < ApplicationRecord
            class_name: "Ahoy::Event",
            dependent: :nullify
 
+  has_many :reviews
   enum :role, { customer: 0, manager: 1, admin: 2 }
 
   def privileged?
