@@ -1,9 +1,9 @@
-- if review.is_visible? # only render visible reviews
+- if review.is_visible?
   .testimonial-card
     .testimonial-title
       = review.review_title
     .testimonial-rating
-      - review.rating.times do |i|
+      - review.rating.times do |t|
         %i.bi-star-fill
     %p.testimonial-text
       = review.review

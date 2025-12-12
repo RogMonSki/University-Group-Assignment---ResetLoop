@@ -1,0 +1,61 @@
+# app/controllers/reviews_controller.rb
+class ReviewsController < ApplicationController
+  before_action :authenticate_user!, only: [:toggle_visibility, :create]
+
+  before_action :authorize_admin!, only: :toggle_visibility
+  def index
+    @limit = 5
+    @offset = params[:offset].to_i
+    @reviews = Review.where(visibility: true)
+                     .order(priority: :asc)
+                     .limit(@limit)
+                     .offset(@offset)
+
+    @next_offset = @offset + @limit
+    @has_more = Review.count > @next_offset
+
+    respond_to do |format|
+      format.html
+      format.turbo_stream 
+    end
+  end
+
+  def increment_views
+    @review = Review.find(params[:id])
+    @review.increment!(:views)
+  
+    head :no_content # We don't need to return HTML, just a success signal
+  end
+
+  def create
+    @review = Review.new(review_params)
+    
+    @review.user = current_user
+
+    if @review.save
+      redirect_to root_path, notice: "Thank you! Your review has been submitted for moderation."
+    else
+      redirect_to root_path, alert: "There was an error with your submission. Please check all fields."
+    end
+  end
+
+  def toggle_visibility
+    # POST call, toggles an indidivual posts visibility    
+    @review = Review.find(params[:id])
+    if @review.update(visibility: !@review.visibility)
+      render json: { visibility: @review.visibility, status_text: "Success" }
+    end
+  end
+
+  private
+
+  def review_params
+    params.require(:review).permit(:name, :review_title, :review, :rating, :user_id)
+  end
+
+  def authorize_admin!
+    unless current_user&.admin?
+      render json: { error: "Unauthorized access" }, status: :forbidden
+    end
+  end
+end

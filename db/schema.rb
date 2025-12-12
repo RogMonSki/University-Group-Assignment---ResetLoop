@@ -162,11 +162,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_022351) do
   end
 
   create_table "reviews", force: :cascade do |t|
-    t.text "review_title", null: false
-    t.text "review", null: false
-    t.integer "rating", null: false
+    t.text "review_title", null: false, default: ""
+    t.text "review", null: false, default: ""
+    t.integer "rating", null: false, default: 0
     t.integer "views", default: 0, null: false
-    t.boolean "visibility", null: false
+    t.boolean "visibility", null: false, default: false
     t.bigint "user_id", null: false
     t.integer "priority", default: 0, null: false
     t.datetime "created_at", null: false

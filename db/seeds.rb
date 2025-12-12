@@ -40,11 +40,11 @@ puts "Done! Sample users created with password: password12345"
 
 puts "Seeding Reviews..."
 
-titles = ["Amazing Service", "Not what I expected", "Highly Recommend", "Decent quality", "Will buy again"]
+titles = ["Amazing Service", "Not what I expected", "Highly Recommend", "Decent quality", "Will buy again", "Won't buy again", "Good service", "Bad service", "Whats the point?", "Helped me get in shape!"]
 content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
 name = "Jone Doe"
 
-5.times do |i|
+10.times do |i|
   review = Review.create!(
     review_title: titles.sample,
     name:         name,

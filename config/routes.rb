@@ -26,6 +26,14 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "pages#home"
 
+  # define review controller
+  resources :reviews, only: [:index] do
+    member do # only members increment views and create requests
+      patch :increment_views  
+      post :create
+      patch :toggle_visibility # admin authentication happens in the controller itself
+    end
+  end
 
   get "/landing", to: "landing_pages#show", as: :landing
 

@@ -7,34 +7,54 @@
       %i.bi-clock.me-1
       Coming Soon
 
-  .card-body
-    .text-center.text-muted.py-4
-      %i.bi-star.display-4.d-block.mb-2
-      %p.mb-2 Customer reviews will appear here
-      %small.text-muted
-        View and manage submitted customer reviews. You can toggle visibility 
-        to show or hide reviews on the main testimonials page, and reorder 
-        them as needed.
+  .table-responsive
+    %table.table.table-hover.align-middle#admin-reviews-table
+      %thead.table-light
+        %tr
+          %th Author
+          %th Content
+          %th.text-center Views  / Added this header
+          %th.text-center Status
+          %th.text-end Action
+      %tbody
+        - @reviews.each do |review|
+          %tr{ id: "review-row-#{review.id}" }
+            %td
+              %strong= review.name
+              %br
+              %small.text-muted= review.created_at.strftime("%D")
+            %td
+              %div.fw-bold= review.review_title
+              %small.text-muted= truncate(review.review, length: 60)
 
-    -# Placeholder for future implementation
-    -# .list-group.list-group-flush
-    -#   - @reviews.each do |review|
-    -#     .list-group-item
-    -#       .d-flex.justify-content-between.align-items-start
-    -#         .review-content.flex-grow-1
-    -#           .mb-2
-    -#             - 5.times do |i|
-    -#               %i.bi-star-fill{ class: i < review.rating ? 'text-warning' : 'text-muted' }
-    -#           %p.mb-1= review.content
-    -#           %small.text-muted= review.author_name
-    -#         .review-actions
-    -#           .btn-group-vertical.btn-group-sm
-    -#             %button.btn.btn-outline-secondary{ title: 'Move up' }
-    -#               %i.bi-arrow-up
-    -#             %button.btn.btn-outline-secondary{ title: 'Move down' }
-    -#               %i.bi-arrow-down
-    -#           .form-check.form-switch.mt-2
-    -#             %input.form-check-input{ type: 'checkbox', checked: review.visible? }
+            %td.text-center
+              %span.text-muted
+                %i.bi.bi-eye.me-1
+                = number_with_delimiter(review.views)
+
+            %td.text-end
+              %button.btn.btn-sm.btn-info.text-white{ 
+                type: "button",
+                data: { 
+                  bs_toggle: "modal", 
+                  bs_target: "#view_reviews",
+                  bs_title: review.review_title,
+                  bs_content: review.review,
+                  bs_author: review.name
+                }
+              }
+                %i.bi.bi-eye-fill
+
+            %td.text-center
+              %span.badge.rounded-pill{ class: review.visibility ? 'bg-success' : 'bg-secondary', id: "status-badge-#{review.id}" }
+                = review.visibility ? "Visible" : "Hidden"
+
+            %td.text-end
+              %button.btn.btn-sm.toggle-visibility-btn{ 
+                class: review.visibility ? 'btn-outline-danger' : 'btn-success',
+                data: { id: review.id, url: toggle_visibility_review_path(review) } 
+              }
+                = review.visibility ? "Hide" : "Approve"
 
   .card-footer.bg-transparent.d-flex.justify-content-between
     %button.btn.btn-secondary.btn-sm{ disabled: true }

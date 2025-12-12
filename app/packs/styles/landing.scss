@@ -27,7 +27,8 @@ $orange-600: #ea580c;
   border-radius: 0.5rem;
   font-weight: 500;
   border: none;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
   transition: all 0.2s ease;
   text-decoration: none; // Added this just in case
 
@@ -35,7 +36,8 @@ $orange-600: #ea580c;
     background: linear-gradient(to bottom right, $amber-600, $orange-600);
     color: white;
     transform: translateY(-1px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
   }
 }
 
@@ -55,6 +57,179 @@ $orange-600: #ea580c;
     background-color: $gray-50;
     color: $amber-800;
     border-color: $amber-200;
+  }
+}
+
+.testimonial-modal {
+  background: linear-gradient(to bottom, $gray-50, white);
+
+  // custom scroll bar
+  .scrollable-review-sidebar {
+    height: 60vh; 
+    overflow-y: auto; 
+    overflow-x: hidden;
+
+    direction: rtl; // forces scrollbar to the left
+  }
+
+  .scrollable-review-sidebar > .list-group {
+    direction: ltr; 
+  }
+
+  .scrollable-review-sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollable-review-sidebar::-webkit-scrollbar-track {
+    background: $amber-400;
+    border-radius: 10px;
+  }
+
+  .scrollable-review-sidebar::-webkit-scrollbar-thumb {
+    background: $amber-200;
+    border-radius: 10px;
+    transition: background 0.2s ease;
+  }
+
+  .scrollable-review-sidebar::-webkit-scrollbar-thumb:hover {
+    background: $amber-500;
+  }
+
+  .list-group-flush .list-group-item {
+    border-right: 0;
+    border-left: 0;
+  }
+
+  .review-link {
+    .testimonial-rating {
+      display: flex;
+      gap: 0.25rem;
+      color: $amber-500;
+    }
+
+    .testimonial-text {
+      color: $gray-700;
+      font-size: 0.9375rem;
+      line-height: 1.625;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .testimonial-title {
+      color: $gray-700;
+      font-size: 1.25rem;
+      line-height: 1.625;
+      margin-bottom: 1rem;
+      font-style: bold;
+    }
+
+    .testimonial-highlight {
+      transition: background-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+      cursor: pointer;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      .author-avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 9999px;
+        background: linear-gradient(to bottom right, $amber-200, $orange-200);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $amber-700;
+        font-weight: 600;
+      }
+
+      .author-info {
+        .author-name {
+          font-weight: 600;
+          color: $gray-900;
+          font-size: 0.9375rem;
+        }
+
+        .author-role {
+          font-size: 0.8125rem;
+          color: $gray-500;
+        }
+      }
+    }
+
+    .section-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $gray-900;
+      margin-bottom: 1rem;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .section-subtitle {
+      font-size: 1.125rem;
+      color: $gray-600;
+      max-width: 48rem;
+      margin: 0 auto 3rem;
+    }
+  }
+  .testimonial-rating {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    color: $amber-500;
+  }
+
+  .testimonial-text {
+    color: $gray-700;
+    font-size: 0.9375rem;
+    line-height: 1.625;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+
+  .testimonial-title {
+    color: $gray-700;
+    font-size: 1.25rem;
+    line-height: 1.625;
+    margin-bottom: 1rem;
+    font-style: bold;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .author-avatar {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom right, $amber-200, $orange-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: $amber-700;
+      font-weight: 600;
+    }
+
+    .author-info {
+      .author-name {
+        font-weight: 600;
+        color: $gray-900;
+        font-size: 0.9375rem;
+      }
+
+      .author-role {
+        font-size: 0.8125rem;
+        color: $gray-500;
+      }
+    }
   }
 }
 
@@ -170,7 +345,8 @@ $orange-600: #ea580c;
     height: 100%;
 
     &:hover {
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 10px 10px -5px rgba(0, 0, 0, 0.04);
       transform: translateY(-2px);
     }
 
@@ -257,24 +433,10 @@ $orange-600: #ea580c;
       }
     }
   }
-
   // Testimonials Section
   .testimonials-section {
     padding: 5rem 0;
     background: linear-gradient(to bottom, $gray-50, white);
-
-    .section-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background-color: $amber-100;
-      color: $amber-800;
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      font-size: 0.875rem;
-      font-weight: 500;
-      margin-bottom: 1rem;
-    }
 
     .section-title {
       font-size: 2.25rem;
@@ -305,7 +467,8 @@ $orange-600: #ea580c;
     transition: all 0.2s ease;
 
     &:hover {
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -2px rgba(0, 0, 0, 0.05);
     }
 
     .testimonial-rating {
@@ -538,7 +701,8 @@ $orange-600: #ea580c;
     position: relative;
 
     &:hover {
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 10px 10px -5px rgba(0, 0, 0, 0.04);
     }
 
     &.featured {

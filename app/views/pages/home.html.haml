@@ -212,20 +212,21 @@
       .row.g-4
         - @featured_reviews.each do |featured_review|
           .col-md-6.col-lg-4
-            = render 'reviews/review', review: featured_review
+            = render 'reviews/featured_review', review: featured_review
           
         .container-sm.mt-5
           .d-flex.justify-content-center.align-items-center
-            / Review modal - useful for tracking
             = render 'components/modal',
               modal_open: 'See customer testimonials',
-              modal_id: 'review',
+              modal_id: 'view_reviews',
               modal_title: 'Customer Testimonials',
-              modal_body: 'reviews/view',
-              modal_footer: ''
+              modal_body: 'reviews/view'
             - if user_signed_in?
-              %button.btn.btn-primary-amber.m-5
-                Leave a review
+              = render 'components/modal',
+                modal_open: 'Leave a review',
+                modal_id: 'submit_review',
+                modal_title: 'Leave a Review',
+                modal_body: 'reviews/submit_review'
 
 
   / Pricing Section

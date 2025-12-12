@@ -13,7 +13,7 @@ module Dashboard
       @visible_faqs = Faq.where(visible: true).order(:id)
       # @questions = Question.all
       # TODO: Load reviews when model is implemented
-      # @reviews = Review.all
+      @reviews = Review.all.order(created_at: :desc)
       @interests = Interest.all.order(created_at: :desc)
     end
 

@@ -1,0 +1,17 @@
+- if review.visibility
+  .full-review-card{
+    'data-review-id': review.id,
+    style: (index == 0 ? '' : 'display: none;')
+  }
+    .testimonial-title
+      %h2= review.review_title
+    .testimonial-rating.mb-3
+      - review.rating.times do
+        %i.bi-star-fill.text-warning
+    %p.testimonial-text.lead= review.review
+    .testimonial-author.mt-4
+      .author-info
+        .author-name
+          %strong= review.name
+      .author-details.text-muted
+        %small= "#{review.created_at.strftime('%b %d, %Y')}"
