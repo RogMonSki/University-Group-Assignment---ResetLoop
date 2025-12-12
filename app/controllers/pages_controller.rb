@@ -5,6 +5,14 @@ class PagesController < ApplicationController
   def home
     @faqs = Faq.where(visible: true).order(:id)
     @faq = Faq.new
+
+    @featured_reviews = Review.where(visibility: true).where.not(priority: 0).order(:priority)[0..2]
+
+    # load the first 5 reviews for the reviews controller
+    @limit = 5
+    @reviews = Review.where(visibility: true).order(priority: :asc).limit(@limit)
+    @next_offset = @limit
+    @has_more = Review.count > @limit
   end
 
   def dashboard

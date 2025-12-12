@@ -1,45 +1,181 @@
 .card.h-100
   .card-header.d-flex.justify-content-between.align-items-center
     %h5.mb-0
-      %i.bi-star-fill.me-2
+      %i.bi-question-circle-fill.me-2
       Reviews
-    %span.badge.bg-info
-      %i.bi-clock.me-1
-      Coming Soon
-
+    .d-flex.gap-2
+      %span.badge.bg-warning
+        = @reviews.count
+        All Reviews
+      %span.badge.bg-success
+        = @featured_reviews.count
+        Featured
+  
   .card-body
-    .text-center.text-muted.py-4
-      %i.bi-star.display-4.d-block.mb-2
-      %p.mb-2 Customer reviews will appear here
-      %small.text-muted
-        View and manage submitted customer reviews. You can toggle visibility 
-        to show or hide reviews on the main testimonials page, and reorder 
-        them as needed.
+    - if @reviews.any? || @featured_reviews.any?
+      %ul.nav.nav-tabs.mb-3
+        %li.nav-item
+          %a.nav-link.active{ href: '#all-reviews', data: { bs_toggle: 'tab' } }
+            %i.bi-hourglass-split.me-1
+            All Reviews
+            %span.badge.bg-warning.ms-2= @reviews.count
+        %li.nav-item
+          %a.nav-link{ href: '#featured-reviews', data: { bs_toggle: 'tab' } }
+            %i.bi-eye.me-1
+            Featured
+            %span.badge.bg-success.ms-2= @featured_reviews.count
 
-    -# Placeholder for future implementation
-    -# .list-group.list-group-flush
-    -#   - @reviews.each do |review|
-    -#     .list-group-item
-    -#       .d-flex.justify-content-between.align-items-start
-    -#         .review-content.flex-grow-1
-    -#           .mb-2
-    -#             - 5.times do |i|
-    -#               %i.bi-star-fill{ class: i < review.rating ? 'text-warning' : 'text-muted' }
-    -#           %p.mb-1= review.content
-    -#           %small.text-muted= review.author_name
-    -#         .review-actions
-    -#           .btn-group-vertical.btn-group-sm
-    -#             %button.btn.btn-outline-secondary{ title: 'Move up' }
-    -#               %i.bi-arrow-up
-    -#             %button.btn.btn-outline-secondary{ title: 'Move down' }
-    -#               %i.bi-arrow-down
-    -#           .form-check.form-switch.mt-2
-    -#             %input.form-check-input{ type: 'checkbox', checked: review.visible? }
+      .tab-content
+        .table-responsive.tab-pane.fade.show.active#all-reviews
+          %table.table.table-hover.align-middle#admin-reviews-table
+            %thead.table-light
+              %tr
+                %th Author
+                %th Content
+                %th.text-center Views
+                %th.text-center Status
+                %th.text-end Action
+            %tbody
+              - @reviews.each do |review|
+                %tr{ id: "review-row-#{review.id}" }
+                  %td
+                    %strong= review.name
+                    %br
+                    %small.text-muted= review.created_at.strftime("%D")
+                  %td
+                    %div.fw-bold= review.review_title
+                    %small.text-muted= truncate(review.review, length: 60)
+                  %td.text-center
+                    %span.text-muted
+                      %i.bi.bi-eye.me-1
+                      = number_with_delimiter(review.views)
+                  %td.text-center
+                    %span.badge.rounded-pill{ class: review.visibility ? 'bg-success' : 'bg-secondary', id: "status-badge-#{review.id}" }
+                      = review.visibility ? "Visible" : "Hidden"
+                  %td.text-end
+                    %button.btn.btn-sm.btn-outline-primary.manage-review-btn{ 
+                      type: "button",
+                      data: { 
+                        bs_toggle: "modal", 
+                        bs_target: "#manage-review-modal",
+                        review_id: review.id,
+                        review_title: review.review_title,
+                        review_content: review.review,
+                        review_author: review.name,
+                        review_date: review.created_at.strftime("%D"),
+                        review_views: number_with_delimiter(review.views),
+                        review_visibility: review.visibility,
+                        review_priority: review.priority,
+                        toggle_url: toggle_visibility_review_path(review),
+                        update_priority_url: update_priority_review_path(review)
+                      }
+                    }
+                      %i.bi.bi-gear-fill.me-1
+                      Manage
 
-  .card-footer.bg-transparent.d-flex.justify-content-between
-    %button.btn.btn-secondary.btn-sm{ disabled: true }
-      %i.bi-eye.me-1
-      View All
-    %button.btn.btn-outline-secondary.btn-sm{ disabled: true }
-      %i.bi-sort-down.me-1
-      Reorder
+        .table-responsive.tab-pane.fade#featured-reviews
+          %table.table.table-hover.align-middle#admin-reviews-table
+            %thead.table-light
+              %tr
+                %th Author
+                %th Content
+                %th.text-center Views
+                %th.text-center Status
+                %th.text-end Action
+            %tbody
+              - @featured_reviews.each do |review|
+                %tr{ id: "review-row-#{review.id}" }
+                  %td
+                    %strong= review.name
+                    %br
+                    %small.text-muted= review.created_at.strftime("%D")
+                  %td
+                    %div.fw-bold= review.review_title
+                    %small.text-muted= truncate(review.review, length: 60)
+                  %td.text-center
+                    %span.text-muted
+                      %i.bi.bi-eye.me-1
+                      = number_with_delimiter(review.views)
+                  %td.text-center
+                    %span.badge.rounded-pill{ class: review.visibility ? 'bg-success' : 'bg-secondary', id: "status-badge-#{review.id}" }
+                      = review.visibility ? "Visible" : "Hidden"
+                  %td.text-end
+                    %button.btn.btn-sm.btn-outline-primary.manage-review-btn{ 
+                      type: "button",
+                      data: { 
+                        bs_toggle: "modal", 
+                        bs_target: "#manage-review-modal",
+                        review_id: review.id,
+                        review_title: review.review_title,
+                        review_content: review.review,
+                        review_author: review.name,
+                        review_date: review.created_at.strftime("%D"),
+                        review_views: number_with_delimiter(review.views),
+                        review_visibility: review.visibility,
+                        review_priority: review.priority,
+                        toggle_url: toggle_visibility_review_path(review),
+                        update_priority_url: update_priority_review_path(review)
+                      }
+                    }
+                      %i.bi.bi-gear-fill.me-1
+                      Manage
+
+/   custom modal for each review - only one is rendered on the page, dynamically populated by javascript in openAdminReviewModal()
+.modal.fade#manage-review-modal{ tabindex: "-1", aria_labelledby: "manage-review-modal-label", aria_hidden: "true" }
+  .modal-dialog.modal-dialog-centered
+    .modal-content
+      .modal-header
+        %h5.modal-title#manage-review-modal-label
+          %i.bi.bi-gear-fill.me-2
+          Manage Review
+        %button.btn-close{ type: "button", data: { bs_dismiss: "modal" }, aria_label: "Close" }
+      .modal-body
+        .mb-3
+          %h6.fw-bold#modal-review-title
+          %p.text-muted.mb-2
+            %strong Author:
+            %span#modal-review-author
+          %p.text-muted.mb-2
+            %strong Date:
+            %span#modal-review-date
+          %p.text-muted.mb-2
+            %strong Views:
+            %span#modal-review-views
+        %hr
+        .mb-3
+          %p#modal-review-content
+        %hr
+
+        / updates the order on the page
+        .mb-3.p-3.bg-light.rounded
+          %h6.mb-3
+            %i.bi.bi-star-fill.me-2
+            Featured Review Priority
+          .d-flex.justify-content-between.align-items-center.mb-3
+            %div
+              %strong Current Priority:
+              %span.badge.ms-2#modal-priority-badge
+            #modal-priority-note.small.text-muted
+          
+          .btn-group.w-100{ role: "group" }
+            %button.btn.btn-outline-secondary#priority-btn-0{ type: "button", data: { priority: "0" } }
+              %i.bi.bi-x-circle.me-1
+              Not Featured
+            %button.btn.btn-outline-primary#priority-btn-1{ type: "button", data: { priority: "1" } }
+              %i.bi.bi-star-fill.me-1
+              Priority 1
+            %button.btn.btn-outline-primary#priority-btn-2{ type: "button", data: { priority: "2" } }
+              %i.bi.bi-star-fill.me-1
+              Priority 2
+            %button.btn.btn-outline-primary#priority-btn-3{ type: "button", data: { priority: "3" } }
+              %i.bi.bi-star-fill.me-1
+              Priority 3
+        .d-flex.justify-content-between.align-items-center
+          %div
+            %strong Current Status:
+            %span.badge.rounded-pill.ms-2#modal-status-badge
+          %button.btn.btn-sm#modal-toggle-btn{ type: "button" }
+      .modal-footer
+        %button.btn.btn-secondary{ type: "button", data: { bs_dismiss: "modal" } }
+          Close
+

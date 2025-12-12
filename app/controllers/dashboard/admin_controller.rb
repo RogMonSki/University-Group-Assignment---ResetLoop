@@ -12,8 +12,9 @@ module Dashboard
       @pending_faqs = Faq.where(visible: false).order(:id)
       @visible_faqs = Faq.where(visible: true).order(:id)
       # @questions = Question.all
-      # TODO: Load reviews when model is implemented
-      # @reviews = Review.all
+      @reviews = Review.all.where(priority: 0).order(created_at: :desc)
+      @featured_reviews = Review.where.not(priority: 0).order(priority: :asc)
+
       @interests = Interest.all.order(created_at: :desc)
     end
 
