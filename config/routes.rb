@@ -54,6 +54,7 @@ Rails.application.routes.draw do
     member do
       post :increment_click
       patch :toggle_visibility
+      patch :update_review_priority
     end
   end
 

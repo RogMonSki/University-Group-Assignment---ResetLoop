@@ -2,7 +2,7 @@
 class ReviewsController < ApplicationController
   before_action :authenticate_user!, only: [:toggle_visibility, :create]
 
-  before_action :authorize_admin!, only: :toggle_visibility
+  before_action :authorize_admin!, only: [:toggle_visibility, :update_review_priority]
   def index
     @limit = 5
     @offset = params[:offset].to_i
@@ -47,6 +47,25 @@ class ReviewsController < ApplicationController
     if @review.update(visibility: !@review.visibility)
       render json: { visibility: @review.visibility, status_text: @review.visibility ? "Visible" : "Hidden", button_text: @review.visibility ? "Hide" : "Show"}
     end
+  end
+
+  def update_review_priority
+    # find the review and fetch new priority
+    @review = Review.find(params[:id])
+    new_priority = params[:priority].to_i
+
+    # validate priority and check we don't already have 3 reviews featured
+    if new_priority < 0 || new_priority > 3
+      render json: { success: false, error: 'Priority must be between 0 and 3' }
+      return
+    elsif new_priority > 0 && Review.where('priority > 0').where.not(id: @review.id).count >= 3
+      render json: { success: false, error: 'Maximum 3 featured reviews allowed' }
+      return 
+    end
+
+    @review.update(priority: new_priority)
+    render json: { success: true, priority: @review.priority }
+
   end
 
   private
