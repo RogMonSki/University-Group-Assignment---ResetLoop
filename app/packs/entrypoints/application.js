@@ -179,7 +179,6 @@ function updateReviewPriorityDisplay(priority, priorityButtons){
   });
 }
 
-
 function openAdminReviewModal() {
   const modal = document.getElementById('manage-review-modal');
 

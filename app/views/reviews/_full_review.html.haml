@@ -1,17 +1,26 @@
 - if review.visibility
-  .full-review-card{
-    'data-review-id': review.id,
-    style: (index == 0 ? '' : 'display: none;')
-  }
-    .testimonial-title
-      %h2= review.review_title
-    .testimonial-rating.mb-3
-      - review.rating.times do
-        %i.bi-star-fill.text-warning
-    %p.testimonial-text.lead= review.review
-    .testimonial-author.mt-4
-      .author-info
-        .author-name
-          %strong= review.name
-      .author-details.text-muted
-        %small= "#{review.created_at.strftime('%b %d, %Y')}"
+  .full-review-card{ 'data-review-id': review.id, style: (index == 0 ? '' : 'display: none;') }
+    .card.border-0.shadow-sm.h-100
+      .card-body.p-4.p-lg-5
+        .d-flex.flex-column.flex-md-row.justify-content-between.align-items-start.mb-4
+          .review-header-text
+            %h2.card-title.fw-bold.text-dark.mb-1= review.review_title
+            .testimonial-rating
+              - review.rating.times do
+                %i.bi.bi-star-fill
+              - (5 - review.rating).times do
+                %i.bi.bi-star.text-muted
+          
+          .text-muted.small.mt-2.mt-md-0
+            %i.bi.bi-calendar3.me-1
+            = review.created_at.strftime('%b %d, %Y')
+
+        %p.testimonial-text.lead.text-secondary.lh-base.mb-5
+          %i.bi.bi-quote.fs-1.text-primary.opacity-25.d-block.mb-n2
+          = review.review
+
+        .mt-auto.pt-4.border-top
+          .d-flex.align-items-center            
+            .author-meta
+              %p.mb-0.fw-bold.text-dark= review.name
+              %p.mb-0.small.text-muted Verified Customer
