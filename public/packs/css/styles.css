@@ -23743,6 +23743,45 @@ textarea.form-control-lg {
     display: none !important;
   }
 }
+.btn-primary-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(to bottom right, #f59e0b, #f97316);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  border: none;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.btn-primary-amber:hover {
+  background: linear-gradient(to bottom right, #d97706, #ea580c);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.btn-outline-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: white;
+  color: #b45309;
+  border: 1px solid #e9ecef;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.btn-outline-amber:hover {
+  background-color: #f9fafb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
 .landing-page .hero-section {
   background: linear-gradient(to bottom, #fffbeb, #fff7ed, white);
   padding: 5rem 0;
@@ -23799,42 +23838,6 @@ textarea.form-control-lg {
   flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
-}
-.landing-page .btn-primary-amber {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: linear-gradient(to bottom right, #f59e0b, #f97316);
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  border: none;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  transition: all 0.2s ease;
-}
-.landing-page .btn-primary-amber:hover {
-  background: linear-gradient(to bottom right, #d97706, #ea580c);
-  color: white;
-  transform: translateY(-1px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-}
-.landing-page .btn-outline-amber {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: white;
-  color: #b45309;
-  border: 1px solid #e9ecef;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-.landing-page .btn-outline-amber:hover {
-  background-color: #f9fafb;
-  color: #92400e;
-  border-color: #fde68a;
 }
 .landing-page .features-section {
   padding: 5rem 0;
@@ -24253,47 +24256,72 @@ textarea.form-control-lg {
 .landing-page .pricing-card .pricing-cta {
   width: 100%;
 }
-.landing-page .landing-footer {
+
+.landing-navbar {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e9ecef;
+  padding: 1rem 0;
+}
+.landing-navbar .navbar-brand {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #212529;
+}
+.landing-navbar .navbar-brand .brand-highlight {
+  color: #f59e0b;
+}
+.landing-navbar .nav-link {
+  color: #6c757d;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: color 0.2s ease;
+}
+.landing-navbar .nav-link:hover, .landing-navbar .nav-link.active {
+  color: #d97706;
+}
+
+.landing-footer {
   background-color: #212529;
   color: white;
   padding: 4rem 0 2rem;
 }
-.landing-page .landing-footer .footer-brand {
+.landing-footer .footer-brand {
   margin-bottom: 1.5rem;
 }
-.landing-page .landing-footer .footer-brand .footer-logo {
+.landing-footer .footer-brand .footer-logo {
   height: 2.5rem;
   margin-bottom: 1rem;
 }
-.landing-page .landing-footer .footer-brand .footer-description {
+.landing-footer .footer-brand .footer-description {
   color: #ced4da;
   font-size: 0.9375rem;
   max-width: 20rem;
 }
-.landing-page .landing-footer .footer-links h5, .landing-page .landing-footer .footer-links .h5 {
+.landing-footer .footer-links h5, .landing-footer .footer-links .h5 {
   color: white;
   font-weight: 600;
   font-size: 0.9375rem;
   margin-bottom: 1rem;
 }
-.landing-page .landing-footer .footer-links ul {
+.landing-footer .footer-links ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.landing-page .landing-footer .footer-links ul li {
+.landing-footer .footer-links ul li {
   margin-bottom: 0.5rem;
 }
-.landing-page .landing-footer .footer-links ul li a {
+.landing-footer .footer-links ul li a {
   color: #ced4da;
   text-decoration: none;
   font-size: 0.875rem;
   transition: color 0.2s ease;
 }
-.landing-page .landing-footer .footer-links ul li a:hover {
+.landing-footer .footer-links ul li a:hover {
   color: white;
 }
-.landing-page .landing-footer .footer-bottom {
+.landing-footer .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin-top: 3rem;
   padding-top: 2rem;
@@ -24303,52 +24331,29 @@ textarea.form-control-lg {
   align-items: center;
   gap: 1rem;
 }
-.landing-page .landing-footer .footer-bottom .footer-copyright {
+.landing-footer .footer-bottom .footer-copyright {
   color: #ced4da;
   font-size: 0.875rem;
 }
-.landing-page .landing-footer .footer-bottom .footer-social {
+.landing-footer .footer-bottom .footer-social {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
-.landing-page .landing-footer .footer-bottom .footer-social .share-label {
+.landing-footer .footer-bottom .footer-social .share-label {
   color: #adb5bd;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 500;
 }
-.landing-page .landing-footer .footer-bottom .footer-social a {
+.landing-footer .footer-bottom .footer-social a {
   color: #ced4da;
   font-size: 1.25rem;
   transition: color 0.2s ease;
 }
-.landing-page .landing-footer .footer-bottom .footer-social a:hover {
+.landing-footer .footer-bottom .footer-social a:hover {
   color: #f59e0b;
-}
-.landing-page.has-landing-nav .landing-navbar {
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid #e9ecef;
-  padding: 1rem 0;
-}
-.landing-page.has-landing-nav .landing-navbar .navbar-brand {
-  font-weight: 700;
-  font-size: 1.5rem;
-  color: #212529;
-}
-.landing-page.has-landing-nav .landing-navbar .navbar-brand .brand-highlight {
-  color: #f59e0b;
-}
-.landing-page.has-landing-nav .landing-navbar .nav-link {
-  color: #6c757d;
-  font-weight: 500;
-  padding: 0.5rem 1rem;
-  transition: color 0.2s ease;
-}
-.landing-page.has-landing-nav .landing-navbar .nav-link:hover, .landing-page.has-landing-nav .landing-navbar .nav-link.active {
-  color: #d97706;
 }
 
 .image-placeholder {
