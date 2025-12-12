@@ -23782,6 +23782,149 @@ textarea.form-control-lg {
   border-color: #fde68a;
 }
 
+.testimonial-modal {
+  background: linear-gradient(to bottom, #f9fafb, white);
+}
+.testimonial-modal .scrollable-review-sidebar {
+  height: 60vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  direction: rtl;
+}
+.testimonial-modal .scrollable-review-sidebar > .list-group {
+  direction: ltr;
+}
+.testimonial-modal .scrollable-review-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.testimonial-modal .scrollable-review-sidebar::-webkit-scrollbar-track {
+  background: #fbbf24;
+  border-radius: 10px;
+}
+.testimonial-modal .scrollable-review-sidebar::-webkit-scrollbar-thumb {
+  background: #fde68a;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+.testimonial-modal .scrollable-review-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+}
+.testimonial-modal .list-group-flush .list-group-item {
+  border-right: 0;
+  border-left: 0;
+}
+.testimonial-modal .review-link .testimonial-rating {
+  display: flex;
+  gap: 0.25rem;
+  color: #f59e0b;
+}
+.testimonial-modal .review-link .testimonial-text {
+  color: #495057;
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+.testimonial-modal .review-link .testimonial-title {
+  color: #495057;
+  font-size: 1.25rem;
+  line-height: 1.625;
+  margin-bottom: 1rem;
+  font-style: bold;
+}
+.testimonial-modal .review-link .testimonial-highlight {
+  transition: background-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+  cursor: pointer;
+}
+.testimonial-modal .review-link .testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.testimonial-modal .review-link .testimonial-author .author-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom right, #fde68a, #fed7aa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b45309;
+  font-weight: 600;
+}
+.testimonial-modal .review-link .testimonial-author .author-info .author-name {
+  font-weight: 600;
+  color: #212529;
+  font-size: 0.9375rem;
+}
+.testimonial-modal .review-link .testimonial-author .author-info .author-role {
+  font-size: 0.8125rem;
+  color: #adb5bd;
+}
+.testimonial-modal .review-link .section-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #212529;
+  margin-bottom: 1rem;
+}
+@media (min-width: 768px) {
+  .testimonial-modal .review-link .section-title {
+    font-size: 3rem;
+  }
+}
+.testimonial-modal .review-link .section-subtitle {
+  font-size: 1.125rem;
+  color: #6c757d;
+  max-width: 48rem;
+  margin: 0 auto 3rem;
+}
+.testimonial-modal .testimonial-rating {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  color: #f59e0b;
+}
+.testimonial-modal .testimonial-text {
+  color: #495057;
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+.testimonial-modal .testimonial-title {
+  color: #495057;
+  font-size: 1.25rem;
+  line-height: 1.625;
+  margin-bottom: 1rem;
+  font-style: bold;
+}
+.testimonial-modal .testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.testimonial-modal .testimonial-author .author-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom right, #fde68a, #fed7aa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b45309;
+  font-weight: 600;
+}
+.testimonial-modal .testimonial-author .author-info .author-name {
+  font-weight: 600;
+  color: #212529;
+  font-size: 0.9375rem;
+}
+.testimonial-modal .testimonial-author .author-info .author-role {
+  font-size: 0.8125rem;
+  color: #adb5bd;
+}
+
 .landing-page .hero-section {
   background: linear-gradient(to bottom, #fffbeb, #fff7ed, white);
   padding: 5rem 0;
@@ -23961,18 +24104,6 @@ textarea.form-control-lg {
   padding: 5rem 0;
   background: linear-gradient(to bottom, #f9fafb, white);
 }
-.landing-page .testimonials-section .section-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: #fef3c7;
-  color: #92400e;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
-}
 .landing-page .testimonials-section .section-title {
   font-size: 2.25rem;
   font-weight: 700;
@@ -24014,6 +24145,13 @@ textarea.form-control-lg {
   line-height: 1.625;
   margin-bottom: 1.5rem;
   font-style: italic;
+}
+.landing-page .testimonial-card .testimonial-title {
+  color: #495057;
+  font-size: 1.25rem;
+  line-height: 1.625;
+  margin-bottom: 1rem;
+  font-style: bold;
 }
 .landing-page .testimonial-card .testimonial-author {
   display: flex;

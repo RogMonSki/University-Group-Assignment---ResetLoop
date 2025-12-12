@@ -124,8 +124,6 @@ function addReviewModalListener() {
         }
       });
 
-      // don't increment if already selected
-      if (trigger.classList.contains('testimonial-highlight')) return;
 
       // send increment view request
       fetch(`/reviews/${reviewId}/increment_views`, {
