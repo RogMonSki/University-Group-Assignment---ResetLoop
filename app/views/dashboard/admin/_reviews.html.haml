@@ -119,6 +119,10 @@
                     }
                       %i.bi.bi-gear-fill.me-1
                       Manage
+    - else
+      .text-center.text-muted.py-4
+        %i.bi.bi-chat-square-text.d-block.mb-2{ style: "font-size: 2rem;" }
+        %p Customer reviews will appear here
 
 /   custom modal for each review - only one is rendered on the page, dynamically populated by javascript in openAdminReviewModal()
 .modal.fade#manage-review-modal{ tabindex: "-1", aria_labelledby: "manage-review-modal-label", aria_hidden: "true" }

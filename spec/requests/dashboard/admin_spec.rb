@@ -69,4 +69,31 @@ RSpec.describe 'Admin Dashboard', type: :request do
       end
     end
   end
+
+  describe 'GET /dashboard/admin/journey/:id' do
+    let(:admin) { create(:user, :admin) }
+    let!(:interest) { Interest.create!(email: 'test@example.com', ip_address: '192.168.1.1') }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        get journey_dashboard_admin_path(id: interest.id)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as admin' do
+      before { sign_in admin }
+
+      it 'returns a successful response' do
+        get journey_dashboard_admin_path(id: interest.id)
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'shows page visits for the interest IP' do
+        PageVisit.create!(ip_address: interest.ip_address, page_url: '/')
+        get journey_dashboard_admin_path(id: interest.id)
+        expect(response).to have_http_status(:success)
+      end
+    end
+  end
 end

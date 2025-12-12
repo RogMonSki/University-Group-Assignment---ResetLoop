@@ -1,7 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe 'Pages', type: :request do
+  include Devise::Test::IntegrationHelpers
+
   describe 'GET / (home)' do
+    let(:reviewer) { create(:user, :customer) }
+
     before do
       get root_path
     end
@@ -52,6 +56,36 @@ RSpec.describe 'Pages', type: :request do
     end
 
     it 'contains the testimonials section' do
+      # Create featured reviews before making the request
+      Review.create!(
+        user: reviewer,
+        name: 'Sarah Mitchell',
+        review_title: 'Game Changer',
+        review: 'ResetLoop gave our team a 40% increase in productivity.',
+        rating: 5,
+        visibility: true,
+        priority: 1
+      )
+      Review.create!(
+        user: reviewer,
+        name: 'James Davidson',
+        review_title: 'Best Investment',
+        review: 'The best investment we made this year.',
+        rating: 5,
+        visibility: true,
+        priority: 2
+      )
+      Review.create!(
+        user: reviewer,
+        name: 'Emily Watson',
+        review_title: 'Outstanding Support',
+        review: 'Outstanding support team and an intuitive interface.',
+        rating: 5,
+        visibility: true,
+        priority: 3
+      )
+      get root_path  # Re-request after creating reviews
+      
       expect(response.body).to include('testimonials-section')
       expect(response.body).to include('Sarah Mitchell')
       expect(response.body).to include('James Davidson')
@@ -88,6 +122,101 @@ RSpec.describe 'Pages', type: :request do
       expect(response.body).to include('twitter.com/intent/tweet')
       expect(response.body).to include('linkedin.com/sharing/share-offsite')
       expect(response.body).to include('mailto:')
+    end
+  end
+
+  describe 'GET /register_interest' do
+    it 'returns a successful response' do
+      get register_interest_path
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'displays the registration form' do
+      get register_interest_path
+      expect(response.body).to include('interest')
+    end
+  end
+
+  describe 'POST /register_interest (submit_interest)' do
+    context 'with valid params' do
+      let(:valid_params) do
+        {
+          interest: {
+            username: 'testuser',
+            email: 'test@example.com',
+            phone: '1234567890',
+            details: 'I want to learn more about this product'
+          }
+        }
+      end
+
+      it 'creates a new interest' do
+        expect {
+          post submit_interest_path, params: valid_params
+        }.to change(Interest, :count).by(1)
+      end
+
+      it 'stores the IP address' do
+        post submit_interest_path, params: valid_params
+        expect(Interest.last.ip_address).to be_present
+      end
+
+      it 'redirects to root with success notice' do
+        post submit_interest_path, params: valid_params
+        expect(response).to redirect_to(root_path)
+        follow_redirect!
+        expect(response.body).to include('Thank you for registering your interest')
+      end
+    end
+
+    context 'with invalid params' do
+      it 'renders register_interest on failure' do
+        allow_any_instance_of(Interest).to receive(:save).and_return(false)
+        post submit_interest_path, params: { interest: { email: '' } }
+        expect(response).to have_http_status(:success)
+      end
+    end
+  end
+
+  describe 'GET /dashboard' do
+    context 'when not logged in' do
+      it 'redirects to login' do
+        get dashboard_path
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'redirects to admin dashboard' do
+        get dashboard_path
+        expect(response).to redirect_to(dashboard_admin_path)
+      end
+    end
+
+    context 'when logged in as manager' do
+      let(:manager) { create(:user, :manager) }
+
+      before { sign_in manager }
+
+      it 'redirects to manager dashboard' do
+        get dashboard_path
+        expect(response).to redirect_to(dashboard_manager_path)
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'redirects to customer dashboard' do
+        get dashboard_path
+        expect(response).to redirect_to(dashboard_customer_path)
+      end
     end
   end
 end

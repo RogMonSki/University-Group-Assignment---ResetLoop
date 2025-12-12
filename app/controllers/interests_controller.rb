@@ -18,8 +18,8 @@ class InterestsController < ApplicationController
   private
 
   def interest_params
-    # using user_id, contact_preference, notes from the view file.
-    params.require(:interest).permit(:contact_preference, :notes, :user_id)
+    # Using username, email, phone, details
+    params.require(:interest).permit(:username, :email, :phone, :details)
   end
 
   def index

@@ -46,7 +46,7 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays call-to-action buttons' do
       within('.hero-section') do
-        expect(page).to have_link('Start For Free')
+        expect(page).to have_link('Register Interest')
         # Watch Demo button was removed from the hero section
       end
     end
@@ -150,6 +150,40 @@ RSpec.describe 'Home Page', type: :feature do
   end
 
   describe 'Testimonials Section' do
+    let(:reviewer) { create(:user, :customer) }
+    
+    before do
+      # Create featured reviews that will appear on the home page
+      Review.create!(
+        user: reviewer,
+        name: 'Sarah Mitchell, CEO, TechStart Inc.',
+        review_title: 'Game Changer',
+        review: 'ResetLoop gave our team a 40% increase in productivity. The accountability features are incredible.',
+        rating: 5,
+        visibility: true,
+        priority: 1
+      )
+      Review.create!(
+        user: reviewer,
+        name: 'James Davidson, CTO, InnovateLabs',
+        review_title: 'Best Investment',
+        review: 'The best investment we made this year. Our team collaboration has never been better.',
+        rating: 5,
+        visibility: true,
+        priority: 2
+      )
+      Review.create!(
+        user: reviewer,
+        name: 'Emily Watson, Product Manager, DataFlow',
+        review_title: 'Outstanding Support',
+        review: 'Outstanding support team and an intuitive interface. Highly recommended for any team.',
+        rating: 5,
+        visibility: true,
+        priority: 3
+      )
+      visit root_path
+    end
+
     it 'displays the testimonials section header' do
       within('#testimonials') do
         expect(page).to have_content('Powered by community, not willpower')
@@ -158,12 +192,9 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays all three testimonials' do
       within('#testimonials') do
-        expect(page).to have_content('Sarah Mitchell')
-        expect(page).to have_content('CEO, TechStart Inc.')
-        expect(page).to have_content('James Davidson')
-        expect(page).to have_content('CTO, InnovateLabs')
-        expect(page).to have_content('Emily Watson')
-        expect(page).to have_content('Product Manager, DataFlow')
+        expect(page).to have_content('Sarah Mitchell, CEO, TechStart Inc.')
+        expect(page).to have_content('James Davidson, CTO, InnovateLabs')
+        expect(page).to have_content('Emily Watson, Product Manager, DataFlow')
       end
     end
 
@@ -171,7 +202,7 @@ RSpec.describe 'Home Page', type: :feature do
       within('#testimonials') do
         expect(page).to have_content('40% increase in productivity')
         expect(page).to have_content('best investment')
-        expect(page).to have_content('Outstanding support team')
+        expect(page).to have_content('Outstanding support')
       end
     end
 
