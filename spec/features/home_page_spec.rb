@@ -17,10 +17,10 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays navigation links' do
       within('.navbar') do
-        expect(page).to have_link('Features', href: '#features')
-        expect(page).to have_link('Testimonials', href: '#testimonials')
-        expect(page).to have_link('Pricing', href: '#pricing')
-        expect(page).to have_link('FAQ', href: '#faq')
+        expect(page).to have_link('Features', href: '/#features')
+        expect(page).to have_link('Testimonials', href: '/#testimonials')
+        expect(page).to have_link('Pricing', href: '/#pricing')
+        expect(page).to have_link('FAQ', href: '/#faq')
         expect(page).to have_link('Get Started')
       end
     end
@@ -290,7 +290,7 @@ RSpec.describe 'Home Page', type: :feature do
       within('.cta-section') do
         expect(page).to have_content('Ready to build habits that actually stick?')
         expect(page).to have_content('Join ResetLoop today')
-        expect(page).to have_link('Start For Free')
+        expect(page).to have_link('Register Interest')
       end
     end
   end
