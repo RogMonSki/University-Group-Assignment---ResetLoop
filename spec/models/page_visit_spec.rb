@@ -12,5 +12,8 @@
 require 'rails_helper'
 
 RSpec.describe PageVisit, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it "records IP and URL" do
+    visit = build(:page_visit)
+    expect(visit).to be_valid
+  end
 end

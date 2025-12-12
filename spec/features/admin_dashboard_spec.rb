@@ -107,4 +107,17 @@ RSpec.describe 'Admin Dashboard', type: :feature, js: true do
       expect(page).to have_css('.badge.bg-primary', text: '3')
     end
   end
+  describe 'journey viewer' do
+    let!(:interest) { create(:interest) }
+
+    it 'allows admin to view journey for an interest' do
+      visit dashboard_admin_path
+
+      # Admin dashboard must include a "View Journey" link
+      click_link 'View Journey', match: :first
+
+      expect(page).to have_content('Page Journey')
+      expect(page).to have_content(interest.email)
+    end
+  end
 end

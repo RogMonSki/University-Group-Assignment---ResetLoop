@@ -11,8 +11,12 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
-require 'rails_helper'
-
 RSpec.describe Interest, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it "is valid with valid attributes" do
+    expect(build(:interest)).to be_valid
+  end
+
+  it "is invalid without email" do
+    expect(build(:interest, email: nil)).not_to be_valid
+  end
 end

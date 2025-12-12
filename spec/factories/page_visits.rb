@@ -11,7 +11,8 @@
 #
 FactoryBot.define do
   factory :page_visit do
-    page_url { "MyString" }
-    ip_address { "MyString" }
+    page_url { "/" }
+    ip_address { "127.0.0.1" }
+    user
   end
 end

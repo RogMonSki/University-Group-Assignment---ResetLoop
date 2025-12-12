@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_12_132356) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,23 +108,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
     t.integer "clicks", default: 0
   end
 
-  create_table "feature_events", force: :cascade do |t|
-    t.string "feature_name"
-    t.string "event_type"
-    t.integer "duration"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "platform"
-  end
-
-  create_table "geo_visits", force: :cascade do |t|
-    t.string "landing_page"
-    t.string "country"
-    t.string "city"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "interests", force: :cascade do |t|
     t.string "username"
     t.string "email"
@@ -176,14 +159,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
     t.datetime "updated_at", null: false
     t.index ["session_id"], name: "index_sessions_on_session_id", unique: true
     t.index ["updated_at"], name: "index_sessions_on_updated_at"
-  end
-
-  create_table "user", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "email", null: false
-    t.string "role", null: false
-    t.string "encrypted_password", default: ""
-    t.string "registered_interest", default: "f"
   end
 
   create_table "users", force: :cascade do |t|

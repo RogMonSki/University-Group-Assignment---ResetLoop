@@ -13,9 +13,10 @@
 #
 FactoryBot.define do
   factory :interest do
-    username { "MyString" }
-    email { "MyString" }
-    phone { "MyString" }
-    details { "MyText" }
+    username { "Test User" }
+    email { Faker::Internet.email }
+    phone { "123-456-7890" }
+    details { "Test details" }
+    ip_address { "127.0.0.1" }
   end
 end
