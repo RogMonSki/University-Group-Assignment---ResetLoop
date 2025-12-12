@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_12_022351) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_12_141509) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -162,16 +162,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_022351) do
   end
 
   create_table "reviews", force: :cascade do |t|
-    t.text "review_title", null: false, default: ""
-    t.text "review", null: false, default: ""
-    t.integer "rating", null: false, default: 0
+    t.text "review_title", default: "", null: false
+    t.text "review", default: "", null: false
+    t.integer "rating", default: 0, null: false
     t.integer "views", default: 0, null: false
-    t.boolean "visibility", null: false, default: false
+    t.boolean "visibility", default: false, null: false
     t.bigint "user_id", null: false
     t.integer "priority", default: 0, null: false
+    t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "name", null: false
     t.index ["user_id"], name: "index_reviews_on_user_id"
   end
 

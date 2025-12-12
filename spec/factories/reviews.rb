@@ -5,11 +5,11 @@
 #  id           :bigint           not null, primary key
 #  name         :string           not null
 #  priority     :integer          default(0), not null
-#  rating       :integer          not null
-#  review       :text             not null
-#  review_title :text             not null
+#  rating       :integer          default(0), not null
+#  review       :text             default(""), not null
+#  review_title :text             default(""), not null
 #  views        :integer          default(0), not null
-#  visibility   :boolean          not null
+#  visibility   :boolean          default(FALSE), not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  user_id      :bigint           not null

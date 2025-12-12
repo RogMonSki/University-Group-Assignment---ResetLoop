@@ -27,10 +27,9 @@ Rails.application.routes.draw do
   root "pages#home"
 
   # define review controller
-  resources :reviews, only: [:index] do
+  resources :reviews, only: [:index, :create] do
     member do # only members increment views and create requests
       patch :increment_views  
-      post :create
       
       # admin authentication happens in the controller itself
       patch :toggle_visibility 
@@ -40,18 +39,8 @@ Rails.application.routes.draw do
 
   get "/landing", to: "landing_pages#show", as: :landing
 
-  # text-based report page
-  get "/reports/landing_geo",
-      to: "reports#landing_geo",
-      as: :landing_geo_report
-  # ADD 'register_interest' into the 'pages'
   get 'register_interest', to: 'pages#register_interest', as: :register_interest
   post 'register_interest', to: 'pages#submit_interest', as: :submit_interest
-
-  get "reports/registrations_by_location",
-    to: "registration_reports#registrations_by_location",
-    as: :registrations_by_location_report
-
 
   resources :faqs, only: [:index, :new, :create, :edit, :update, :destroy] do
     member do
@@ -67,9 +56,5 @@ Rails.application.routes.draw do
   post 'pricing_interest/:plan',
     to: 'pricing_interests#track',
     as: :pricing_interest
-
-  get 'pricing_interest_report',
-      to: 'pricing_interests#report',
-      as: :pricing_interest_report
 
 end

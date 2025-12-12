@@ -60,10 +60,10 @@ RSpec.describe 'Reviews', type: :request do
     end
   end
 
-  describe 'POST /reviews/:id' do
+  describe 'POST /reviews' do
     context 'when not logged in' do
       it 'redirects to login' do
-        post review_path(review), params: { review: { name: 'Test', review_title: 'Title', review: 'Content', rating: 5 } }
+        post reviews_path, params: { review: { name: 'Test', review_title: 'Title', review: 'Content', rating: 5 } }
         expect(response).to redirect_to(new_user_session_path)
       end
     end
@@ -85,19 +85,19 @@ RSpec.describe 'Reviews', type: :request do
 
         it 'creates a new review' do
           expect {
-            post review_path(review), params: valid_params
+            post reviews_path, params: valid_params
           }.to change(Review, :count).by(1)
         end
 
         it 'redirects to root with success notice' do
-          post review_path(review), params: valid_params
+          post reviews_path, params: valid_params
           expect(response).to redirect_to(root_path)
           follow_redirect!
           expect(response.body).to include('submitted for moderation')
         end
 
         it 'associates the review with the current user' do
-          post review_path(review), params: valid_params
+          post reviews_path, params: valid_params
           expect(Review.last.user).to eq(customer)
         end
       end
@@ -105,7 +105,7 @@ RSpec.describe 'Reviews', type: :request do
       context 'with invalid params that cause save to fail' do
         it 'redirects to root with error alert' do
           allow_any_instance_of(Review).to receive(:save).and_return(false)
-          post review_path(review), params: { review: { name: 'Test', review_title: 'Title', review: 'Content', rating: 5 } }
+          post reviews_path, params: { review: { name: 'Test', review_title: 'Title', review: 'Content', rating: 5 } }
           expect(response).to redirect_to(root_path)
         end
       end

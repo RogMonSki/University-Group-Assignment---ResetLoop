@@ -1,6 +1,6 @@
 class PricingInterestsController < ApplicationController
-  before_action :authenticate_user!, only: [:report]
-  before_action :require_admin, only: [:report]
+  # before_action :authenticate_user!, only: [:report]
+  # before_action :require_admin, only: [:report]
 
   def track
     plan = params[:plan].to_s.downcase
@@ -17,19 +17,19 @@ class PricingInterestsController < ApplicationController
     redirect_to root_path(anchor: 'pricing')
   end
 
-  def report
-    @counts = PricingInterest.group(:plan).count
+  # def report
+  #   @counts = PricingInterest.group(:plan).count
 
-    @daily_counts = PricingInterest
-        .group(:plan)
-        .group("created_at::date")
-        .order("created_at::date")
-        .count
-  end
+  #   @daily_counts = PricingInterest
+  #       .group(:plan)
+  #       .group("created_at::date")
+  #       .order("created_at::date")
+  #       .count
+  # end
 
-  def require_admin
-    unless current_user&.admin?
-      redirect_to root_path, alert: 'Access denied.'
-    end
-  end
+  # def require_admin
+  #   unless current_user&.admin?
+  #     redirect_to root_path, alert: 'Access denied.'
+  #   end
+  # end
 end

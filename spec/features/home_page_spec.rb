@@ -46,7 +46,7 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays call-to-action buttons' do
       within('.hero-section') do
-        expect(page).to have_link('Start For Free')
+        expect(page).to have_link('Register Interest')
         # Watch Demo button was removed from the hero section
       end
     end
