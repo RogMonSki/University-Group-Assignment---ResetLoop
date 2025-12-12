@@ -25,5 +25,90 @@
 require 'rails_helper'
 
 RSpec.describe Review, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:user) { create(:user, :customer) }
+
+  describe 'associations' do
+    it 'belongs to a user' do
+      review = Review.new(user: user)
+      expect(review.user).to eq(user)
+    end
+  end
+
+  describe 'creating reviews' do
+    let(:valid_attributes) do
+      {
+        user: user,
+        name: 'Test User',
+        review_title: 'Great Product',
+        review: 'This is an excellent product.',
+        rating: 5,
+        visibility: true
+      }
+    end
+
+    it 'can be created with valid attributes' do
+      review = Review.new(valid_attributes)
+      expect(review.save).to be true
+    end
+
+    it 'requires a user' do
+      review = Review.new(valid_attributes.merge(user: nil))
+      expect(review).not_to be_valid
+    end
+  end
+
+  describe 'defaults' do
+    it 'defaults priority to 0' do
+      review = Review.create!(
+        user: user,
+        name: 'Test',
+        review_title: 'Title',
+        review: 'Content',
+        rating: 5,
+        visibility: true
+      )
+      expect(review.priority).to eq(0)
+    end
+
+    it 'defaults views to 0' do
+      review = Review.create!(
+        user: user,
+        name: 'Test',
+        review_title: 'Title',
+        review: 'Content',
+        rating: 5,
+        visibility: true
+      )
+      expect(review.views).to eq(0)
+    end
+  end
+
+  describe '#is_visible?' do
+    it 'returns true when visibility is true' do
+      review = Review.new(visibility: true)
+      expect(review.is_visible?).to be true
+    end
+
+    it 'returns false when visibility is false' do
+      review = Review.new(visibility: false)
+      expect(review.is_visible?).to be false
+    end
+  end
+
+  describe 'incrementing views' do
+    let(:review) do
+      Review.create!(
+        user: user,
+        name: 'Test',
+        review_title: 'Title',
+        review: 'Content',
+        rating: 5,
+        visibility: true
+      )
+    end
+
+    it 'can increment views' do
+      expect { review.increment!(:views) }.to change { review.views }.by(1)
+    end
+  end
 end
