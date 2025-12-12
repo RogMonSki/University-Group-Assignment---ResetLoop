@@ -5,6 +5,7 @@ class PagesController < ApplicationController
   def home
     @faqs = Faq.where(visible: true).order(:id)
     @faq = Faq.new
+    ahoy.track "Landing Page View"
   end
 
   def dashboard

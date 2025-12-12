@@ -1,33 +1,38 @@
+-# app/views/dashboard/manager/_landing_geo.html.haml
 .card.h-100
   .card-header
     %h5.mb-0
-      %i.bi-geo-alt.me-2
-      Page Visits by Location
+      %i.bi-globe.me-2
+      Landing Page Visits by Location
+  
+  .card-body.p-0
+    .table-responsive
+      %table.table.table-striped.table-hover.mb-0
+        %thead.table-light
+          %tr
+            %th Country
+            %th Region
+            %th City
+            %th.text-end Visits
+        %tbody
+          - if local_assigns[:stats].present?
+            - stats.each do |(country, region, city), count|
+              - country_label = country.presence || "Unknown Country"
+              - region_label  = region.presence  || "-"
+              - city_label    = city.presence    || "-"
+              %tr
+                %td
+                  %span.fw-medium= country_label
+                %td.text-muted= region_label
+                %td.text-muted= city_label
+                %td.text-end.fw-bold= count
+          - else
+            %tr
+              %td.text-center.text-muted.py-4{ colspan: 4 }
+                %i.bi-inbox.d-block.mb-2{ style: "font-size: 1.5rem;" }
+                No geographic data recorded yet.
 
-  .card-body
-    .text-center.text-muted.py-4
-      %i.bi-map.display-4.d-block.mb-2
-      %p.mb-2 Geographic distribution of visitors will appear here
-      %small.text-muted
-        See where your visitors are coming from. Location data will be 
-        collected based on visitor IP addresses.
-
-    -# Placeholder for location data
-    .location-placeholder.bg-light.rounded.p-4{ style: 'min-height: 200px;' }
-      .d-flex.align-items-center.justify-content-center.h-100
-        %span.text-muted
-          %i.bi-globe.me-2
-          Map: Visitor Locations
-
-  .card-footer.bg-transparent
-    %table.table.table-sm.mb-0
-      %thead
-        %tr
-          %th Location
-          %th.text-end Visits
-      %tbody
-        %tr
-          %td.text-muted
-            %i.bi-dash
-            No data yet
-          %td.text-end --
+  .card-footer.bg-transparent.text-muted
+    %small
+      %i.bi-info-circle.me-1
+      Showing top 20 locations for "Landing Page View" events.

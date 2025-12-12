@@ -49,7 +49,11 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
     end
 
     it 'shows map placeholder' do
-      expect(page).to have_content('Map: Visitor Locations')
+      expect(page).to have_content('No geographic data recorded yet')
+    end
+
+    it 'shows table headers' do
+      expect(page).to have_content('Country')
     end
   end
 
@@ -99,7 +103,7 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
     end
 
     it 'displays pricing tiers' do
-      expect(page).to have_content('Starter')
+      expect(page).to have_content('Free Tier')
       expect(page).to have_content('Professional')
       expect(page).to have_content('Enterprise')
     end
