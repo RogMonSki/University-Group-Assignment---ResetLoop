@@ -395,6 +395,9 @@ GEM
     thor (1.4.0)
     tilt (2.6.1)
     timeout (0.4.3)
+    turbo-rails (2.0.20)
+      actionpack (>= 7.1.0)
+      railties (>= 7.1.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uri (1.0.3)
@@ -472,6 +475,7 @@ DEPENDENCIES
   shakapacker
   simple_form
   simplecov
+  turbo-rails
   tzinfo-data
   web-console
   whenever

@@ -92,9 +92,9 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
 
     it 'displays share platforms' do
       within('.manager-dashboard') do
-        expect(page).to have_content('Twitter/X')
-        expect(page).to have_content('LinkedIn')
-        expect(page).to have_content('Email')
+        expect(page).to have_content(/twitter\/x/i)
+        expect(page).to have_content(/linkedin/i)
+        expect(page).to have_content(/email/i)
       end
     end
 

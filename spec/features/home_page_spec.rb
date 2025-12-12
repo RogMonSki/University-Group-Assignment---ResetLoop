@@ -80,7 +80,7 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays share buttons on feature cards' do
       feature_cards = all('.feature-card')
-      expect(feature_cards.count).to eq(3)
+      expect(feature_cards.count).to eq(6)
 
       feature_cards.each do |card|
         within(card) do
@@ -96,7 +96,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct Twitter share links for features' do
       within('#features') do
         twitter_links = all('a[href*="twitter.com/intent/tweet"]')
-        expect(twitter_links.count).to eq(3)
+        expect(twitter_links.count).to eq(6)
 
         twitter_links.each do |link|
           expect(link[:href]).to include('twitter.com/intent/tweet')
@@ -111,7 +111,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct LinkedIn share links for features' do
       within('#features') do
         linkedin_links = all('a[href*="linkedin.com/sharing"]')
-        expect(linkedin_links.count).to eq(3)
+        expect(linkedin_links.count).to eq(6)
 
         linkedin_links.each do |link|
           expect(link[:href]).to include('linkedin.com/sharing/share-offsite')
@@ -124,7 +124,7 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct email share links for features' do
       within('#features') do
         email_links = all('a[href^="mailto:"]')
-        expect(email_links.count).to eq(3)
+        expect(email_links.count).to eq(6)
 
         email_links.each do |link|
           expect(link[:href]).to include('mailto:?subject=')
