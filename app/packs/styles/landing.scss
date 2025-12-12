@@ -323,6 +323,14 @@ $orange-600: #ea580c;
       font-style: italic;
     }
 
+    .testimonial-title {
+      color: $gray-700;
+      font-size: 1.25rem;
+      line-height: 1.625;
+      margin-bottom: 1rem;
+      font-style: bold;
+    }
+
     .testimonial-author {
       display: flex;
       align-items: center;

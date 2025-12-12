@@ -1,0 +1,25 @@
+%button.btn.btn-primary-amber{ type: 'button', 'data-bs-toggle' => 'modal', 'data-bs-target' => "#modal#{modal_id}"}
+  = modal_open
+
+.modal{
+  id: "modal#{modal_id}",
+  tabindex: "-1",
+  "aria-labelledby" => "modalLabel#{modal_id}",
+  "aria-hidden" => "true"
+}   
+  .modal-dialog.modal-xl
+    .modal-content 
+      .modal-header 
+        %h5.modal-title{ id: "modalLabel#{modal_id}" }
+          = modal_title
+        %button.btn-close.btn-primary-amber{
+          type: "button",
+          "data-bs-dismiss" => "modal",
+          "aria-label" => "Close"
+        }
+          %i.bi-x
+      .modal-body
+        = render modal_body
+      .modal-footer 
+        = modal_footer
+        

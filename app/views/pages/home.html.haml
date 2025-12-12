@@ -257,6 +257,19 @@
               .author-info
                 .author-name Emily Watson
                 .author-role Product Manager, DataFlow
+        .container-sm.mt-5
+          .d-flex.justify-content-center.align-items-center
+            / Review modal - useful for tracking
+            = render 'components/modal',
+              modal_open: 'See customer testimonials',
+              modal_id: 'review',
+              modal_title: 'Customer Testimonials',
+              modal_body: 'reviews/view',
+              modal_footer: ''
+            - if user_signed_in?
+              %button.btn.btn-primary-amber.m-5
+                Leave a review
+
 
   / Pricing Section
   %section#pricing.pricing-section

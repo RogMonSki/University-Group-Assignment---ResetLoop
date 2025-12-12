@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_12_012046) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -162,11 +162,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
   end
 
   create_table "reviews", force: :cascade do |t|
+    t.text "review_title", null: false
     t.text "review", null: false
-    t.integer "views", null: false
+    t.integer "rating", null: false
+    t.integer "views", default: 0, null: false
     t.boolean "visibility", null: false
-    t.string "email", null: false
+    t.bigint "user_id", null: false
+    t.integer "priority", default: 0, null: false
     t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_reviews_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -209,5 +214,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_08_191331) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "reviews", "users"
   add_foreign_key "users", "ahoy_visits"
 end
