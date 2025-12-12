@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_12_022351) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_12_141509) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -169,9 +169,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_022351) do
     t.boolean "visibility", default: false, null: false
     t.bigint "user_id", null: false
     t.integer "priority", default: 0, null: false
+    t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "name", null: false
     t.index ["user_id"], name: "index_reviews_on_user_id"
   end
 
