@@ -139,44 +139,6 @@ function addReviewModalListener() {
   });
 }
 
-function addAdminReviewToggleListener() {
-  const table = document.getElementById('admin-reviews-table');
-  if (!table) return;
-
-  table.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.toggle-visibility-btn');
-    if (!btn) return;
-
-    const reviewId = btn.dataset.id;
-    const url = btn.dataset.url;
-
-    try {
-      const response = await fetch(url, {
-        method: 'PATCH',
-        headers: {
-          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-
-        const badge = document.getElementById(`status-badge-${reviewId}`);
-        badge.textContent = data.status_text;
-        badge.className = `badge rounded-pill ${data.visibility ? 'bg-success' : 'bg-secondary'}`;
-
-        btn.textContent = data.button_text;
-        btn.className = `btn btn-sm toggle-visibility-btn ${data.visibility ? 'btn-outline-danger' : 'btn-success'}`;
-      }
-    } catch (error) {
-      console.error("Update failed", error);
-      alert("Could not update review visibility.");
-    }
-  });
-}
-
 function openAdminReviewModal() {
   const modal = document.getElementById('manage-review-modal');
 
