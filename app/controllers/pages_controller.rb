@@ -5,6 +5,7 @@ class PagesController < ApplicationController
   def home
     @faqs = Faq.where(visible: true).order(:id)
     @faq = Faq.new
+    ahoy.track "Landing Page View"
 
     @featured_reviews = Review.where(visibility: true).where.not(priority: 0).order(:priority)[0..2]
 
