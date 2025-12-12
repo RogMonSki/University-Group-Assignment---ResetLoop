@@ -8,13 +8,13 @@
     #landingNav.navbar-collapse.collapse
       %ul.navbar-nav.ms-auto.align-items-center
         %li.nav-item
-          = link_to 'Features', '#features', class: 'nav-link'
+          = link_to 'Features', '/#features', class: 'nav-link'
         %li.nav-item
-          = link_to 'Testimonials', '#testimonials', class: 'nav-link'
+          = link_to 'Testimonials', '/#testimonials', class: 'nav-link'
         %li.nav-item
-          = link_to 'Pricing', '#pricing', class: 'nav-link'
+          = link_to 'Pricing', '/#pricing', class: 'nav-link'
         %li.nav-item
-          = link_to 'FAQ', '#faq', class: 'nav-link'
+          = link_to 'FAQ', '/#faq', class: 'nav-link'
 
         - if user_signed_in?
           - if current_user.privileged?
