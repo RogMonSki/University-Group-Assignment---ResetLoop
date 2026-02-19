@@ -1,4 +1,16 @@
 # Project
+Our project aims to help people achieve healthy habits and reach fitness goals by eliminating the most common friction points experienced by people across the population.
+
+Habits made achievable by replacing invasive data-tracking with low-friction social confirmation. Our “Reset Mechanic" reframes failure, turning guilt into a positive, structured plan to get back on track.
+
+The biggest problems people face when it comes to taking care of their health, fitness, and wellbeing can be boiled down to 3 main points. Lack of time, lack of accountability and lack of consistency. 
+
+Large surveys and reviews consistently show that lack of time, lack of motivation, and insufficient social support are among the most frequently reported barriers to being physically active (Yarmohammadi et al., 2019; Cavallini et al., 2020; CDC, 2025).
+
+Our target customers are individuals who care about their health and wellbeing but struggle to stay consistent due to time constraints, lack of motivation, or accountability. They value personal growth and want to live healthier, more balanced lives, but need support in building lasting habits. Busy professionals who work long hours, health-conscious individuals in transition - needing help with maintaining consistency and young adults building routines and beginning to form long-term habits around health and wellbeing.
+
+Yarmohammadi, S., et al. (2019). A systematic review of barriers and motivators to physical activity in adults. International Journal of Behavioral Nutrition and Physical Activity. https://doi.org/10.4178/epih.e2019049
+
 
 [Deployed Project](team06.demo1.genesys.shefcompsci.org.uk)
 
