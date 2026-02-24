@@ -9,6 +9,7 @@ gem 'rails', '~> 8.0.2', '>= 8.0.2.1'
 gem 'rubocop'
 gem 'rubocop-rails'
 gem 'rubocop-rspec'
+gem 'rubocop-rspec_rails', '~> 2.32'
 gem 'turbo-rails'
 gem 'uri', '>= 1.0.4'
 
