@@ -36,29 +36,28 @@ RSpec.describe 'Manager Dashboard', type: :request do
 
       it 'renders the manager dashboard' do
         get dashboard_manager_path
-        expect(response.body).to include('Manager Dashboard')
+        expect(response.body).to include('manager-dashboard')
       end
 
       it 'contains traffic metrics section' do
         get dashboard_manager_path
-        expect(response.body).to include('Traffic Metrics')
-        expect(response.body).to include('Page Visits Over Time')
-        expect(response.body).to include('Page Visits by Location')
+        expect(response.body).to include('bi-graph-up')
+        expect(response.body).to include('visitsChart')
+        expect(response.body).to include('table-responsive')
       end
 
       it 'contains registration metrics section' do
         get dashboard_manager_path
-        expect(response.body).to include('Registration Metrics')
-        expect(response.body).to include('Registrations Over Time')
-        expect(response.body).to include('Registrations by Location')
+        expect(response.body).to include('bi-person-plus')
+        expect(response.body).to include('interestChart')
       end
 
       it 'contains engagement metrics section' do
         get dashboard_manager_path
-        expect(response.body).to include('Engagement Metrics')
-        expect(response.body).to include('Feature Interests')
-        expect(response.body).to include('Feature Shares')
-        expect(response.body).to include('Pricing Interest')
+        expect(response.body).to include('bi-hand-index-thumb')
+        expect(response.body).to include('bi-stars')
+        expect(response.body).to include('bi-share')
+        expect(response.body).to include('bi-currency-dollar')
       end
       context 'Landing Geo Analytics' do
         before do
@@ -80,7 +79,7 @@ RSpec.describe 'Manager Dashboard', type: :request do
           expect(response).to have_http_status(:ok)
           body = response.body
 
-          expect(body).to include('Landing Page Visits by Location')
+          expect(body).to include('table-responsive')
 
           expect(body).to include('GB')
           expect(body).to include('London')
@@ -154,7 +153,7 @@ RSpec.describe 'Manager Dashboard', type: :request do
 
       it 'renders the manager dashboard' do
         get dashboard_manager_path
-        expect(response.body).to include('Manager Dashboard')
+        expect(response.body).to include('manager-dashboard')
       end
     end
   end

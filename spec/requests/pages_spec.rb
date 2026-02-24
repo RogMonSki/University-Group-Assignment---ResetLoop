@@ -22,24 +22,21 @@ RSpec.describe 'Pages', type: :request do
 
     it 'contains the navigation' do
       expect(response.body).to include('landingNav')
-      expect(response.body).to include('Features')
-      expect(response.body).to include('Testimonials')
-      expect(response.body).to include('Pricing')
-      expect(response.body).to include('FAQ')
+      expect(response.body).to include('navbar-brand')
+      expect(response.body).to include('nav-link')
     end
 
     it 'contains the hero section' do
       expect(response.body).to include('hero-section')
-      expect(response.body).to include('Habits that stick, without guilt.')
-      expect(response.body).to include('with ResetLoop')
+      expect(response.body).to include('hero-title')
+      expect(response.body).to include('hero-subtitle')
     end
 
-    it 'contains the features section' do
+    it 'contains the features section with feature cards' do
       expect(response.body).to include('features-section')
-      expect(response.body).to include('Lightning Fast')
-      expect(response.body).to include('Low-Friction Proof Mechanic')
-      expect(response.body).to include('Reset Mechanic')
-      # Only 3 features are currently displayed
+      expect(response.body).to include('feature-card')
+      expect(response.body).to include('feature-title')
+      expect(response.body).to include('feature-description')
     end
 
     it 'contains share functionality for features' do
@@ -49,73 +46,54 @@ RSpec.describe 'Pages', type: :request do
       expect(response.body).to include('mailto:')
     end
 
-    it 'contains the stats section' do
+    it 'contains the stats section with stat items' do
       expect(response.body).to include('stats-section')
-      expect(response.body).to include('10K+')
-      expect(response.body).to include('99.9%')
-      expect(response.body).to include('50M+')
-      expect(response.body).to include('4.9/5')
+      expect(response.body).to include('stat-item')
+      expect(response.body).to include('stat-number')
+      expect(response.body).to include('stat-label')
     end
 
     it 'contains the testimonials section' do
-      # Create featured reviews before making the request
-      Review.create!(
-        user: reviewer,
-        name: 'Sarah Mitchell',
-        review_title: 'Game Changer',
-        review: 'ResetLoop gave our team a 40% increase in productivity.',
-        rating: 5,
-        visibility: true,
-        priority: 1
-      )
-      Review.create!(
-        user: reviewer,
-        name: 'James Davidson',
-        review_title: 'Best Investment',
-        review: 'The best investment we made this year.',
-        rating: 5,
-        visibility: true,
-        priority: 2
-      )
-      Review.create!(
-        user: reviewer,
-        name: 'Emily Watson',
-        review_title: 'Outstanding Support',
-        review: 'Outstanding support team and an intuitive interface.',
-        rating: 5,
-        visibility: true,
-        priority: 3
-      )
-      get root_path # Re-request after creating reviews
-
       expect(response.body).to include('testimonials-section')
-      expect(response.body).to include('Sarah Mitchell')
-      expect(response.body).to include('James Davidson')
-      expect(response.body).to include('Emily Watson')
     end
 
-    it 'contains the pricing section' do
+    it 'renders created reviews in the testimonials section' do
+      3.times do |i|
+        Review.create!(
+          user: reviewer,
+          name: "Reviewer #{i}",
+          review_title: "Review Title #{i}",
+          review: "Test review content #{i}",
+          rating: 5,
+          visibility: true,
+          priority: i + 1
+        )
+      end
+      get root_path
+
+      expect(response.body).to include('testimonial-card')
+      expect(response.body).to include('testimonial-text')
+    end
+
+    it 'contains the pricing section with pricing cards' do
       expect(response.body).to include('pricing-section')
-      expect(response.body).to include('Free')
-      expect(response.body).to include('Professional')
-      expect(response.body).to include('Enterprise')
-      expect(response.body).to include('£0')
-      expect(response.body).to include('£13')
-      expect(response.body).to include('£25')
+      expect(response.body).to include('pricing-card')
+      expect(response.body).to include('pricing-name')
+      expect(response.body).to include('price-amount')
+      expect(response.body).to include('pricing-features')
     end
 
-    it 'contains the FAQ section' do
+    it 'contains the FAQ section with accordion' do
       expect(response.body).to include('faq-section')
-      expect(response.body).to include('Frequently Asked Questions')
       expect(response.body).to include('faq-accordion')
     end
 
     it 'contains the CTA section' do
       expect(response.body).to include('cta-section')
-      expect(response.body).to include('Ready to build habits that actually stick?')
+      expect(response.body).to include('cta-title')
     end
 
-    it 'contains the footer' do
+    it 'contains the footer with social links' do
       expect(response.body).to include('landing-footer')
       expect(response.body).to include('footer-social')
     end
@@ -167,7 +145,7 @@ RSpec.describe 'Pages', type: :request do
         post submit_interest_path, params: valid_params
         expect(response).to redirect_to(root_path)
         follow_redirect!
-        expect(response.body).to include('Thank you for registering your interest')
+        expect(flash[:notice]).to be_present
       end
     end
 

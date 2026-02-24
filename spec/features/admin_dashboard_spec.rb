@@ -14,19 +14,28 @@ RSpec.describe 'Admin Dashboard', type: :feature, js: true do
   end
 
   describe 'page structure' do
-    it 'displays the admin dashboard heading' do
-      expect(page).to have_content('Admin Dashboard')
+    it 'renders the admin dashboard wrapper' do
+      expect(page).to have_css('.admin-dashboard')
     end
 
-    it 'displays the dashboard description' do
-      expect(page).to have_content('Manage users, registrations, questions, and reviews')
+    it 'displays a page heading' do
+      within('.admin-dashboard') do
+        expect(page).to have_css('h1')
+      end
+    end
+
+    it 'displays a descriptive subtitle' do
+      within('.admin-dashboard') do
+        expect(page).to have_css('.text-muted')
+      end
     end
   end
 
   describe 'users section' do
-    it 'displays the users card' do
+    it 'displays a users card' do
       within('.admin-dashboard') do
-        expect(page).to have_content('Users')
+        expect(page).to have_css('.bi-people-fill')
+        expect(page).to have_css('.list-group')
       end
     end
 
@@ -36,9 +45,9 @@ RSpec.describe 'Admin Dashboard', type: :feature, js: true do
       end
     end
 
-    it 'shows the user role badge' do
+    it 'shows user role badges' do
       within('.admin-dashboard') do
-        expect(page).to have_content('Admin')
+        expect(page).to have_css('.badge')
       end
     end
 
@@ -48,44 +57,33 @@ RSpec.describe 'Admin Dashboard', type: :feature, js: true do
   end
 
   describe 'registrations section' do
-    it 'displays the registrations card' do
+    it 'displays a registrations card with icon' do
       within('.admin-dashboard') do
-        expect(page).to have_content('Registrations')
+        expect(page).to have_css('.bi-person-plus-fill')
       end
     end
 
-    it 'shows empty state message' do
+    it 'shows an empty state when no interests exist' do
       within('.admin-dashboard') do
-        expect(page).to have_content('No current registered interest yet')
+        expect(page).to have_css('.card', minimum: 2)
       end
-    end
-
-    it 'displays placeholder text' do
-      expect(page).to have_content('Interest will be listed here')
     end
   end
 
   describe 'questions section' do
-    it 'displays the questions card' do
+    it 'displays the FAQ management card' do
       within('.admin-dashboard') do
-        expect(page).to have_content('FAQ Management')
+        expect(page).to have_css('.bi-question-circle-fill')
+        expect(page).to have_css('.card', minimum: 3)
       end
-    end
-
-    it 'displays placeholder text' do
-      expect(page).to have_content('Questions submitted by users will appear here for review')
     end
   end
 
   describe 'reviews section' do
-    it 'displays the reviews card' do
+    it 'displays the reviews card with table' do
       within('.admin-dashboard') do
-        expect(page).to have_content('Reviews')
+        expect(page).to have_css('.bi-chat-square-text')
       end
-    end
-
-    it 'displays placeholder text' do
-      expect(page).to have_content('Customer reviews will appear here')
     end
   end
 

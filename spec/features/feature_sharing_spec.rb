@@ -22,7 +22,7 @@ RSpec.feature 'Feature Sharing', type: :feature do
     visit "#{root_path}#features"
 
     feature_names.each do |name|
-      expect(page).to have_content(name)
+      expect(page).to have_css("[data-feature='#{name}']")
     end
   end
 

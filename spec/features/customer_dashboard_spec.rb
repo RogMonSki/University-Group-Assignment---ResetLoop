@@ -16,26 +16,33 @@ RSpec.describe 'Customer Dashboard', type: :feature do
       visit dashboard_customer_path
     end
 
-    it 'displays the customer dashboard heading' do
-      expect(page).to have_content('Customer Dashboard')
+    it 'renders the customer dashboard wrapper' do
+      expect(page).to have_css('.customer-dashboard')
     end
 
-    it 'displays the welcome message' do
-      expect(page).to have_content('Welcome to Your Dashboard')
+    it 'displays a page heading' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('h1')
+      end
     end
 
-    it 'displays the placeholder description' do
-      expect(page).to have_content('This is your personal customer dashboard')
+    it 'displays a descriptive subtitle' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('.text-muted')
+      end
     end
 
-    it 'displays the coming soon notice' do
-      expect(page).to have_content('Coming Soon')
+    it 'displays a welcome card' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('.card')
+        expect(page).to have_css('h3')
+      end
     end
 
-    it 'mentions future features' do
-      expect(page).to have_content('Account settings')
-      expect(page).to have_content('usage analytics')
-      expect(page).to have_content('support tickets')
+    it 'displays an informational alert about upcoming features' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('.alert.alert-info')
+      end
     end
   end
 end

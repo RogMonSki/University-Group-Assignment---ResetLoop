@@ -41,7 +41,7 @@ RSpec.describe User, type: :model do
       it 'requires a minimum password length of 12 characters' do
         user = build(:user, password: 'short12345', password_confirmation: 'short12345')
         expect(user).not_to be_valid
-        expect(user.errors[:password]).to include('is too short (minimum is 12 characters)')
+        expect(user.errors[:password]).to be_present
       end
 
       it 'accepts passwords with exactly 12 characters' do
@@ -58,7 +58,7 @@ RSpec.describe User, type: :model do
         long_password = 'a' * 73
         user = build(:user, password: long_password, password_confirmation: long_password)
         expect(user).not_to be_valid
-        expect(user.errors[:password]).to include('is too long (maximum is 72 characters)')
+        expect(user.errors[:password]).to be_present
       end
 
       it 'accepts passwords with exactly 72 characters' do

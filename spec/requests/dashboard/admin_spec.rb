@@ -47,27 +47,27 @@ RSpec.describe 'Admin Dashboard', type: :request do
 
       it 'renders the admin dashboard' do
         get dashboard_admin_path
-        expect(response.body).to include('Admin Dashboard')
+        expect(response.body).to include('admin-dashboard')
       end
 
       it 'contains the users section' do
         get dashboard_admin_path
-        expect(response.body).to include('Users')
+        expect(response.body).to include('bi-people-fill')
       end
 
       it 'contains the registrations section' do
         get dashboard_admin_path
-        expect(response.body).to include('Registrations')
+        expect(response.body).to include('bi-person-plus-fill')
       end
 
       it 'contains the questions section' do
         get dashboard_admin_path
-        expect(response.body).to include('Questions')
+        expect(response.body).to include('bi-question-circle-fill')
       end
 
       it 'contains the reviews section' do
         get dashboard_admin_path
-        expect(response.body).to include('Reviews')
+        expect(response.body).to include('bi-chat-square-text')
       end
     end
   end

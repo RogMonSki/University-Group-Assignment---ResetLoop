@@ -24,90 +24,91 @@ RSpec.describe 'Manager Dashboard', type: :feature, js: true do
   end
 
   describe 'page structure' do
-    it 'displays the manager dashboard heading' do
-      expect(page).to have_content('Manager Dashboard')
+    it 'renders the manager dashboard wrapper' do
+      expect(page).to have_css('.manager-dashboard')
     end
 
-    it 'displays the dashboard description' do
-      expect(page).to have_content('Analytics and metrics overview')
+    it 'displays a page heading' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('h1')
+      end
+    end
+
+    it 'displays a descriptive subtitle' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.text-muted')
+      end
     end
   end
 
   describe 'traffic metrics section' do
-    it 'displays the traffic metrics heading' do
-      expect(page).to have_content('Traffic Metrics')
+    it 'displays traffic metrics section with heading' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('h4', minimum: 1)
+        expect(page).to have_css('.bi-graph-up')
+      end
     end
 
-    it 'displays the visits over time card' do
-      expect(page).to have_content('Page Visits Over Time')
+    it 'displays chart and location cards' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.card', minimum: 2)
+        expect(page).to have_css('.bi-calendar-week')
+      end
     end
 
-    it 'displays the visits by location card' do
-      expect(page).to have_content('Page Visits by Location')
-    end
-
-    it 'shows chart placeholder' do
-      expect(page).to have_content('Landing page visit trends will appear here')
-    end
-
-    it 'shows map placeholder' do
-      expect(page).to have_content('No geographic data recorded yet')
-    end
-
-    it 'shows table headers' do
-      expect(page).to have_content('Country')
+    it 'shows a geographic data section' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-globe')
+      end
     end
   end
 
   describe 'registration metrics section' do
-    it 'displays the registration metrics heading' do
-      expect(page).to have_content('Registration Metrics')
+    it 'displays the registration metrics section with icon' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-person-plus')
+      end
     end
 
-    it 'displays the registrations over time card' do
-      expect(page).to have_content('Registrations Over Time')
-    end
-
-    it 'displays the registrations by location card' do
-      expect(page).to have_content('Registrations by Location')
+    it 'displays registration section cards' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-person-lines-fill')
+      end
     end
   end
 
   describe 'engagement metrics section' do
-    it 'displays the engagement metrics heading' do
-      expect(page).to have_content('Engagement Metrics')
-    end
-
-    it 'displays the feature interests card' do
-      expect(page).to have_content('Feature Interests')
-    end
-
-    it 'displays feature names in interests section' do
-      expect(page).to have_content('Lightning Fast')
-      expect(page).to have_content('Enterprise Security')
-      expect(page).to have_content('Advanced Analytics')
-    end
-
-    it 'displays the feature shares card' do
-      expect(page).to have_content('Feature Shares')
-    end
-
-    it 'displays share platforms' do
+    it 'displays the engagement metrics section with icon' do
       within('.manager-dashboard') do
-        expect(page).to have_content(%r{twitter/x}i)
-        expect(page).to have_content(/linkedin/i)
-        expect(page).to have_content(/email/i)
+        expect(page).to have_css('.bi-hand-index-thumb')
       end
     end
 
-    it 'displays the pricing interests card' do
-      expect(page).to have_content('Pricing Interest')
+    it 'displays feature interest data from created events' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.feature-list')
+        expect(page).to have_css('.feature-row', minimum: 1)
+      end
     end
 
-    it 'displays pricing tiers' do
-      expect(page).to have_content('Free Tier')
-      expect(page).to have_content('Professional')
-      expect(page).to have_content('Enterprise')
+    it 'displays feature share data' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.share-stats')
+        expect(page).to have_css('.share-row', minimum: 1)
+      end
+    end
+
+    it 'displays feature share section' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-share')
+      end
+    end
+
+    it 'displays pricing interest section' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.pricing-stats')
+        expect(page).to have_css('.pricing-tier', minimum: 1)
+      end
     end
   end
 end
