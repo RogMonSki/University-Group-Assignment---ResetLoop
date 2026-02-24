@@ -7,3 +7,7 @@ development.log
 tmp/shakapacker
 tmp/*.txt
 tmp/*.lock
+package-lock.json
+yarn.lock
+Gemfile.lock
+
