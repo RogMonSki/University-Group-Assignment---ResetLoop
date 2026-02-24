@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'PricingInterests', type: :request do
+RSpec.describe 'PricingInterests' do
   describe 'POST /pricing_interest/:plan (track)' do
     it 'creates a pricing interest and redirects for a valid plan' do
       expect do

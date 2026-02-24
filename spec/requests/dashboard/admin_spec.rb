@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Admin Dashboard', type: :request do
+RSpec.describe 'Admin Dashboard' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /dashboard/admin' do

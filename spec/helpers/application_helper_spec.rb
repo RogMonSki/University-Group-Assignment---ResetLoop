@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe ApplicationHelper, type: :helper do
+RSpec.describe ApplicationHelper do
   describe '#role_badge_class' do
     it 'returns bg-danger for admin role' do
       expect(helper.role_badge_class('admin')).to eq('bg-danger')

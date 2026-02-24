@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
+# Defines CanCan user permissions based on role.
 class Ability
   include CanCan::Ability
 
   def initialize(user)
     # All users (including guests) have no permissions by default
-    return unless user.present?
+    return if user.blank?
 
     # All signed-in users can access the customer dashboard
     can :show, :customer_dashboard

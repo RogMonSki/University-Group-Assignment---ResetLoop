@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.feature 'Feature Sharing', type: :feature do
+RSpec.feature 'Feature Sharing' do
   let!(:feature_names) do
     [
       'Lightning Fast',

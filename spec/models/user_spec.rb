@@ -35,7 +35,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe User, type: :model do
+RSpec.describe User do
   describe 'Devise configuration' do
     describe 'password requirements' do
       it 'requires a minimum password length of 12 characters' do
@@ -72,7 +72,7 @@ RSpec.describe User, type: :model do
       let(:user) { create(:user) }
 
       it 'has lockable enabled' do
-        expect(User.devise_modules).to include(:lockable)
+        expect(described_class.devise_modules).to include(:lockable)
       end
 
       it 'starts with zero failed attempts' do
@@ -136,7 +136,7 @@ RSpec.describe User, type: :model do
         expected_modules = %i[database_authenticatable registerable recoverable
                               rememberable validatable trackable lockable]
         expected_modules.each do |mod|
-          expect(User.devise_modules).to include(mod)
+          expect(described_class.devise_modules).to include(mod)
         end
       end
     end

@@ -21,7 +21,7 @@ Capybara.register_driver :headless_chrome do |app|
     Capybara::Selenium::Driver.new(
       app,
       browser: :remote,
-      url: "http://#{ENV['SELENIUM_HOST']}:#{ENV['SELENIUM_PORT']}/wd/hub",
+      url: "http://#{ENV['SELENIUM_HOST']}:#{ENV.fetch('SELENIUM_PORT', nil)}/wd/hub",
       capabilities: chrome_options
     )
   else
@@ -32,13 +32,13 @@ Capybara.javascript_driver = :headless_chrome
 
 if ENV['SELENIUM_HOST']
   RSpec.configure do |config|
-    config.before(:each, js: true) do
+    config.before(:each, :js) do
       if ENV['SELENIUM_HOST']
         Capybara.app_host = "http://#{Capybara.current_session.server.host}:#{Capybara.current_session.server.port}"
       end
     end
 
-    config.after(:each, js: true) do
+    config.after(:each, :js) do
       Capybara.reset_sessions!
       Capybara.use_default_driver
       Capybara.app_host = nil

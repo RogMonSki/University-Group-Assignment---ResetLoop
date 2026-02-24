@@ -13,7 +13,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Faq, type: :model do
+RSpec.describe Faq do
   describe 'validations' do
     it 'is valid with email and question' do
       faq = described_class.new(email: 'test@example.com', question: 'How does this work?')
@@ -36,8 +36,8 @@ RSpec.describe Faq, type: :model do
 
     # admin questions and seeded questions, all user input questions are then changed to visible = false
     it 'sets visible to true by default' do
-      faq = Faq.create(email: 'test@example.com', question: 'Test question')
-      expect(faq.visible).to eq true
+      faq = described_class.create(email: 'test@example.com', question: 'Test question')
+      expect(faq.visible).to be true
     end
 
     it 'sets clicks to 0 by default' do

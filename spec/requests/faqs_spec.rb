@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Faqs', type: :request do
+RSpec.describe 'Faqs' do
   include Devise::Test::IntegrationHelpers
 
   describe 'POST /faqs/:id/increment_click' do

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Landing Page Tracking', type: :request do
+RSpec.describe 'Landing Page Tracking' do
   describe 'GET /' do
     it 'creates a Landing Page View Ahoy event' do
       # to avoid being Ignored by Ahoy

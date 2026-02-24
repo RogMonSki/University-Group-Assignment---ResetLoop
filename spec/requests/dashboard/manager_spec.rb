@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Manager Dashboard', type: :request do
+RSpec.describe 'Manager Dashboard' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /dashboard/manager' do
@@ -59,7 +59,8 @@ RSpec.describe 'Manager Dashboard', type: :request do
         expect(response.body).to include('bi-share')
         expect(response.body).to include('bi-currency-dollar')
       end
-      context 'Landing Geo Analytics' do
+
+      context 'when viewing Landing Geo Analytics' do
         before do
           2.times do
             visit = create(:ahoy_visit, country: 'GB', region: 'England', city: 'London')
@@ -73,7 +74,7 @@ RSpec.describe 'Manager Dashboard', type: :request do
           create(:ahoy_event, visit: other_visit, name: 'Some Other Event')
         end
 
-        it 'shows grouped counts for Landing Page Views' do
+        it 'shows grouped counts for Landing Page Views', :aggregate_failures do
           get dashboard_manager_path
 
           expect(response).to have_http_status(:ok)
@@ -91,7 +92,7 @@ RSpec.describe 'Manager Dashboard', type: :request do
         end
       end
 
-      context 'Pricing Interests' do
+      context 'when viewing Pricing Interests' do
         before do
           PricingInterest.delete_all
 
@@ -117,7 +118,7 @@ RSpec.describe 'Manager Dashboard', type: :request do
         end
       end
 
-      context 'Registrations by Location' do
+      context 'when viewing Registrations by Location' do
         let!(:visit_ny)     { create(:ahoy_visit, country: 'US', city: 'New York') }
         let!(:visit_london) { create(:ahoy_visit, country: 'UK', city: 'London') }
         let!(:visit_paris)  { create(:ahoy_visit, country: 'FR', city: 'Paris') }

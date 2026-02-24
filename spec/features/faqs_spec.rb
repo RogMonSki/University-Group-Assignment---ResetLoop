@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.feature 'Managing FAQs', type: :feature, js: true do
+RSpec.feature 'Managing FAQs', :js do
   let(:admin) { create(:user, :admin) }
 
   before do
@@ -59,7 +59,7 @@ RSpec.feature 'Managing FAQs', type: :feature, js: true do
   end
 end
 
-RSpec.feature 'Public FAQ Submission', type: :feature, js: true do
+RSpec.feature 'Public FAQ Submission', :js do
   scenario 'User submits a question' do
     visit root_path
 
@@ -72,6 +72,6 @@ RSpec.feature 'Public FAQ Submission', type: :feature, js: true do
     faq = Faq.last
     expect(faq.email).to eq('user@example.com')
     expect(faq.question).to eq('How does the reset mechanic work?')
-    expect(faq.visible).to eq(false)
+    expect(faq.visible).to be(false)
   end
 end

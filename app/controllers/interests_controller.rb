@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Handles user interest registration and listing.
 class InterestsController < ApplicationController
   before_action :authenticate_user!
   def new
@@ -22,7 +23,7 @@ class InterestsController < ApplicationController
 
   def interest_params
     # Using username, email, phone, details
-    params.require(:interest).permit(:username, :email, :phone, :details)
+    params.expect(interest: %i[username email phone details])
   end
 
   def index

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Decorator for Interest model presentation logic.
 class InterestDecorator < Draper::Decorator
   delegate_all
 

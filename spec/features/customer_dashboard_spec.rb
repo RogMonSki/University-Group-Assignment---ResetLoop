@@ -2,13 +2,13 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Customer Dashboard', type: :feature do
+RSpec.describe 'Customer Dashboard' do
   # NOTE: Due to ActiveRecord session store configuration, feature tests for
   # authenticated pages require additional setup. Authorization is tested in
   # request specs (spec/requests/dashboard/customer_spec.rb).
   # These tests verify the dashboard structure when accessed directly.
 
-  describe 'dashboard content', js: true do
+  describe 'dashboard content', :js do
     let(:customer) { create(:user, :customer) }
 
     before do

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Home Page', type: :feature do
+RSpec.describe 'Home Page' do
   before do
     visit root_path
   end
@@ -87,7 +87,7 @@ RSpec.describe 'Home Page', type: :feature do
       end
     end
 
-    it 'has correct Twitter share links for features' do
+    it 'has correct Twitter share links for features', :aggregate_failures do
       within('#features') do
         twitter_links = all('a[href*="twitter.com/intent/tweet"]')
         expect(twitter_links.count).to eq(6)
@@ -357,7 +357,7 @@ RSpec.describe 'Home Page', type: :feature do
   end
 
   describe 'Page Structure' do
-    it 'has correct page layout' do
+    it 'has correct page layout', :aggregate_failures do
       expect(page).to have_css('.landing-page')
       expect(page).to have_css('.hero-section')
       expect(page).to have_css('.features-section')
@@ -372,7 +372,7 @@ RSpec.describe 'Home Page', type: :feature do
 
   private
 
-  def create_list_of_reviews(reviewer)
+  def create_list_of_reviews(reviewer) # rubocop:disable Metrics/MethodLength
     3.times do |i|
       Review.create!(
         user: reviewer,

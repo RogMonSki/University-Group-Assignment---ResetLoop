@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ResetFeatureEventsTable < ActiveRecord::Migration[8.0]
   def change
     drop_table :feature_events, if_exists: true

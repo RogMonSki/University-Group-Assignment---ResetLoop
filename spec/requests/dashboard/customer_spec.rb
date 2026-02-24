@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Customer Dashboard', type: :request do
+RSpec.describe 'Customer Dashboard' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /dashboard/customer' do

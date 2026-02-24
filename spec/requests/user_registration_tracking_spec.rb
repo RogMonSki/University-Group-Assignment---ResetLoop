@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'User registration tracking', type: :request do
+RSpec.describe 'User registration tracking' do
   include Devise::Test::IntegrationHelpers
 
   describe 'POST /users' do

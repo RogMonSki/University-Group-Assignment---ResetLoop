@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Records feature interaction events (hovers, shares) for analytics.
 class FeatureEventsController < ApplicationController
   skip_before_action :verify_authenticity_token
 

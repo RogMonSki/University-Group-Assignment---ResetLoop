@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Tracks pricing plan interest clicks for analytics.
 class PricingInterestsController < ApplicationController
   # before_action :authenticate_user!, only: [:report]
   # before_action :require_admin, only: [:report]

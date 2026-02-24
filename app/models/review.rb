@@ -27,7 +27,7 @@
 class Review < ApplicationRecord
   belongs_to :user
 
-  def is_visible?
+  def visible?
     visibility?
   end
 end

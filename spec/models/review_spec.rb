@@ -26,12 +26,12 @@
 #
 require 'rails_helper'
 
-RSpec.describe Review, type: :model do
+RSpec.describe Review do
   let(:user) { create(:user, :customer) }
 
   describe 'associations' do
     it 'belongs to a user' do
-      review = Review.new(user: user)
+      review = described_class.new(user: user)
       expect(review.user).to eq(user)
     end
   end
@@ -49,19 +49,19 @@ RSpec.describe Review, type: :model do
     end
 
     it 'can be created with valid attributes' do
-      review = Review.new(valid_attributes)
+      review = described_class.new(valid_attributes)
       expect(review.save).to be true
     end
 
     it 'requires a user' do
-      review = Review.new(valid_attributes.merge(user: nil))
+      review = described_class.new(valid_attributes.merge(user: nil))
       expect(review).not_to be_valid
     end
   end
 
   describe 'defaults' do
     it 'defaults priority to 0' do
-      review = Review.create!(
+      review = described_class.create!(
         user: user,
         name: 'Test',
         review_title: 'Title',
@@ -73,7 +73,7 @@ RSpec.describe Review, type: :model do
     end
 
     it 'defaults views to 0' do
-      review = Review.create!(
+      review = described_class.create!(
         user: user,
         name: 'Test',
         review_title: 'Title',
@@ -85,21 +85,21 @@ RSpec.describe Review, type: :model do
     end
   end
 
-  describe '#is_visible?' do
+  describe '#visible?' do
     it 'returns true when visibility is true' do
-      review = Review.new(visibility: true)
-      expect(review.is_visible?).to be true
+      review = described_class.new(visibility: true)
+      expect(review.visible?).to be true
     end
 
     it 'returns false when visibility is false' do
-      review = Review.new(visibility: false)
-      expect(review.is_visible?).to be false
+      review = described_class.new(visibility: false)
+      expect(review.visible?).to be false
     end
   end
 
   describe 'incrementing views' do
     let(:review) do
-      Review.create!(
+      described_class.create!(
         user: user,
         name: 'Test',
         review_title: 'Title',
@@ -110,7 +110,7 @@ RSpec.describe Review, type: :model do
     end
 
     it 'can increment views' do
-      expect { review.increment!(:views) }.to change { review.views }.by(1)
+      expect { review.increment!(:views) }.to change(review, :views).by(1)
     end
   end
 end

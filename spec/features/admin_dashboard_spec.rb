@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Admin Dashboard', type: :feature, js: true do
+RSpec.describe 'Admin Dashboard', :js do
   # NOTE: Authorization is tested in request specs (spec/requests/dashboard/admin_spec.rb).
   # These tests verify the dashboard structure and content.
 

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Interests', type: :request do
+RSpec.describe 'Interests' do
   include Devise::Test::IntegrationHelpers
 
   let(:customer) { create(:user, :customer) }

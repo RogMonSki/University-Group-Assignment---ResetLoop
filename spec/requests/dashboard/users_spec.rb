@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Dashboard::Users', type: :request do
+RSpec.describe 'Dashboard::Users' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /dashboard/users/new' do
@@ -154,15 +154,15 @@ RSpec.describe 'Dashboard::Users', type: :request do
 
         it 'creates user with manager role' do
           post dashboard_users_path,
-               params: { user: { email: 'manager@example.com', password: 'password12345', password_confirmation: 'password12345',
-                                 role: 'manager' } }
+               params: { user: { email: 'manager@example.com', password: 'password12345',
+                                 password_confirmation: 'password12345', role: 'manager' } }
           expect(User.last.role).to eq('manager')
         end
 
         it 'creates user with admin role' do
           post dashboard_users_path,
-               params: { user: { email: 'admin2@example.com', password: 'password12345', password_confirmation: 'password12345',
-                                 role: 'admin' } }
+               params: { user: { email: 'admin2@example.com', password: 'password12345',
+                                 password_confirmation: 'password12345', role: 'admin' } }
           expect(User.last.role).to eq('admin')
         end
 
@@ -183,7 +183,7 @@ RSpec.describe 'Dashboard::Users', type: :request do
         it 'renders new template when email is blank' do
           post dashboard_users_path,
                params: { user: { email: '', password: 'password12345', password_confirmation: 'password12345' } }
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
         end
 
         it 'does not create a user with mismatched passwords' do
@@ -480,7 +480,7 @@ RSpec.describe 'Dashboard::Users', type: :request do
 
         it 'renders edit template when email is blank' do
           patch dashboard_user_path(user_to_update), params: { user: { email: '' } }
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
         end
 
         it 'does not update user with mismatched passwords' do

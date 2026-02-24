@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Dashboard
+  # Handles the customer dashboard view.
   class CustomerController < ApplicationController
     before_action :authenticate_user!
 
