@@ -1,7 +1,8 @@
 {
   "actioncable.js": "/packs/js/actioncable.chunk.js",
+  "actioncable.js.map": "/packs/js/actioncable.chunk.js.map",
   "application.js": "/packs/js/application.js",
-  "css/styles.css.map": "/packs/css/styles.css.map",
+  "application.js.map": "/packs/js/application.js.map",
   "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css": "/packs/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
   "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map": "/packs/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map",
   "entrypoints": {
@@ -12,6 +13,33 @@
           "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
           "/packs/js/application.js"
+        ]
+      }
+    },
+    "landing/faq": {
+      "assets": {
+        "js": [
+          "/packs/js/runtime.js",
+          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
+          "/packs/js/landing/faq.js"
+        ]
+      }
+    },
+    "landing/features": {
+      "assets": {
+        "js": [
+          "/packs/js/runtime.js",
+          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
+          "/packs/js/landing/features.js"
+        ]
+      }
+    },
+    "landing/reviews": {
+      "assets": {
+        "js": [
+          "/packs/js/runtime.js",
+          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
+          "/packs/js/landing/reviews.js"
         ]
       }
     },
@@ -29,18 +57,26 @@
       }
     }
   },
-  "js/actioncable.chunk.js.map": "/packs/js/actioncable.chunk.js.map",
-  "js/application.js.map": "/packs/js/application.js.map",
-  "js/runtime.js.map": "/packs/js/runtime.js.map",
-  "js/styles.js.map": "/packs/js/styles.js.map",
   "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js": "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
   "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map": "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map",
   "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
   "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map",
+  "landing/faq.js": "/packs/js/landing/faq.js",
+  "landing/faq.js.map": "/packs/js/landing/faq.js.map",
+  "landing/features.js": "/packs/js/landing/features.js",
+  "landing/features.js.map": "/packs/js/landing/features.js.map",
+  "landing/reviews.js": "/packs/js/landing/reviews.js",
+  "landing/reviews.js.map": "/packs/js/landing/reviews.js.map",
   "runtime.js": "/packs/js/runtime.js",
+  "runtime.js.map": "/packs/js/runtime.js.map",
   "static/images/logo.png": "/packs/static/images/logo-e354eeb1b79dfbb2ace8.png",
   "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a": "/packs/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a",
   "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff?e34853135f9e39acf64315236852cd5a": "/packs/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-1295669cd4e305c97f2c.woff?e34853135f9e39acf64315236852cd5a",
   "styles.css": "/packs/css/styles.css",
-  "styles.js": "/packs/js/styles.js"
+  "styles.css.map": "/packs/css/styles.css.map",
+  "styles.js": "/packs/js/styles.js",
+  "styles.js.map": "/packs/js/styles.js.map",
+  "styles.png": "/packs/static/images/logo-e354eeb1b79dfbb2ace8.png",
+  "styles.woff": "/packs/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-1295669cd4e305c97f2c.woff?e34853135f9e39acf64315236852cd5a",
+  "styles.woff2": "/packs/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a"
 }
