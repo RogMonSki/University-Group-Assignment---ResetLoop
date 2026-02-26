@@ -1,6 +1,10 @@
 import Rails from "@rails/ujs";
 import "bootstrap";
 import "@hotwired/turbo-rails"
+import { faqAccordionClickTracking } from "./landing/faq";
+import { addReviewModalListener } from "./landing/reviews";
+import { openAdminReviewModal } from "./landing/reviews";
+import { featureTracking } from "./landing/features"
 
 Rails.start();
 
