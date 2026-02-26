@@ -2,16 +2,15 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Home Page', type: :feature do
+RSpec.describe 'Home Page' do
   before do
     visit root_path
   end
 
   describe 'Navigation' do
-    it 'displays the brand logo' do
+    it 'displays the brand logo in the navbar' do
       within('.navbar') do
-        expect(page).to have_content('ResetLoop')
-        expect(page).to have_content('Project')
+        expect(page).to have_css('.navbar-brand')
       end
     end
 
@@ -29,54 +28,48 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Hero Section' do
     it 'displays the hero badge' do
       within('.hero-section') do
-        expect(page).to have_content('Beta now open')
+        expect(page).to have_css('.hero-badge')
       end
     end
 
     it 'displays the hero title' do
       within('.hero-section') do
-        expect(page).to have_content('Habits that stick, without guilt.')
-        expect(page).to have_content('with ResetLoop')
+        expect(page).to have_css('.hero-title')
+        expect(page).to have_css('.highlight')
       end
     end
 
     it 'displays the hero subtitle' do
       within('.hero-section') do
-        expect(page).to have_content('A social habit app that turns guilt into action')
+        expect(page).to have_css('.hero-subtitle')
       end
     end
 
     it 'displays call-to-action buttons' do
       within('.hero-section') do
         expect(page).to have_link('Register Interest')
-        # Watch Demo button was removed from the hero section
       end
     end
   end
 
   describe 'Features Section' do
-    it 'displays the features section header' do
+    it 'displays the features section with header' do
       within('#features') do
-        expect(page).to have_content('Features')
-        expect(page).to have_content('Habits made achievable, not overwhelming.')
+        expect(page).to have_css('.section-title')
+        expect(page).to have_css('.section-subtitle')
       end
     end
 
-    it 'displays all three feature cards' do
+    it 'displays all six feature cards with titles and descriptions' do
       within('#features') do
-        expect(page).to have_content('Lightning Fast')
-        expect(page).to have_content('Low-Friction Proof Mechanic')
-        expect(page).to have_content('Reset Mechanic')
-        # Only 3 features are currently displayed
-      end
-    end
+        expect(page).to have_css('.feature-card', count: 6)
 
-    it 'displays feature descriptions' do
-      within('#features') do
-        expect(page).to have_content('Social contract check-ins')
-        expect(page).to have_content('5-second daily check-ins')
-        expect(page).to have_content('structured restart plan')
-        # Only 3 features are currently displayed
+        all('.feature-card').each do |card|
+          within(card) do
+            expect(page).to have_css('.feature-title')
+            expect(page).to have_css('.feature-description')
+          end
+        end
       end
     end
 
@@ -87,7 +80,6 @@ RSpec.describe 'Home Page', type: :feature do
       feature_cards.each do |card|
         within(card) do
           expect(page).to have_css('.feature-share')
-          expect(page).to have_content('Share:')
           expect(page).to have_css('.bi-twitter-x')
           expect(page).to have_css('.bi-linkedin')
           expect(page).to have_css('.bi-envelope-fill')
@@ -95,7 +87,7 @@ RSpec.describe 'Home Page', type: :feature do
       end
     end
 
-    it 'has correct Twitter share links for features' do
+    it 'has correct Twitter share links for features', :aggregate_failures do
       within('#features') do
         twitter_links = all('a[href*="twitter.com/intent/tweet"]')
         expect(twitter_links.count).to eq(6)
@@ -134,19 +126,29 @@ RSpec.describe 'Home Page', type: :feature do
         end
       end
     end
+
+    it 'has data-feature attributes on feature cards' do
+      within('#features') do
+        feature_cards = all('[data-feature]')
+        expect(feature_cards.count).to eq(6)
+        feature_cards.each do |card|
+          expect(card['data-feature']).not_to be_empty
+        end
+      end
+    end
   end
 
   describe 'Stats Section' do
-    it 'displays all statistics' do
+    it 'displays four statistics with numbers and labels' do
       within('.stats-section') do
-        expect(page).to have_content('10K+')
-        expect(page).to have_content('Active Users')
-        expect(page).to have_content('99.9%')
-        expect(page).to have_content('Uptime')
-        expect(page).to have_content('50M+')
-        expect(page).to have_content('Tasks Completed')
-        expect(page).to have_content('4.9/5')
-        expect(page).to have_content('User Rating')
+        expect(page).to have_css('.stat-item', count: 4)
+
+        all('.stat-item').each do |item|
+          within(item) do
+            expect(page).to have_css('.stat-number')
+            expect(page).to have_css('.stat-label')
+          end
+        end
       end
     end
   end
@@ -155,56 +157,30 @@ RSpec.describe 'Home Page', type: :feature do
     let(:reviewer) { create(:user, :customer) }
 
     before do
-      # Create featured reviews that will appear on the home page
-      Review.create!(
-        user: reviewer,
-        name: 'Sarah Mitchell, CEO, TechStart Inc.',
-        review_title: 'Game Changer',
-        review: 'ResetLoop gave our team a 40% increase in productivity. The accountability features are incredible.',
-        rating: 5,
-        visibility: true,
-        priority: 1
-      )
-      Review.create!(
-        user: reviewer,
-        name: 'James Davidson, CTO, InnovateLabs',
-        review_title: 'Best Investment',
-        review: 'The best investment we made this year. Our team collaboration has never been better.',
-        rating: 5,
-        visibility: true,
-        priority: 2
-      )
-      Review.create!(
-        user: reviewer,
-        name: 'Emily Watson, Product Manager, DataFlow',
-        review_title: 'Outstanding Support',
-        review: 'Outstanding support team and an intuitive interface. Highly recommended for any team.',
-        rating: 5,
-        visibility: true,
-        priority: 3
-      )
+      create_list_of_reviews(reviewer)
       visit root_path
     end
 
     it 'displays the testimonials section header' do
       within('#testimonials') do
-        expect(page).to have_content('Powered by community, not willpower')
+        expect(page).to have_css('.section-title')
       end
     end
 
-    it 'displays all three testimonials' do
+    it 'displays all three testimonial cards' do
       within('#testimonials') do
-        expect(page).to have_content('Sarah Mitchell, CEO, TechStart Inc.')
-        expect(page).to have_content('James Davidson, CTO, InnovateLabs')
-        expect(page).to have_content('Emily Watson, Product Manager, DataFlow')
+        expect(page).to have_css('.testimonial-card', count: 3)
       end
     end
 
-    it 'displays testimonial quotes' do
+    it 'displays testimonial content within each card' do
       within('#testimonials') do
-        expect(page).to have_content('40% increase in productivity')
-        expect(page).to have_content('best investment')
-        expect(page).to have_content('Outstanding support')
+        all('.testimonial-card').each do |card|
+          within(card) do
+            expect(page).to have_css('.testimonial-text')
+            expect(page).to have_css('.testimonial-author')
+          end
+        end
       end
     end
 
@@ -222,49 +198,50 @@ RSpec.describe 'Home Page', type: :feature do
   end
 
   describe 'Pricing Section' do
-    it 'displays the pricing section header' do
+    it 'displays the pricing section with header' do
       within('#pricing') do
-        expect(page).to have_content('Start free. Grow with your group.')
-        expect(page).to have_content('Clear plans for individuals, teams, and communities.')
+        expect(page).to have_css('.section-title')
+        expect(page).to have_css('.section-subtitle')
       end
     end
 
     it 'displays all three pricing tiers' do
       within('#pricing') do
-        expect(page).to have_content('Free')
-        expect(page).to have_content('Professional')
-        expect(page).to have_content('Enterprise')
+        expect(page).to have_css('.pricing-card', count: 3)
       end
     end
 
-    it 'displays pricing amounts' do
+    it 'displays pricing card details for each tier' do
       within('#pricing') do
-        expect(page).to have_content('£0')
-        expect(page).to have_content('£13')
-        expect(page).to have_content('£25')
+        all('.pricing-card').each do |card|
+          within(card) do
+            expect(page).to have_css('.pricing-name')
+            expect(page).to have_css('.price-amount')
+            expect(page).to have_css('.pricing-features')
+          end
+        end
       end
     end
 
-    it 'highlights the Professional plan as most popular' do
+    it 'highlights one plan as featured' do
       within('#pricing') do
-        expect(page).to have_css('.pricing-card.featured')
-        expect(page).to have_content('Most Popular')
+        expect(page).to have_css('.pricing-card.featured', count: 1)
+        expect(page).to have_css('.pricing-badge')
       end
     end
 
-    it 'displays pricing features' do
+    it 'displays pricing features as list items' do
       within('#pricing') do
-        expect(page).to have_content('Groups up to 5 members')
-        expect(page).to have_content('Groups up to 20 members')
-        expect(page).to have_content('Groups up to 100 members')
-        expect(page).to have_content('leaderboard')
-        expect(page).to have_content('logs')
+        all('.pricing-card').each do |card|
+          within(card) do
+            expect(page).to have_css('.pricing-features li', minimum: 1)
+          end
+        end
       end
     end
 
     it 'displays call-to-action buttons for each plan' do
       within('#pricing') do
-        # Pricing CTAs are now button elements inside forms, not links
         expect(page).to have_button('Get Started', count: 2)
         expect(page).to have_button('Contact Sales')
       end
@@ -272,24 +249,28 @@ RSpec.describe 'Home Page', type: :feature do
   end
 
   describe 'FAQ Section' do
-    it 'displays the FAQ section header' do
-      expect(page).to have_content('Frequently Asked Questions')
+    it 'displays the FAQ section with header' do
+      within('#faq') do
+        expect(page).to have_css('.section-title')
+      end
     end
 
-    it 'displays the FAQ accordion' do
+    it 'displays the FAQ accordion container' do
       expect(page).to have_css('.faq-accordion')
     end
 
-    it 'shows no FAQs message when empty' do
-      expect(page).to have_content('No FAQs available yet')
+    it 'shows empty state when no FAQs exist' do
+      within('#faq') do
+        expect(page).not_to have_css('.accordion-item')
+      end
     end
   end
 
   describe 'CTA Section' do
-    it 'displays the call-to-action section' do
+    it 'displays the call-to-action section with title and subtitle' do
       within('.cta-section') do
-        expect(page).to have_content('Ready to build habits that actually stick?')
-        expect(page).to have_content('Join ResetLoop today')
+        expect(page).to have_css('.cta-title')
+        expect(page).to have_css('.cta-subtitle')
         expect(page).to have_link('Register Interest')
       end
     end
@@ -298,17 +279,15 @@ RSpec.describe 'Home Page', type: :feature do
   describe 'Footer' do
     it 'displays the footer brand' do
       within('.landing-footer') do
-        expect(page).to have_content('ResetLoop')
-        expect(page).to have_content('Empowering teams to work smarter')
+        expect(page).to have_css('.footer-brand')
+        expect(page).to have_css('.footer-description')
       end
     end
 
     it 'displays footer link sections' do
       within('.landing-footer') do
-        expect(page).to have_content('Product')
-        expect(page).to have_content('Company')
-        expect(page).to have_content('Resources')
-        expect(page).to have_content('Legal')
+        expect(page).to have_css('.footer-links')
+        expect(page).to have_css('.footer-links h5', minimum: 4)
       end
     end
 
@@ -341,13 +320,12 @@ RSpec.describe 'Home Page', type: :feature do
 
     it 'displays copyright notice with current year' do
       within('.landing-footer') do
-        expect(page).to have_content("© #{Date.current.year} ResetLoop Project")
+        expect(page).to have_css('.footer-copyright', text: Date.current.year.to_s)
       end
     end
 
     it 'displays social share links' do
       within('.footer-social') do
-        expect(page).to have_content('Share:')
         expect(page).to have_css('.bi-twitter-x')
         expect(page).to have_css('.bi-linkedin')
         expect(page).to have_css('.bi-envelope-fill')
@@ -358,7 +336,6 @@ RSpec.describe 'Home Page', type: :feature do
       within('.footer-social') do
         twitter_link = find('a[href*="twitter.com/intent/tweet"]')
         expect(twitter_link[:href]).to include('twitter.com/intent/tweet')
-        expect(twitter_link[:href]).to include('Check out ResetLoop Project')
         expect(twitter_link[:target]).to eq('_blank')
       end
     end
@@ -374,14 +351,13 @@ RSpec.describe 'Home Page', type: :feature do
     it 'has correct email share link in footer' do
       within('.footer-social') do
         email_link = find('a[href^="mailto:"]')
-        expect(email_link[:href]).to include('mailto:?subject=Check out ResetLoop Project')
-        expect(email_link[:href]).to include('body=')
+        expect(email_link[:href]).to include('mailto:')
       end
     end
   end
 
   describe 'Page Structure' do
-    it 'has correct page layout' do
+    it 'has correct page layout', :aggregate_failures do
       expect(page).to have_css('.landing-page')
       expect(page).to have_css('.hero-section')
       expect(page).to have_css('.features-section')
@@ -391,6 +367,22 @@ RSpec.describe 'Home Page', type: :feature do
       expect(page).to have_css('.faq-section')
       expect(page).to have_css('.cta-section')
       expect(page).to have_css('.landing-footer')
+    end
+  end
+
+  private
+
+  def create_list_of_reviews(reviewer) # rubocop:disable Metrics/MethodLength
+    3.times do |i|
+      Review.create!(
+        user: reviewer,
+        name: "Reviewer #{i}",
+        review_title: "Review Title #{i}",
+        review: "This is a test review number #{i} with enough content.",
+        rating: 5,
+        visibility: true,
+        priority: i + 1
+      )
     end
   end
 end

@@ -50,6 +50,7 @@ namespace :monit do
     on roles(fetch(:monit_roles, :db)) do
       sudo 'monit', '-g', fetch(:user), 'unmonitor'
     rescue StandardError
+      # Intentionally suppressed: monit may not be running during first deploy
     end
   end
 end
@@ -65,7 +66,10 @@ set :whenever_roles,          [:db]
 set :whenever_environment,    -> { fetch(:rails_env) || fetch(:stage) }
 set :whenever_identifier,     -> { "#{fetch(:application)}-#{fetch(:whenever_environment)}" }
 set :whenever_variables,      lambda {
-  "\"environment=#{fetch(:whenever_environment)}&delayed_job_args_p=#{fetch(:delayed_job_identifier)}&delayed_job_args_n=#{fetch(:delayed_job_workers)}\""
+  env = fetch(:whenever_environment)
+  djp = fetch(:delayed_job_identifier)
+  djn = fetch(:delayed_job_workers)
+  "\"environment=#{env}&delayed_job_args_p=#{djp}&delayed_job_args_n=#{djn}\""
 }
 
 ## Delayed Job configuration

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Serves static pages including the home page and handles interest submissions.
 class PagesController < ApplicationController
   # layout 'landing', only: [:home]
   before_action :register_page_visit, only: [:home]
@@ -49,7 +50,7 @@ class PagesController < ApplicationController
   private
 
   def interest_params
-    params.require(:interest).permit(:username, :email, :phone, :details)
+    params.expect(interest: %i[username email phone details])
   end
 
   def register_page_visit

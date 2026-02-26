@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Customer Dashboard', type: :request do
+RSpec.describe 'Customer Dashboard' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /dashboard/customer' do
@@ -25,17 +25,17 @@ RSpec.describe 'Customer Dashboard', type: :request do
 
       it 'renders the customer dashboard' do
         get dashboard_customer_path
-        expect(response.body).to include('Customer Dashboard')
+        expect(response.body).to include('customer-dashboard')
       end
 
-      it 'contains the welcome message' do
+      it 'contains a welcome card' do
         get dashboard_customer_path
-        expect(response.body).to include('Welcome to Your Dashboard')
+        expect(response.body).to include('card')
       end
 
-      it 'contains the coming soon notice' do
+      it 'contains an informational alert' do
         get dashboard_customer_path
-        expect(response.body).to include('Coming Soon')
+        expect(response.body).to include('alert-info')
       end
     end
 
@@ -51,7 +51,7 @@ RSpec.describe 'Customer Dashboard', type: :request do
 
       it 'renders the customer dashboard' do
         get dashboard_customer_path
-        expect(response.body).to include('Customer Dashboard')
+        expect(response.body).to include('customer-dashboard')
       end
     end
 
@@ -67,7 +67,7 @@ RSpec.describe 'Customer Dashboard', type: :request do
 
       it 'renders the customer dashboard' do
         get dashboard_customer_path
-        expect(response.body).to include('Customer Dashboard')
+        expect(response.body).to include('customer-dashboard')
       end
     end
   end

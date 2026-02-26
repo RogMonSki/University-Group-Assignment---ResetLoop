@@ -14,7 +14,7 @@
 class PageVisit < ApplicationRecord
   belongs_to :user, optional: true
   def self.analytics
-    where('created_at >= ?', 1.weeks.ago)
+    where(created_at: 1.week.ago..)
       .group('DATE(created_at)')
       .count
       .sort

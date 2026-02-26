@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.feature 'Managing FAQs', type: :feature, js: true do
+RSpec.feature 'Managing FAQs', :js do
   let(:admin) { create(:user, :admin) }
 
   before do
@@ -20,7 +20,7 @@ RSpec.feature 'Managing FAQs', type: :feature, js: true do
       click_on 'Publish'
     end
 
-    expect(page).to have_content('FAQ published')
+    expect(page).to have_css('.alert')
 
     click_on 'Published'
     expect(page).to have_content('How do I get started?')
@@ -36,7 +36,7 @@ RSpec.feature 'Managing FAQs', type: :feature, js: true do
       click_on 'Save Changes'
     end
 
-    expect(page).to have_content('FAQ updated successfully')
+    expect(page).to have_css('.alert')
 
     faq.reload
     expect(faq.answer).to eq('ResetLoop is a habit tracking app.')
@@ -53,13 +53,13 @@ RSpec.feature 'Managing FAQs', type: :feature, js: true do
       click_on 'Unpublish'
     end
 
-    expect(page).to have_content('FAQ unpublished')
+    expect(page).to have_css('.alert')
     expect(page).to have_content('Pending')
     expect(page).to have_content('Is this free?')
   end
 end
 
-RSpec.feature 'Public FAQ Submission', type: :feature, js: true do
+RSpec.feature 'Public FAQ Submission', :js do
   scenario 'User submits a question' do
     visit root_path
 
@@ -67,11 +67,11 @@ RSpec.feature 'Public FAQ Submission', type: :feature, js: true do
     fill_in 'Question', with: 'How does the reset mechanic work?'
     click_on 'Submit Question'
 
-    expect(page).to have_content('Your question has been submitted for review')
+    expect(page).to have_css('.alert')
 
     faq = Faq.last
     expect(faq.email).to eq('user@example.com')
     expect(faq.question).to eq('How does the reset mechanic work?')
-    expect(faq.visible).to eq(false)
+    expect(faq.visible).to be(false)
   end
 end

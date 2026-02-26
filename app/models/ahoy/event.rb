@@ -19,6 +19,7 @@
 #  index_ahoy_events_on_visit_id       (visit_id)
 #
 module Ahoy
+  # Represents an analytics event tracked by Ahoy.
   class Event < ApplicationRecord
     include Ahoy::QueryMethods
 

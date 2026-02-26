@@ -38,12 +38,12 @@
 #  index_ahoy_visits_on_visitor_token_and_started_at  (visitor_token,started_at)
 #
 module Ahoy
+  # Represents a visitor session tracked by Ahoy with geo and device data.
   class Visit < ApplicationRecord
     self.table_name = 'ahoy_visits'
 
     has_many :events,
              class_name: 'Ahoy::Event',
-             foreign_key: :visit_id,
              inverse_of: :visit
 
     has_many :users,

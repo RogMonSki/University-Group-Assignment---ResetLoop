@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Dashboard
+  # Handles the admin dashboard view and interest journey tracking.
   class AdminController < ApplicationController
     before_action :authenticate_user!
 
@@ -12,10 +13,10 @@ module Dashboard
       @pending_faqs = Faq.where(visible: false).order(:id)
       @visible_faqs = Faq.where(visible: true).order(:id)
       # @questions = Question.all
-      @reviews = Review.all.where(priority: 0).order(created_at: :desc)
+      @reviews = Review.where(priority: 0).order(created_at: :desc)
       @featured_reviews = Review.where.not(priority: 0).order(priority: :asc)
 
-      @interests = Interest.all.order(created_at: :desc)
+      @interests = Interest.order(created_at: :desc)
     end
 
     def journey

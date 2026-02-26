@@ -25,7 +25,7 @@ require 'rspec/rails'
 # directory. Alternatively, in the individual `*_spec.rb` files, manually
 # require only the support files necessary.
 #
-Dir[Rails.root.join('spec', 'support', '**', '*.rb')].sort.each { |f| require f }
+Rails.root.glob('spec/support/**/*.rb').sort.each { |f| require f }
 
 # Checks for pending migrations and applies them before tests are run.
 # If you are not using ActiveRecord, you can remove these lines.
@@ -53,33 +53,33 @@ RSpec.configure do |config|
   end
 
   # Use transactions for non-javascript tests as it is much faster than truncation
-  config.before(:each) do
+  config.before do
     DatabaseCleaner.strategy = :transaction
     ActionMailer::Base.deliveries.clear
   end
 
   # Can't use transaction strategy with Javascript tests because they are run in
   # a separate thread which does not have access to data in an uncommitted transaction.
-  config.before(:each, js: true) do
+  config.before(:each, :js) do
     DatabaseCleaner.strategy = :truncation
   end
 
-  config.before(:each) do
+  config.before do
     DatabaseCleaner.start
   end
 
-  config.after(:each) do
+  config.after do
     Warden.test_reset!
     DatabaseCleaner.clean
   end
 
   # Help debug tests
-  config.after(:each, screenshot_on_failure: true) do |example|
-    save_and_open_screenshot if example.exception
+  config.after(:each, :screenshot_on_failure) do |example|
+    page.save_screenshot if example.exception # rubocop:disable Lint/Debugger
   end
 
   # Use this to test real error pages (e.g. epiSupport)
-  config.around(:each, error_page: true) do |example|
+  config.around(:each, :error_page) do |example|
     # Rails caches the action_dispatch setting. Need to remove it for the new setting to apply.
     if Rails.application.instance_variable_defined?(:@app_env_config)
       Rails.application.remove_instance_variable(:@app_env_config)
@@ -116,7 +116,7 @@ RSpec.configure do |config|
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 
-  config.file_fixture_path = Rails.root.join('spec', 'factories', 'files')
+  config.file_fixture_path = Rails.root.join('spec/factories/files')
 end
 
 Capybara.configure do |config|

@@ -8,38 +8,38 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
-puts 'Clearing old data...'
+Rails.logger.debug 'Clearing old data...'
 User.delete_all
 Faq.delete_all
-puts 'Old data cleared.'
+Rails.logger.debug 'Old data cleared.'
 
 # Sample users for each role
-puts 'Creating sample users...'
+Rails.logger.debug 'Creating sample users...'
 
 admin = User.find_or_initialize_by(email: 'admin@example.com')
 admin.password = 'password12345'
 admin.password_confirmation = 'password12345'
 admin.role = :admin
 admin.save!
-puts "  Created admin: #{admin.email}"
+Rails.logger.debug { "  Created admin: #{admin.email}" }
 
 manager = User.find_or_initialize_by(email: 'manager@example.com')
 manager.password = 'password12345'
 manager.password_confirmation = 'password12345'
 manager.role = :manager
 manager.save!
-puts "  Created manager: #{manager.email}"
+Rails.logger.debug { "  Created manager: #{manager.email}" }
 
 customer = User.find_or_initialize_by(email: 'customer@example.com')
 customer.password = 'password12345'
 customer.password_confirmation = 'password12345'
 customer.role = :customer
 customer.save!
-puts "  Created customer: #{customer.email}"
+Rails.logger.debug { "  Created customer: #{customer.email}" }
 
-puts 'Done! Sample users created with password: password12345'
+Rails.logger.debug 'Done! Sample users created with password: password12345'
 
-puts 'Seeding Reviews...'
+Rails.logger.debug 'Seeding Reviews...'
 
 titles = ['Amazing Service', 'Not what I expected', 'Highly Recommend', 'Decent quality', 'Will buy again',
           "Won't buy again", 'Good service', 'Bad service', 'Whats the point?', 'Helped me get in shape!']
@@ -60,17 +60,18 @@ name = 'Jone Doe'
   )
 
   # make top 3 reviews
-  review.update_attribute('priority', i) if i + 1 <= 4
+  review.update(priority: i) if i + 1 <= 4
 end
-puts "Created #{Review.count} reviews."
+Rails.logger.debug { "Created #{Review.count} reviews." }
 
-puts 'Creating sample FAQs...'
+Rails.logger.debug 'Creating sample FAQs...'
 
 faqs = [
   {
     email: 'admin@example.com',
     question: 'How do I get started with ResetLoop?',
-    answer: 'Getting started is easy! Simply sign up for a free trial, and you will have access to all features for 14 days. Our onboarding wizard will guide you through setting up your first project in minutes.',
+    answer: 'Getting started is easy! Simply sign up for a free trial, and you will have access to all features ' \
+            'for 14 days. Our onboarding wizard will guide you through setting up your first project in minutes.',
     visible: true,
     clicks: 0
   },
@@ -84,7 +85,8 @@ faqs = [
   {
     email: 'admin@example.com',
     question: 'What happens if I break my streak?',
-    answer: 'The Reset Mechanic helps you acknowledge it, shrink your goals, and build a fresh restart plan instead of starting from scratch.',
+    answer: 'The Reset Mechanic helps you acknowledge it, shrink your goals, and build a fresh restart ' \
+            'plan instead of starting from scratch.',
     visible: true,
     clicks: 0
   },
@@ -121,7 +123,7 @@ faqs = [
 faqs.each do |faq_attrs|
   faq = Faq.find_or_initialize_by(question: faq_attrs[:question])
   faq.update!(faq_attrs)
-  puts "  Created/updated FAQ: #{faq.question}"
+  Rails.logger.debug { "  Created/updated FAQ: #{faq.question}" }
 end
 
-puts 'Done! Sample FAQs created.'
+Rails.logger.debug 'Done! Sample FAQs created.'

@@ -5,14 +5,11 @@ class ReviewsController < ApplicationController
   before_action :authenticate_user!, only: %i[toggle_visibility create]
 
   before_action :authorize_admin!, only: %i[toggle_visibility update_priority]
+
   def index
     @limit = 5
     @offset = params[:offset].to_i
-    @reviews = Review.where(visibility: true)
-                     .order(priority: :asc)
-                     .limit(@limit)
-                     .offset(@offset)
-
+    @reviews = visible_reviews
     @next_offset = @offset + @limit
     @has_more = Review.count > @next_offset
 
@@ -24,7 +21,7 @@ class ReviewsController < ApplicationController
 
   def increment_views
     @review = Review.find(params[:id])
-    @review.increment!(:views)
+    @review.update(views: @review.views + 1)
 
     head :no_content # We don't need to return HTML, just a success signal
   end
@@ -52,18 +49,11 @@ class ReviewsController < ApplicationController
   end
 
   def update_priority
-    # find the review and fetch new priority
     @review = Review.find(params[:id])
     new_priority = params[:priority].to_i
 
-    # validate priority and check we don't already have 3 reviews featured
-    if new_priority.negative? || new_priority > 3
-      render json: { success: false, error: 'Priority must be between 0 and 3' }
-      return
-    elsif new_priority.positive? && Review.where('priority > 0').where.not(id: @review.id).count >= 3
-      render json: { success: false, error: 'Maximum 3 featured reviews allowed' }
-      return
-    end
+    error = validate_priority(new_priority)
+    return render json: { success: false, error: error } if error
 
     @review.update(priority: new_priority)
     render json: { success: true, priority: @review.priority }
@@ -72,7 +62,25 @@ class ReviewsController < ApplicationController
   private
 
   def review_params
-    params.require(:review).permit(:name, :review_title, :review, :rating, :user_id)
+    params.expect(review: %i[name review_title review rating user_id])
+  end
+
+  def visible_reviews
+    Review.where(visibility: true)
+          .order(priority: :asc)
+          .limit(@limit)
+          .offset(@offset)
+  end
+
+  def validate_priority(priority)
+    return 'Priority must be between 0 and 3' if priority.negative? || priority > 3
+    return 'Maximum 3 featured reviews allowed' if priority.positive? && featured_count_excluding(@review) >= 3
+
+    nil
+  end
+
+  def featured_count_excluding(review)
+    Review.where('priority > 0').where.not(id: review.id).count
   end
 
   def authorize_admin!

@@ -13,6 +13,7 @@
 #  updated_at   :datetime         not null
 #
 
+# Records user interactions with features (hovers, shares) for analytics.
 class FeatureEvent < ApplicationRecord
   validates :feature_name, presence: true
   validates :event_type, presence: true

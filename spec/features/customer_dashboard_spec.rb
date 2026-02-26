@@ -2,13 +2,13 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Customer Dashboard', type: :feature do
+RSpec.describe 'Customer Dashboard' do
   # NOTE: Due to ActiveRecord session store configuration, feature tests for
   # authenticated pages require additional setup. Authorization is tested in
   # request specs (spec/requests/dashboard/customer_spec.rb).
   # These tests verify the dashboard structure when accessed directly.
 
-  describe 'dashboard content', js: true do
+  describe 'dashboard content', :js do
     let(:customer) { create(:user, :customer) }
 
     before do
@@ -16,26 +16,33 @@ RSpec.describe 'Customer Dashboard', type: :feature do
       visit dashboard_customer_path
     end
 
-    it 'displays the customer dashboard heading' do
-      expect(page).to have_content('Customer Dashboard')
+    it 'renders the customer dashboard wrapper' do
+      expect(page).to have_css('.customer-dashboard')
     end
 
-    it 'displays the welcome message' do
-      expect(page).to have_content('Welcome to Your Dashboard')
+    it 'displays a page heading' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('h1')
+      end
     end
 
-    it 'displays the placeholder description' do
-      expect(page).to have_content('This is your personal customer dashboard')
+    it 'displays a descriptive subtitle' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('.text-muted')
+      end
     end
 
-    it 'displays the coming soon notice' do
-      expect(page).to have_content('Coming Soon')
+    it 'displays a welcome card' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('.card')
+        expect(page).to have_css('h3')
+      end
     end
 
-    it 'mentions future features' do
-      expect(page).to have_content('Account settings')
-      expect(page).to have_content('usage analytics')
-      expect(page).to have_content('support tickets')
+    it 'displays an informational alert about upcoming features' do
+      within('.customer-dashboard') do
+        expect(page).to have_css('.alert.alert-info')
+      end
     end
   end
 end

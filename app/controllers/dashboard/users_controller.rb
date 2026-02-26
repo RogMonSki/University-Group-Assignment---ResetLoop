@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Dashboard
+  # Manages user CRUD operations within the admin dashboard.
   class UsersController < ApplicationController
     before_action :authenticate_user!
     before_action :set_user, only: %i[edit update destroy]
@@ -10,6 +11,10 @@ module Dashboard
       @user = User.new
     end
 
+    def edit
+      authorize! :update, @user
+    end
+
     def create
       authorize! :create, User
       @user = User.new(user_params)
@@ -17,12 +22,8 @@ module Dashboard
       if @user.save
         redirect_to dashboard_admin_path, notice: 'User was successfully created.'
       else
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
-    end
-
-    def edit
-      authorize! :update, @user
     end
 
     def update
@@ -31,7 +32,7 @@ module Dashboard
       if @user.update(user_params_for_update)
         redirect_to dashboard_admin_path, notice: 'User was successfully updated.'
       else
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 
@@ -48,11 +49,11 @@ module Dashboard
     end
 
     def user_params
-      params.require(:user).permit(:email, :password, :password_confirmation, :role)
+      params.expect(user: %i[email password password_confirmation role])
     end
 
     def user_params_for_update
-      permitted = params.require(:user).permit(:email, :password, :password_confirmation, :role)
+      permitted = params.expect(user: %i[email password password_confirmation role])
       if permitted[:password].blank? && permitted[:password_confirmation].blank?
         permitted.except(:password, :password_confirmation)
       else

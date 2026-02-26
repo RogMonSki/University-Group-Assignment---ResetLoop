@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Manages FAQ entries including creation, visibility toggling, and click tracking.
 class FaqsController < ApplicationController
   before_action :authenticate_user!, only: %i[update toggle_visibility destroy]
   before_action :require_admin, only: %i[update toggle_visibility destroy]
@@ -11,7 +12,7 @@ class FaqsController < ApplicationController
 
   def increment_click
     faq = Faq.find(params[:id])
-    faq.increment!(:clicks)
+    faq.update(clicks: faq.clicks + 1)
     head :ok
   end
 
@@ -57,11 +58,11 @@ class FaqsController < ApplicationController
   end
 
   def faq_params
-    params.require(:faq).permit(:email, :question)
+    params.expect(faq: %i[email question])
   end
 
   def faq_update_params
-    params.require(:faq).permit(:question, :answer, :visible)
+    params.expect(faq: %i[question answer visible])
   end
 
   def require_admin
