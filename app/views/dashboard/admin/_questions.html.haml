@@ -43,7 +43,7 @@
                           = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-success', title: 'Publish', data: { turbo: false } do
                             %i.bi-eye.me-1
                             Publish
-                          = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Are you sure?' } do
+                          = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Confirm Submission' } do
                             %i.bi-trash
                   
                   = form_with model: faq, local: true do |f|
@@ -55,7 +55,7 @@
                       .col-12.mb-3
                         = f.label :answer, class: 'form-label fw-bold'
                         %small.text-muted (This will be displayed publicly)
-                        = f.text_area :answer, class: 'form-control', rows: 4, placeholder: 'Write your answer here...'
+                        = f.text_area :answer, class: 'form-control', rows: 4, placeholder: 'User Response Field'
 
                       .col-12
                         .d-flex.justify-content-end
@@ -85,7 +85,7 @@
                           = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-warning', title: 'Unpublish', data: { turbo: false } do
                             %i.bi-eye-slash.me-1
                             Unpublish
-                          = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Are you sure?' } do
+                          = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Confirm Submission' } do
                             %i.bi-trash
                   
                   = form_with model: faq, local: true do |f|
@@ -96,7 +96,7 @@
 
                       .col-12.mb-3
                         = f.label :answer, class: 'form-label fw-bold'
-                        = f.text_area :answer, class: 'form-control', rows: 4, placeholder: 'Write your answer here...'
+                        = f.text_area :answer, class: 'form-control', rows: 4, placeholder: 'User Response Field'
 
                       .col-12
                         .d-flex.justify-content-end

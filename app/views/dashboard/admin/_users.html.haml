@@ -19,7 +19,7 @@
             .user-actions
               = link_to edit_dashboard_user_path(user), class: 'btn btn-sm btn-outline-secondary me-1', title: 'Edit' do
                 %i.bi-pencil
-              = button_to dashboard_user_path(user), method: :delete, class: 'btn btn-sm btn-outline-danger', title: 'Delete', form: { data: { turbo_confirm: "Are you sure you want to delete #{user.email}?" } } do
+              = button_to dashboard_user_path(user), method: :delete, class: 'btn btn-sm btn-outline-danger', title: 'Delete', form: { data: { turbo_confirm: "Confirm User Deletion: #{user.email}?" } } do
                 %i.bi-trash
     - else
       .text-center.text-muted.py-4

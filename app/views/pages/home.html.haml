@@ -236,7 +236,7 @@
         %span.section-badge
           %i.bi-tag-fill
           Pricing
-        %h2.section-title Start free. Grow with your group.
+        %h2.section-title Start free. Grow together with the group
         %p.section-subtitle Clear plans for individuals, teams, and communities.
 
       .row.g-4.justify-content-center
@@ -353,11 +353,11 @@
 
                   .mb-3
                     = f.label :email, class: "form-label"
-                    = f.email_field :email, class: "form-control", placeholder: "Your email", required: true
+                    = f.email_field :email, class: "form-control", placeholder: "Personal Email", required: true
 
                   .mb-3
                     = f.label :question, class: "form-label"
-                    = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type your question here...", required: true
+                    = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type question here...", required: true
 
                   .d-grid
                     = f.submit "Submit Question", class: "btn btn-primary-amber"
@@ -369,7 +369,7 @@
     .container
       %h2.cta-title Ready to build habits that actually stick?
       %p.cta-subtitle
-        Join ResetLoop today and start your journey toward consistent, guilt-free progress with a supportive community.
+        Join ResetLoop today and start a journey toward consistent, guilt-free progress with a supportive user community.
       - if user_signed_in? && current_user.customer?
         = link_to register_interest_path, class: 'btn btn-cta' do
           Start For Free

@@ -1,6 +1,6 @@
 .review-submission-wrapper.p-4.bg-white.rounded.shadow-sm
-  %h3.mb-3.fw-bold Share Your Experience
-  %p.text-muted.small.mb-4 Note: Your review will be moderated by an admin before appearing on the site.
+  %h3.mb-3.fw-bold Share User Experience
+  %p.text-muted.small.mb-4 Note: User review will be moderated by an admin before appearing on the site.
 
   = form_with(model: Review.new, local: true, class: 'needs-validation') do |f|
     .row
@@ -14,11 +14,11 @@
 
     .mb-3
       = f.label :review_title, "Review Title", class: "form-label fw-semibold"
-      = f.text_field :review_title, class: "form-control", placeholder: "Summarize your experience", required: true
+      = f.text_field :review_title, class: "form-control", placeholder: "Summarize user experience", required: true
 
     .mb-3
-      = f.label :review, "Your Review", class: "form-label fw-semibold"
-      = f.text_area :review, class: "form-control", rows: 5, placeholder: "What did you like or dislike?", required: true
+      = f.label :review, "User Review", class: "form-label fw-semibold"
+      = f.text_area :review, class: "form-control", rows: 5, placeholder: "Provide user feedback on likes and dislikes.", required: true
 
     .mt-4
       = f.submit "Submit for Approval", class: "btn btn-primary-amber w-100 py-2 fw-bold"
