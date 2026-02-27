@@ -18,3 +18,9 @@ dependency_scan:
   stage: security
   script:
     - bundle exec bundle-audit check --update
+
+default:
+  image: ruby:3.4.5
+  before_script:
+    - ruby -v
+    - bundle install
