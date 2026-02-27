@@ -10,7 +10,6 @@
       "assets": {
         "js": [
           "/packs/js/runtime.js",
-          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
           "/packs/js/application.js"
         ]
@@ -20,7 +19,6 @@
       "assets": {
         "js": [
           "/packs/js/runtime.js",
-          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/landing/faq.js"
         ]
       }
@@ -29,7 +27,6 @@
       "assets": {
         "js": [
           "/packs/js/runtime.js",
-          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/landing/features.js"
         ]
       }
@@ -38,7 +35,6 @@
       "assets": {
         "js": [
           "/packs/js/runtime.js",
-          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/landing/reviews.js"
         ]
       }
@@ -47,7 +43,6 @@
       "assets": {
         "js": [
           "/packs/js/runtime.js",
-          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/styles.js"
         ],
         "css": [
@@ -59,8 +54,6 @@
   },
   "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js": "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
   "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map": "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map",
-  "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
-  "js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map": "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js.map",
   "landing/faq.js": "/packs/js/landing/faq.js",
   "landing/faq.js.map": "/packs/js/landing/faq.js.map",
   "landing/features.js": "/packs/js/landing/features.js",

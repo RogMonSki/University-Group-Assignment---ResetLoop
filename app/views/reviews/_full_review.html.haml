@@ -1,5 +1,5 @@
 - if review.visibility
-  .full-review-card{ 'data-review-id': review.id, style: (index == 0 ? '' : 'display: none;') }
+  .full-review-card{ class: (index == 0 ? 'active' : 'd-none'), data: {review_id: review.id}}
     .card.border-0.shadow-sm.h-100
       .card-body.p-4.p-lg-5
         .d-flex.flex-column.flex-md-row.justify-content-between.align-items-start.mb-4
