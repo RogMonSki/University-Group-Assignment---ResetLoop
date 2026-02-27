@@ -3,11 +3,11 @@
     .col-md-8.col-lg-6
       .card.shadow-lg.p-4
 
-        %h1.card-title.text-center.mb-4 Register Interest
+        %h1.card-title.text-center.mb-4 Register Your Interest
 
         - if user_signed_in?
           %p.lead.text-center.mb-5
-            Hello #{current_user.username}, please fill out interest.
+            Hello #{current_user.username}, please fill out your interest.
 
         = form_with(model: @interest, url: submit_interest_path, local: true) do |f|
 
@@ -31,4 +31,4 @@
             = f.submit "Complete Registration", class: 'btn btn-primary-amber btn-lg'
 
         %p.text-center.mt-4.text-muted
-          By registering, the user agrees to receive updates about the beta service
+          By registering, you agree to receive updates about the beta service.

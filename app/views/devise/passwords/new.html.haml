@@ -1,11 +1,11 @@
-- content_for :title, 'Forgot password?'
+- content_for :title, 'Forgot your password?'
 
 .row.justify-content-center
   .col-sm-6.col-lg-4
     .card.card-light
       = simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f|
         .card-header
-          Forgot password?
+          Forgot your password?
         .card-body
           = f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" }
         .card-footer
