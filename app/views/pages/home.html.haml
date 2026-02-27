@@ -22,7 +22,7 @@
             %i.bi-arrow-right.ms-2
         - else
           = link_to register_interest_path, class: 'btn btn-primary-amber' do
-            Register Interest
+            Register Your Interest
             %i.bi-arrow-right.ms-2
 
 
@@ -35,7 +35,7 @@
           Features
         %h2.section-title Habits made achievable, not overwhelming.
         %p.section-subtitle
-          ResetLoop replaces invasive data tracking with low-friction social confirmation. Our Reset Mechanic reframes "failure" as a fresh start, turning guilt into a clear, structured plan to get back on track.
+          ResetLoop replaces invasive data tracking with low-friction social confirmation. Our Reset Mechanic reframes "failure" as a fresh start, turning your guilt into a clear, structured plan to get back on track.
 
       .row.g-4
         / Feature 1: Lightning Fast
@@ -236,14 +236,14 @@
         %span.section-badge
           %i.bi-tag-fill
           Pricing
-        %h2.section-title Start free. Grow with your group.
-        %p.section-subtitle Clear plans for individuals, teams, and communities.
+        %h2.section-title Start free. Grow with your group
+        %p.section-subtitle Clear plans for individuals, your teams, and communities.
 
       .row.g-4.justify-content-center
         .col-md-6.col-lg-4
           .pricing-card
             %h3.pricing-name Free
-            %p.pricing-description Perfect for trying the app with a close group
+            %p.pricing-description Perfect for trying the app with your group
             .pricing-price
               %span.price-amount £0
               %span.price-period /month
@@ -263,7 +263,7 @@
           .pricing-card.featured
             %span.pricing-badge Most Popular
             %h3.pricing-name Professional
-            %p.pricing-description Ideal for committed friend groups, small teams, or societies
+            %p.pricing-description Ideal for committed your friend groups, small teams, or societies
             .pricing-price
               %span.price-amount £13/£140
               %span.price-period /month/year
@@ -286,7 +286,7 @@
         .col-md-6.col-lg-4
           .pricing-card
             %h3.pricing-name Enterprise
-            %p.pricing-description Great for companies, clubs, and larger communities
+            %p.pricing-description Great for your companies, clubs, and larger communities
             .pricing-price
               %span.price-amount £25/£270
               %span.price-period /month/year
@@ -342,7 +342,7 @@
           .col-lg-8.col-xl-6
             .card.shadow-sm
               .card-body.p-4
-                %h2.mb-4.text-center Submit a Question
+                %h2.mb-4.text-center Submit your question
                 = form_with model: @faq, url: faqs_path, local: true do |f|
                   - if @faq.errors.any?
                     .alert.alert-danger
@@ -353,7 +353,7 @@
 
                   .mb-3
                     = f.label :email, class: "form-label"
-                    = f.email_field :email, class: "form-control", placeholder: "Your email", required: true
+                    = f.email_field :email, class: "form-control", placeholder: "Your personal Email", required: true
 
                   .mb-3
                     = f.label :question, class: "form-label"
@@ -376,9 +376,9 @@
           %i.bi-arrow-right.ms-2
       - elsif user_signed_in?
         = link_to dashboard_path, class: 'btn btn-cta' do
-          Go to Dashboard
+          Go to your Dashboard
           %i.bi-arrow-right.ms-2
       - else
         = link_to register_interest_path, class: 'btn btn-cta' do
-          Register Interest 
+          Register your interest 
           %i.bi-arrow-right.ms-2

@@ -14,9 +14,10 @@
           .feature-row.d-flex.justify-content-between.align-items-center.py-2.border-bottom
             %span= f.feature_name
 
-            .progress.flex-grow-1.mx-3{ style: 'height: 8px; max-width: 150px;' }
+            .progress.flex-grow-1.mx-3.user-progress-wrapper
               - percentage = (f.hover_count.to_f / max_count * 100).round
-              .progress-bar.bg-primary{ style: "width: #{percentage}%;" }
+              - rounded_pct = (percentage/5.0).round * 5
+              .progress-bar.bg-primary{ class: "w-pct-#{rounded_pct}"}
 
             %span= f.hover_count
     - else

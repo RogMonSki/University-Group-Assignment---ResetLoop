@@ -12,13 +12,42 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _rails_ujs__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_rails_ujs__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! bootstrap */ "./node_modules/bootstrap/dist/js/bootstrap.esm.js");
 /* harmony import */ var _hotwired_turbo_rails__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @hotwired/turbo-rails */ "./node_modules/@hotwired/turbo-rails/app/javascript/turbo/index.js");
+/* harmony import */ var _landing_faq__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./landing/faq */ "./app/packs/entrypoints/landing/faq.js");
+/* harmony import */ var _landing_reviews__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./landing/reviews */ "./app/packs/entrypoints/landing/reviews.js");
+/* harmony import */ var _landing_features__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./landing/features */ "./app/packs/entrypoints/landing/features.js");
+
+
+
+
 
 
 
 _rails_ujs__WEBPACK_IMPORTED_MODULE_0___default().start();
+document.addEventListener("DOMContentLoaded", () => {
+  (0,_landing_faq__WEBPACK_IMPORTED_MODULE_3__.faqAccordionClickTracking)();
+  (0,_landing_features__WEBPACK_IMPORTED_MODULE_5__.featureTracking)();
+});
 
-// --- FAQ Accordion click tracking ---
-document.addEventListener('DOMContentLoaded', function () {
+// adding this to turbo load ensures both content loaded by rails and turbo gets found
+document.addEventListener("turbo:load", () => {
+  (0,_landing_reviews__WEBPACK_IMPORTED_MODULE_4__.addReviewModalListener)();
+  (0,_landing_reviews__WEBPACK_IMPORTED_MODULE_4__.openAdminReviewModal)();
+});
+
+/***/ }),
+
+/***/ "./app/packs/entrypoints/landing/faq.js":
+/*!**********************************************!*\
+  !*** ./app/packs/entrypoints/landing/faq.js ***!
+  \**********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   faqAccordionClickTracking: function() { return /* binding */ faqAccordionClickTracking; }
+/* harmony export */ });
+// FAQ accordion click tracking
+function faqAccordionClickTracking() {
   const faqAccordion = document.getElementById('faqAccordion');
   if (faqAccordion) {
     faqAccordion.addEventListener('shown.bs.collapse', function (event) {
@@ -36,16 +65,21 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
-});
+}
 
-// adding this to turbo load ensures both content loaded by rails and turbo gets found
-document.addEventListener("turbo:load", () => {
-  addReviewModalListener();
-  openAdminReviewModal();
-});
+/***/ }),
 
-// --- Feature hover and share tracking ---
-document.addEventListener("DOMContentLoaded", () => {
+/***/ "./app/packs/entrypoints/landing/features.js":
+/*!***************************************************!*\
+  !*** ./app/packs/entrypoints/landing/features.js ***!
+  \***************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   featureTracking: function() { return /* binding */ featureTracking; }
+/* harmony export */ });
+function featureTracking() {
   // Hover tracking
   const hoverStart = {};
   document.addEventListener("mouseover", e => {
@@ -97,7 +131,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }).catch(err => console.error("Error tracking share:", err));
     });
   });
-});
+}
+
+/***/ }),
+
+/***/ "./app/packs/entrypoints/landing/reviews.js":
+/*!**************************************************!*\
+  !*** ./app/packs/entrypoints/landing/reviews.js ***!
+  \**************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   addReviewModalListener: function() { return /* binding */ addReviewModalListener; },
+/* harmony export */   openAdminReviewModal: function() { return /* binding */ openAdminReviewModal; }
+/* harmony export */ });
 function addReviewModalListener() {
   const listContainer = document.querySelector('#review-links');
   const displayContainer = document.querySelector('#main-review-display');
@@ -172,7 +220,6 @@ function openAdminReviewModal() {
 
   // these are dynamically populated by the event listener
   // outside the event listener so they persist   
-  let currentReview = null;
   let currentReviewPriority = 0;
   let updatePriorityUrl = null;
 
@@ -182,7 +229,6 @@ function openAdminReviewModal() {
 
     // extract data from button
     const reviewId = button.dataset.reviewId;
-    currentReview = reviewId;
     const title = button.dataset.reviewTitle;
     const content = button.dataset.reviewContent;
     const author = button.dataset.reviewAuthor;

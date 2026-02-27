@@ -1,25 +1,5 @@
 (self["webpackChunkapp"] = self["webpackChunkapp"] || []).push([["styles"],{
 
-/***/ "./app/packs/entrypoints/styles.js":
-/*!*****************************************!*\
-  !*** ./app/packs/entrypoints/styles.js ***!
-  \*****************************************/
-/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var bootstrap_icons_font_bootstrap_icons__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! bootstrap-icons/font/bootstrap-icons */ "./node_modules/bootstrap-icons/font/bootstrap-icons.css");
-/* harmony import */ var _styles_twitter_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../styles/twitter_bootstrap */ "./app/packs/styles/twitter_bootstrap.scss");
-/* harmony import */ var _styles_layout__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../styles/layout */ "./app/packs/styles/layout.scss");
-/* harmony import */ var _styles_landing__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../styles/landing */ "./app/packs/styles/landing.scss");
-__webpack_require__("./app/packs/images sync recursive ^\\.\\/.*$");
-
-
-
-
-
-/***/ }),
-
 /***/ "./app/packs/images sync recursive ^\\.\\/.*$":
 /*!*****************************************!*\
   !*** ./app/packs/images/ sync ^\.\/.*$ ***!
@@ -52,14 +32,36 @@ webpackContext.id = "./app/packs/images sync recursive ^\\.\\/.*$";
 
 /***/ }),
 
-/***/ "./app/packs/images/logo.png":
-/*!***********************************!*\
-  !*** ./app/packs/images/logo.png ***!
-  \***********************************/
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ "./app/packs/entrypoints/styles.js":
+/*!*****************************************!*\
+  !*** ./app/packs/entrypoints/styles.js ***!
+  \*****************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
-module.exports = __webpack_require__.p + "static/images/logo-e354eeb1b79dfbb2ace8.png";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var bootstrap_icons_font_bootstrap_icons__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! bootstrap-icons/font/bootstrap-icons */ "./node_modules/bootstrap-icons/font/bootstrap-icons.css");
+/* harmony import */ var _styles_twitter_bootstrap__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../styles/twitter_bootstrap */ "./app/packs/styles/twitter_bootstrap.scss");
+/* harmony import */ var _styles_layout__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../styles/layout */ "./app/packs/styles/layout.scss");
+/* harmony import */ var _styles_landing__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../styles/landing */ "./app/packs/styles/landing.scss");
+__webpack_require__("./app/packs/images sync recursive ^\\.\\/.*$");
+
+
+
+
+
+/***/ }),
+
+/***/ "./node_modules/bootstrap-icons/font/bootstrap-icons.css":
+/*!***************************************************************!*\
+  !*** ./node_modules/bootstrap-icons/font/bootstrap-icons.css ***!
+  \***************************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+// extracted by mini-css-extract-plugin
+
 
 /***/ }),
 
@@ -102,16 +104,14 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./node_modules/bootstrap-icons/font/bootstrap-icons.css":
-/*!***************************************************************!*\
-  !*** ./node_modules/bootstrap-icons/font/bootstrap-icons.css ***!
-  \***************************************************************/
-/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+/***/ "./app/packs/images/logo.png":
+/*!***********************************!*\
+  !*** ./app/packs/images/logo.png ***!
+  \***********************************/
+/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
-__webpack_require__.r(__webpack_exports__);
-// extracted by mini-css-extract-plugin
-
+module.exports = __webpack_require__.p + "static/images/logo-e354eeb1b79dfbb2ace8.png";
 
 /***/ })
 
