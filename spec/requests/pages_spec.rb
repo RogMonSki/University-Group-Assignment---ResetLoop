@@ -105,59 +105,6 @@ RSpec.describe 'Pages' do
     end
   end
 
-  describe 'GET /register_interest' do
-    it 'returns a successful response' do
-      get register_interest_path
-      expect(response).to have_http_status(:success)
-    end
-
-    it 'displays the registration form' do
-      get register_interest_path
-      expect(response.body).to include('interest')
-    end
-  end
-
-  describe 'POST /register_interest (submit_interest)' do
-    context 'with valid params' do
-      let(:valid_params) do
-        {
-          interest: {
-            username: 'testuser',
-            email: 'test@example.com',
-            phone: '1234567890',
-            details: 'I want to learn more about this product'
-          }
-        }
-      end
-
-      it 'creates a new interest' do
-        expect do
-          post submit_interest_path, params: valid_params
-        end.to change(Interest, :count).by(1)
-      end
-
-      it 'stores the IP address' do
-        post submit_interest_path, params: valid_params
-        expect(Interest.last.ip_address).to be_present
-      end
-
-      it 'redirects to root with success notice' do
-        post submit_interest_path, params: valid_params
-        expect(response).to redirect_to(root_path)
-        follow_redirect!
-        expect(flash[:notice]).to be_present
-      end
-    end
-
-    context 'with invalid params' do
-      it 'renders register_interest on failure' do
-        allow_any_instance_of(Interest).to receive(:save).and_return(false)
-        post submit_interest_path, params: { interest: { email: '' } }
-        expect(response).to have_http_status(:success)
-      end
-    end
-  end
-
   describe 'GET /dashboard' do
     context 'when not logged in' do
       it 'redirects to login' do

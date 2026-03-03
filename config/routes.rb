@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  resource :interests, only: [:create]
+  resource :interests, only: %i[new create]
 
   # devise_for :users
   # devise_for :users, controllers: {
@@ -41,9 +41,6 @@ Rails.application.routes.draw do
 
   get '/landing', to: 'landing_pages#show', as: :landing
 
-  get 'register_interest', to: 'pages#register_interest', as: :register_interest
-  post 'register_interest', to: 'pages#submit_interest', as: :submit_interest
-
   resources :faqs, only: %i[index new create edit update destroy] do
     member do
       post :increment_click
@@ -53,7 +50,7 @@ Rails.application.routes.draw do
 
   resources :feature_events, only: [:create]
 
-  post '/share', to: 'shares#create', as: :share_feature
+  resource :share, only: [:create], controller: 'feature_events'
 
   post 'pricing_interest/:plan',
        to: 'pricing_interests#track',
