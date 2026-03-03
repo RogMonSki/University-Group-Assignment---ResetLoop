@@ -13,7 +13,7 @@
         A social habit app that turns guilt into action with low-friction check-ins, micro-groups, and a smart reset mechanic.
       .hero-cta
         - if user_signed_in? && current_user.customer?
-          = link_to register_interest_path, class: 'btn btn-primary-amber' do
+          = link_to new_interests_path, class: 'btn btn-primary-amber' do
             Start For Free
             %i.bi-arrow-right.ms-2
         - elsif user_signed_in?
@@ -21,7 +21,7 @@
             Go to Dashboard
             %i.bi-arrow-right.ms-2
         - else
-          = link_to register_interest_path, class: 'btn btn-primary-amber' do
+          = link_to new_interests_path, class: 'btn btn-primary-amber' do
             Register Your Interest
             %i.bi-arrow-right.ms-2
 
@@ -371,7 +371,7 @@
       %p.cta-subtitle
         Join ResetLoop today and start your journey toward consistent, guilt-free progress with a supportive community.
       - if user_signed_in? && current_user.customer?
-        = link_to register_interest_path, class: 'btn btn-cta' do
+        = link_to new_interests_path, class: 'btn btn-cta' do
           Start For Free
           %i.bi-arrow-right.ms-2
       - elsif user_signed_in?
@@ -379,6 +379,6 @@
           Go to your Dashboard
           %i.bi-arrow-right.ms-2
       - else
-        = link_to register_interest_path, class: 'btn btn-cta' do
+        = link_to new_interests_path, class: 'btn btn-cta' do
           Register your interest 
           %i.bi-arrow-right.ms-2

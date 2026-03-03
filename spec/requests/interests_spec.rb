@@ -7,6 +7,29 @@ RSpec.describe 'Interests' do
 
   let(:customer) { create(:user, :customer) }
 
+  describe 'GET /interests/new' do
+    context 'when not logged in' do
+      it 'redirects to login' do
+        get new_interests_path
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as customer' do
+      before { sign_in customer }
+
+      it 'returns a successful response' do
+        get new_interests_path
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'displays the registration form' do
+        get new_interests_path
+        expect(response.body).to include('interest')
+      end
+    end
+  end
+
   describe 'POST /interests' do
     context 'when not logged in' do
       it 'redirects to login' do
@@ -47,14 +70,19 @@ RSpec.describe 'Interests' do
           expect(interest.email).to eq('test@example.com')
           expect(interest.username).to eq('testuser')
         end
+
+        it 'stores the IP address' do
+          post interests_path, params: valid_params
+          expect(Interest.last.ip_address).to be_present
+        end
       end
 
       context 'when save fails' do
-        it 'redirects to register_interest_path with alert' do
+        it 'redirects to new_interests_path with alert' do
           allow_any_instance_of(Interest).to receive(:save).and_return(false)
 
           post interests_path, params: { interest: { email: 'test@example.com' } }
-          expect(response).to redirect_to(register_interest_path)
+          expect(response).to redirect_to(new_interests_path)
         end
       end
     end

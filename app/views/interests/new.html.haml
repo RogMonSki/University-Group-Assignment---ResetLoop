@@ -7,9 +7,9 @@
 
         - if user_signed_in?
           %p.lead.text-center.mb-5
-            Hello #{current_user.username}, please fill out your interest.
+            Hello #{current_user.email}, please fill out your interest.
 
-        = form_with(model: @interest, url: submit_interest_path, local: true) do |f|
+        = form_with(model: @interest, url: interests_path, local: true) do |f|
 
           .mb-3
             = f.label :username, "Name", class: 'form-label'

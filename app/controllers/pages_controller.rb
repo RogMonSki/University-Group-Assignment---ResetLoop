@@ -32,26 +32,7 @@ class PagesController < ApplicationController
     end
   end
 
-  def register_interest
-    @interest = Interest.new
-  end
-
-  def submit_interest
-    @interest = Interest.new(interest_params)
-    @interest.ip_address = request.remote_ip
-
-    if @interest.save
-      redirect_to root_path, notice: 'Thank you for registering your interest'
-    else
-      render :register_interest
-    end
-  end
-
   private
-
-  def interest_params
-    params.expect(interest: %i[username email phone details])
-  end
 
   def register_page_visit
     PageVisit.create(

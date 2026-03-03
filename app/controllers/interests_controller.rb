@@ -9,13 +9,14 @@ class InterestsController < ApplicationController
 
   def create
     @interest = Interest.new(interest_params)
+    @interest.ip_address = request.remote_ip
 
     if @interest.save
       # Success -> to dashboard
       redirect_to dashboard_path, notice: 'Successfully registered interest. Thank you!'
     else
       # Failed
-      redirect_to register_interest_path, alert: 'Failed to register interest.'
+      redirect_to new_interests_path, alert: 'Failed to register interest.'
     end
   end
 
