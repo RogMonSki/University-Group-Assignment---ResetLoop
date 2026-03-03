@@ -47,7 +47,7 @@ RSpec.describe 'Home Page' do
 
     it 'displays call-to-action buttons' do
       within('.hero-section') do
-        expect(page).to have_link('Register Interest')
+        expect(page).to have_link('Register Your Interest')
       end
     end
   end
@@ -271,7 +271,7 @@ RSpec.describe 'Home Page' do
       within('.cta-section') do
         expect(page).to have_css('.cta-title')
         expect(page).to have_css('.cta-subtitle')
-        expect(page).to have_link('Register Interest')
+        expect(page).to have_link('Register your interest')
       end
     end
   end
