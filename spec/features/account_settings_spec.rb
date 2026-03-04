@@ -31,8 +31,8 @@ RSpec.describe 'Account Settings' do
         visit dashboard_customer_path
       end
 
-      it 'does not display the account settings button' do
-        expect(page).not_to have_link('Account Settings')
+      it 'displays the account settings button' do
+        expect(page).to have_link('Account Settings')
       end
     end
 
@@ -44,8 +44,8 @@ RSpec.describe 'Account Settings' do
         visit dashboard_customer_path
       end
 
-      it 'does not display the account settings button' do
-        expect(page).not_to have_link('Account Settings')
+      it 'displays the account settings button' do
+        expect(page).to have_link('Account Settings')
       end
     end
   end

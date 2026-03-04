@@ -240,7 +240,8 @@ RSpec.describe 'Dashboard::Account' do
   describe 'PATCH /dashboard/account/update_email' do
     context 'when not logged in' do
       it 'redirects to login page' do
-        patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
+        patch update_email_dashboard_account_path,
+              params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
         expect(response).to redirect_to(new_user_session_path)
       end
     end
@@ -252,34 +253,40 @@ RSpec.describe 'Dashboard::Account' do
 
       context 'with matching email and confirmation' do
         it 'updates the email' do
-          patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
           expect(customer.reload.email).to eq('new@example.com')
         end
 
         it 'redirects to account settings' do
-          patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
           expect(response).to redirect_to(dashboard_account_path)
         end
 
         it 'sets a flash notice' do
-          patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
           expect(flash[:notice]).to eq('Email was successfully updated.')
         end
       end
 
       context 'with mismatched email and confirmation' do
         it 'does not update the email' do
-          patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'different@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'new@example.com', email_confirmation: 'different@example.com' }
           expect(customer.reload.email).to eq('old@example.com')
         end
 
         it 'renders the edit email form' do
-          patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'different@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'new@example.com', email_confirmation: 'different@example.com' }
           expect(response).to have_http_status(:unprocessable_content)
         end
 
         it 'sets a flash alert' do
-          patch update_email_dashboard_account_path, params: { email: 'new@example.com', email_confirmation: 'different@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'new@example.com', email_confirmation: 'different@example.com' }
           expect(flash[:alert]).to include('do not match')
         end
       end
@@ -300,12 +307,14 @@ RSpec.describe 'Dashboard::Account' do
         before { create(:user, email: 'taken@example.com') }
 
         it 'does not update with duplicate email' do
-          patch update_email_dashboard_account_path, params: { email: 'taken@example.com', email_confirmation: 'taken@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'taken@example.com', email_confirmation: 'taken@example.com' }
           expect(customer.reload.email).to eq('old@example.com')
         end
 
         it 'renders the edit email form' do
-          patch update_email_dashboard_account_path, params: { email: 'taken@example.com', email_confirmation: 'taken@example.com' }
+          patch update_email_dashboard_account_path,
+                params: { email: 'taken@example.com', email_confirmation: 'taken@example.com' }
           expect(response).to have_http_status(:unprocessable_content)
         end
       end
