@@ -1,0 +1,29 @@
+- content_for(:title, 'Change Name')
+
+.row.justify-content-center.p-5
+  .col-sm-8.col-lg-6
+    .card.card-light
+      = form_with url: update_name_dashboard_account_path, method: :patch, local: true do |f|
+        .card-header
+          %h5.mb-0
+            %i.bi-pencil-fill.me-2
+            Change Name
+        .card-body
+          - if flash[:alert]
+            .alert.alert-danger
+              = flash[:alert]
+
+          .mb-3
+            %label.form-label{ for: 'name' } New Name
+            %input.form-control#name{ type: 'text', name: 'name', required: true, autofocus: true }
+          .mb-3
+            %label.form-label{ for: 'name_confirmation' } Confirm Name
+            %input.form-control#name_confirmation{ type: 'text', name: 'name_confirmation', required: true }
+
+        .card-footer.d-flex.justify-content-between
+          = link_to dashboard_account_path, class: 'btn btn-secondary' do
+            %i.bi-arrow-left.me-1
+            Cancel
+          %button.btn.btn-primary{ type: :submit }
+            %i.bi-check-lg.me-1
+            Update Name

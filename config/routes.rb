@@ -18,6 +18,14 @@ Rails.application.routes.draw do
     end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer'
+    resource :account, only: [:show], controller: 'account' do
+      get :edit_name
+      get :edit_email
+      get :edit_password
+      patch :update_name
+      patch :update_email
+      patch :update_password
+    end
     resources :users, only: %i[new create edit update destroy]
   end
 

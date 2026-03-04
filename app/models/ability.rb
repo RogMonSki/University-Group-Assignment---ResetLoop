@@ -8,8 +8,9 @@ class Ability
     # All users (including guests) have no permissions by default
     return if user.blank?
 
-    # All signed-in users can access the customer dashboard
+    # All signed-in users can access the customer dashboard and account settings
     can :show, :customer_dashboard
+    can :show, :account_settings
 
     # Managers can access the manager dashboard
     can :show, :manager_dashboard if user.manager? || user.admin?

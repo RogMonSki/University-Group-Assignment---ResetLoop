@@ -1,7 +1,7 @@
 {
   "RSpec": {
     "coverage": {
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/helpers/application_helper.rb": {
+      "/home/sezz/GenesysProject/app/helpers/application_helper.rb": {
         "lines": [
           null,
           null,
@@ -21,7 +21,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/faq.rb": {
+      "/home/sezz/GenesysProject/app/models/faq.rb": {
         "lines": [
           null,
           null,
@@ -42,7 +42,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/application_record.rb": {
+      "/home/sezz/GenesysProject/app/models/application_record.rb": {
         "lines": [
           null,
           null,
@@ -51,7 +51,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/feature_event.rb": {
+      "/home/sezz/GenesysProject/app/models/feature_event.rb": {
         "lines": [
           null,
           null,
@@ -76,7 +76,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/feature_events_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/feature_events_controller.rb": {
         "lines": [
           null,
           null,
@@ -96,7 +96,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/application_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/application_controller.rb": {
         "lines": [
           null,
           null,
@@ -123,9 +123,9 @@
           1,
           null,
           1,
-          304,
-          304,
-          304,
+          390,
+          390,
+          390,
           null,
           null,
           1,
@@ -140,12 +140,12 @@
           null,
           null,
           1,
-          304,
+          390,
           null,
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/interest.rb": {
+      "/home/sezz/GenesysProject/app/models/interest.rb": {
         "lines": [
           null,
           null,
@@ -166,7 +166,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/page_visit.rb": {
+      "/home/sezz/GenesysProject/app/models/page_visit.rb": {
         "lines": [
           null,
           null,
@@ -194,7 +194,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/pricing_interest.rb": {
+      "/home/sezz/GenesysProject/app/models/pricing_interest.rb": {
         "lines": [
           null,
           null,
@@ -223,7 +223,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/review.rb": {
+      "/home/sezz/GenesysProject/app/models/review.rb": {
         "lines": [
           null,
           null,
@@ -260,68 +260,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/user.rb": {
-        "lines": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          1,
-          null,
-          null,
-          1,
-          null,
-          null,
-          null,
-          1,
-          null,
-          null,
-          null,
-          1,
-          null,
-          null,
-          null,
-          1,
-          1,
-          null,
-          1,
-          157,
-          null,
-          null
-        ]
-      },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/ahoy/visit.rb": {
+      "/home/sezz/GenesysProject/app/models/user.rb": {
         "lines": [
           null,
           null,
@@ -359,6 +298,68 @@
           null,
           null,
           null,
+          1,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          1,
+          1,
+          null,
+          1,
+          233,
+          null,
+          null
+        ]
+      },
+      "/home/sezz/GenesysProject/app/models/ahoy/visit.rb": {
+        "lines": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,
@@ -379,7 +380,132 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/dashboard/admin_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/dashboard/customer_controller.rb": {
+        "lines": [
+          null,
+          null,
+          1,
+          null,
+          1,
+          1,
+          null,
+          1,
+          18,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "/home/sezz/GenesysProject/app/models/ability.rb": {
+        "lines": [
+          null,
+          null,
+          null,
+          1,
+          1,
+          null,
+          1,
+          null,
+          207,
+          null,
+          null,
+          207,
+          207,
+          null,
+          null,
+          207,
+          null,
+          null,
+          207,
+          null,
+          76,
+          76,
+          null,
+          null
+        ]
+      },
+      "/home/sezz/GenesysProject/app/controllers/dashboard/account_controller.rb": {
+        "lines": [
+          null,
+          null,
+          1,
+          null,
+          1,
+          1,
+          null,
+          1,
+          20,
+          null,
+          null,
+          1,
+          8,
+          null,
+          null,
+          1,
+          8,
+          null,
+          null,
+          1,
+          10,
+          null,
+          null,
+          1,
+          8,
+          null,
+          8,
+          4,
+          4,
+          4,
+          null,
+          null,
+          4,
+          4,
+          null,
+          0,
+          0,
+          null,
+          null,
+          null,
+          1,
+          12,
+          null,
+          12,
+          4,
+          4,
+          4,
+          null,
+          null,
+          8,
+          4,
+          null,
+          4,
+          4,
+          null,
+          null,
+          null,
+          1,
+          11,
+          null,
+          11,
+          4,
+          4,
+          4,
+          null,
+          null,
+          7,
+          5,
+          5,
+          null,
+          2,
+          2,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "/home/sezz/GenesysProject/app/controllers/dashboard/admin_controller.rb": {
         "lines": [
           null,
           null,
@@ -410,51 +536,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/ability.rb": {
-        "lines": [
-          null,
-          null,
-          null,
-          1,
-          1,
-          null,
-          1,
-          null,
-          125,
-          null,
-          null,
-          125,
-          null,
-          null,
-          125,
-          null,
-          null,
-          125,
-          null,
-          74,
-          74,
-          null,
-          null
-        ]
-      },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/dashboard/customer_controller.rb": {
-        "lines": [
-          null,
-          null,
-          1,
-          null,
-          1,
-          1,
-          null,
-          1,
-          13,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/faqs_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/faqs_controller.rb": {
         "lines": [
           null,
           null,
@@ -531,7 +613,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/pages_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/pages_controller.rb": {
         "lines": [
           null,
           null,
@@ -541,17 +623,17 @@
           1,
           null,
           1,
-          72,
-          72,
-          72,
+          71,
+          71,
+          71,
           null,
-          72,
+          71,
           null,
           null,
-          72,
-          72,
-          72,
-          72,
+          71,
+          71,
+          71,
+          71,
           null,
           null,
           1,
@@ -568,28 +650,9 @@
           null,
           null,
           1,
-          2,
-          null,
           null,
           1,
-          4,
-          4,
-          null,
-          4,
-          3,
-          null,
-          1,
-          null,
-          null,
-          null,
-          1,
-          null,
-          1,
-          4,
-          null,
-          null,
-          1,
-          72,
+          71,
           null,
           null,
           null,
@@ -598,7 +661,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/models/ahoy/event.rb": {
+      "/home/sezz/GenesysProject/app/models/ahoy/event.rb": {
         "lines": [
           null,
           null,
@@ -633,7 +696,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/dashboard/manager_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/dashboard/manager_controller.rb": {
         "lines": [
           null,
           null,
@@ -713,7 +776,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/pricing_interests_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/pricing_interests_controller.rb": {
         "lines": [
           null,
           null,
@@ -755,7 +818,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/dashboard/users_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/dashboard/users_controller.rb": {
         "lines": [
           null,
           null,
@@ -823,7 +886,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/interests_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/interests_controller.rb": {
         "lines": [
           null,
           null,
@@ -831,16 +894,17 @@
           1,
           1,
           1,
-          0,
+          2,
           null,
           null,
           1,
+          5,
+          5,
+          null,
+          5,
+          null,
           4,
           null,
-          4,
-          null,
-          3,
-          null,
           null,
           1,
           null,
@@ -850,7 +914,7 @@
           null,
           1,
           null,
-          4,
+          5,
           null,
           null,
           1,
@@ -862,7 +926,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/landing_pages_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/landing_pages_controller.rb": {
         "lines": [
           null,
           null,
@@ -874,7 +938,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/reviews_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/reviews_controller.rb": {
         "lines": [
           null,
           null,
@@ -969,7 +1033,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/controllers/registrations_controller.rb": {
+      "/home/sezz/GenesysProject/app/controllers/registrations_controller.rb": {
         "lines": [
           null,
           null,
@@ -990,7 +1054,7 @@
           null
         ]
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/decorators/application_decorator.rb": {
+      "/home/sezz/GenesysProject/app/decorators/application_decorator.rb": {
         "lines": [
           null,
           null,
@@ -1004,7 +1068,7 @@
         ],
         "branches": {}
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/decorators/interest_decorator.rb": {
+      "/home/sezz/GenesysProject/app/decorators/interest_decorator.rb": {
         "lines": [
           null,
           null,
@@ -1024,7 +1088,7 @@
         ],
         "branches": {}
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/decorators/paginating_decorator.rb": {
+      "/home/sezz/GenesysProject/app/decorators/paginating_decorator.rb": {
         "lines": [
           null,
           null,
@@ -1034,7 +1098,7 @@
         ],
         "branches": {}
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/jobs/application_job.rb": {
+      "/home/sezz/GenesysProject/app/jobs/application_job.rb": {
         "lines": [
           null,
           null,
@@ -1048,7 +1112,7 @@
         ],
         "branches": {}
       },
-      "/home/davidg/workspace/uni/genesys/workspace/project/app/mailers/application_mailer.rb": {
+      "/home/sezz/GenesysProject/app/mailers/application_mailer.rb": {
         "lines": [
           null,
           null,
@@ -1060,6 +1124,6 @@
         "branches": {}
       }
     },
-    "timestamp": 1772546881
+    "timestamp": 1772639731
   }
 }

@@ -1,16 +1,13 @@
 {
   "actioncable.js": "/packs-test/js/actioncable.chunk.js",
-  "actioncable.js.map": "/packs-test/js/actioncable.chunk.js.map",
   "application.js": "/packs-test/js/application.js",
-  "application.js.map": "/packs-test/js/application.js.map",
-  "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css": "/packs-test/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
-  "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map": "/packs-test/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map",
+  "css/761.css": "/packs-test/css/761.css",
   "entrypoints": {
     "application": {
       "assets": {
         "js": [
           "/packs-test/js/runtime.js",
-          "/packs-test/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
+          "/packs-test/js/502.js",
           "/packs-test/js/application.js"
         ]
       }
@@ -46,30 +43,21 @@
           "/packs-test/js/styles.js"
         ],
         "css": [
-          "/packs-test/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
+          "/packs-test/css/761.css",
           "/packs-test/css/styles.css"
         ]
       }
     }
   },
-  "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js": "/packs-test/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
-  "js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map": "/packs-test/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js.map",
+  "js/502.js": "/packs-test/js/502.js",
+  "js/502.js.LICENSE.txt": "/packs-test/js/502.js.LICENSE.txt",
   "landing/faq.js": "/packs-test/js/landing/faq.js",
-  "landing/faq.js.map": "/packs-test/js/landing/faq.js.map",
   "landing/features.js": "/packs-test/js/landing/features.js",
-  "landing/features.js.map": "/packs-test/js/landing/features.js.map",
   "landing/reviews.js": "/packs-test/js/landing/reviews.js",
-  "landing/reviews.js.map": "/packs-test/js/landing/reviews.js.map",
   "runtime.js": "/packs-test/js/runtime.js",
-  "runtime.js.map": "/packs-test/js/runtime.js.map",
   "static/images/logo.png": "/packs-test/static/images/logo-e354eeb1b79dfbb2ace8.png",
   "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a",
   "static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff?e34853135f9e39acf64315236852cd5a": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-1295669cd4e305c97f2c.woff?e34853135f9e39acf64315236852cd5a",
   "styles.css": "/packs-test/css/styles.css",
-  "styles.css.map": "/packs-test/css/styles.css.map",
-  "styles.js": "/packs-test/js/styles.js",
-  "styles.js.map": "/packs-test/js/styles.js.map",
-  "styles.png": "/packs-test/static/images/logo-e354eeb1b79dfbb2ace8.png",
-  "styles.woff": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-1295669cd4e305c97f2c.woff?e34853135f9e39acf64315236852cd5a",
-  "styles.woff2": "/packs-test/static/node_modules/bootstrap-icons/font/fonts/bootstrap-icons-92ea18a81d737146ff04.woff2?e34853135f9e39acf64315236852cd5a"
+  "styles.js": "/packs-test/js/styles.js"
 }
