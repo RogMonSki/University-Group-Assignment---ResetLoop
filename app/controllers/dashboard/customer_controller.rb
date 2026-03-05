@@ -7,7 +7,7 @@ module Dashboard
 
     def show
       authorize! :show, :customer_dashboard
-      # Placeholder for future customer dashboard features
+      @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
     end
   end
 end

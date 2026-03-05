@@ -1,6 +1,7 @@
 node_modules
 log/development.log
 tmp/cache
+tmp/storage
 *.log
 log/*.log
 development.log

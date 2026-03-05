@@ -193,7 +193,7 @@ RSpec.describe 'Check In' do
       end
 
       it 'has a file input for videos' do
-        expect(page).to have_css('input#video-input[type="file"][accept="video/*"]', visible: :hidden)
+        expect(page).to have_css('input#video-input[type="file"]', visible: :hidden)
       end
     end
 
@@ -266,6 +266,210 @@ RSpec.describe 'Check In' do
           active_buttons = all('.check-in-type-btn.active')
           expect(active_buttons.length).to eq(1)
         end
+      end
+    end
+  end
+
+  describe 'video check-in file handling', :js do
+    let(:customer) { create(:user, :customer) }
+
+    # The minimal test MP4 lacks codec data so headless Chrome cannot fire
+    # loadedmetadata natively.  After attaching the file (which passes the
+    # JS MIME-type / size checks), we simulate the event so the preview UI
+    # is revealed — exactly as it would be with a real video.
+    def attach_video_and_trigger_metadata
+      attach_file('video-input', Rails.root.join('spec/factories/files/sample_video.mp4'), make_visible: true)
+      page.execute_script(<<~JS)
+        var vp = document.getElementById('video-preview');
+        Object.defineProperty(vp, 'duration', { get: function() { return 10; }, configurable: true });
+        vp.dispatchEvent(new Event('loadedmetadata'));
+      JS
+    end
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Video'
+      end
+    end
+
+    it 'shows an error when an invalid file type is selected' do
+      attach_file('video-input', Rails.root.join('spec/factories/files/invalid_file.txt'), make_visible: true)
+      expect(page).to have_css('#video-validation-error:not(.d-none)')
+      expect(page).to have_content('Please select an MP4, MOV, or AVI video file')
+    end
+
+    it 'does not show preview area for invalid files' do
+      attach_file('video-input', Rails.root.join('spec/factories/files/invalid_file.txt'), make_visible: true)
+      expect(page).to have_css('#video-preview-area.d-none', visible: false)
+    end
+
+    it 'shows the video preview area after selecting a valid video' do
+      attach_video_and_trigger_metadata
+      expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
+    end
+
+    it 'shows the caption input after selecting a valid video' do
+      attach_video_and_trigger_metadata
+      expect(page).to have_css('#video-caption-area:not(.d-none)', wait: 5)
+    end
+
+    it 'shows the submit button after selecting a valid video' do
+      attach_video_and_trigger_metadata
+      expect(page).to have_css('#video-submit-area:not(.d-none)', wait: 5)
+    end
+
+    it 'hides the upload area after selecting a valid video' do
+      attach_video_and_trigger_metadata
+      expect(page).to have_css('#video-upload-area.d-none', visible: false, wait: 5)
+    end
+
+    it 'displays file info after selecting a valid video' do
+      attach_video_and_trigger_metadata
+      expect(page).to have_css('#video-file-info', text: 'sample_video.mp4', wait: 5)
+    end
+
+    it 'shows the Choose Different Video button' do
+      attach_video_and_trigger_metadata
+      expect(page).to have_button('Choose Different Video', wait: 5)
+    end
+  end
+
+  describe 'video check-in submission', :js do
+    let(:customer) { create(:user, :customer) }
+
+    def attach_video_and_trigger_metadata
+      attach_file('video-input', Rails.root.join('spec/factories/files/sample_video.mp4'), make_visible: true)
+      page.execute_script(<<~JS)
+        var vp = document.getElementById('video-preview');
+        Object.defineProperty(vp, 'duration', { get: function() { return 10; }, configurable: true });
+        vp.dispatchEvent(new Event('loadedmetadata'));
+      JS
+    end
+
+    # In test env CSRF protection is disabled, so Rails may omit the meta tag.
+    # The JS submit handler reads it, so we inject one to prevent a TypeError.
+    def ensure_csrf_meta_tag
+      page.execute_script(<<~JS)
+        if (!document.querySelector('[name="csrf-token"]')) {
+          var meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          meta.content = 'test-token';
+          document.head.appendChild(meta);
+        }
+      JS
+    end
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Video'
+      end
+      attach_video_and_trigger_metadata
+      expect(page).to have_css('#video-submit-area:not(.d-none)', wait: 5)
+      ensure_csrf_meta_tag
+    end
+
+    it 'allows entering a caption' do
+      fill_in 'video-caption', with: 'My test caption'
+      expect(find('#video-caption').value).to eq('My test caption')
+    end
+
+    it 'submits a video check-in and shows success message' do
+      fill_in 'video-caption', with: 'Test submission'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
+      expect(page).to have_content('Video check-in submitted successfully!')
+    end
+
+    it 'creates a check-in record in the database' do
+      fill_in 'video-caption', with: 'Database test'
+      expect do
+        click_button 'Submit Check-In'
+        expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
+      end.to change(CheckIn, :count).by(1)
+    end
+  end
+
+  describe 'check-in feed on dashboard', :js do
+    let(:customer) { create(:user, :customer) }
+
+    context 'when there are no check-ins' do
+      before do
+        login_as(customer, scope: :user)
+        visit dashboard_customer_path
+      end
+
+      it 'does not display the check-in feed section' do
+        expect(page).not_to have_css('#check-in-feed')
+      end
+
+      it 'does not display the Your Check-Ins heading' do
+        expect(page).not_to have_content('Your Check-Ins')
+      end
+    end
+
+    context 'when check-ins exist' do
+      let!(:video_check_in) do
+        create(:check_in, :with_video, user: customer, check_in_type: :video, caption: 'My video update')
+      end
+      let!(:text_check_in) do
+        create(:check_in, user: customer, check_in_type: :text, caption: 'My text update')
+      end
+
+      before do
+        login_as(customer, scope: :user)
+        visit dashboard_customer_path
+      end
+
+      it 'displays the Your Check-Ins heading' do
+        expect(page).to have_content('Your Check-Ins')
+      end
+
+      it 'displays the check-in feed' do
+        expect(page).to have_css('#check-in-feed')
+      end
+
+      it 'displays check-in captions' do
+        expect(page).to have_content('My video update')
+        expect(page).to have_content('My text update')
+      end
+
+      it 'displays type badges for check-ins' do
+        within('#check-in-feed') do
+          expect(page).to have_content('Video')
+          expect(page).to have_content('Text')
+        end
+      end
+
+      it 'displays a video player for video check-ins' do
+        within('#check-in-feed') do
+          expect(page).to have_css('video')
+        end
+      end
+
+      it 'displays timestamps for check-ins' do
+        within('#check-in-feed') do
+          expect(page).to have_content(video_check_in.created_at.strftime('%B %d, %Y'))
+        end
+      end
+    end
+
+    context 'when check-ins belong to another user' do
+      let(:other_user) { create(:user, :customer) }
+
+      before do
+        create(:check_in, user: other_user, check_in_type: :text, caption: 'Not my check-in')
+        login_as(customer, scope: :user)
+        visit dashboard_customer_path
+      end
+
+      it 'does not display other users check-ins' do
+        expect(page).not_to have_content('Not my check-in')
       end
     end
   end

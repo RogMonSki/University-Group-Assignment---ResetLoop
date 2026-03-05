@@ -1,0 +1,42 @@
+# frozen_string_literal: true
+
+module Dashboard
+  # Handles creation of user check-ins (video, text, photo, voice).
+  class CheckInsController < ApplicationController
+    before_action :authenticate_user!
+
+    def create
+      authorize! :create, CheckIn
+      @check_in = current_user.check_ins.new(check_in_params)
+
+      if @check_in.save
+        render json: {
+          success: true,
+          message: 'Check-in submitted successfully!',
+          check_in: check_in_json(@check_in)
+        }, status: :created
+      else
+        render json: {
+          success: false,
+          errors: @check_in.errors.full_messages
+        }, status: :unprocessable_content
+      end
+    end
+
+    private
+
+    def check_in_params
+      params.expect(check_in: %i[check_in_type caption media])
+    end
+
+    def check_in_json(check_in)
+      {
+        id: check_in.id,
+        check_in_type: check_in.check_in_type,
+        caption: check_in.caption,
+        created_at: check_in.created_at.strftime('%B %d, %Y at %I:%M %p'),
+        media_url: check_in.media.attached? ? url_for(check_in.media) : nil
+      }
+    end
+  end
+end
