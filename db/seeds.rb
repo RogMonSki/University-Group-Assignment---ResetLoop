@@ -17,6 +17,7 @@ Rails.logger.debug 'Old data cleared.'
 Rails.logger.debug 'Creating sample users...'
 
 admin = User.find_or_initialize_by(email: 'admin@example.com')
+admin.name = 'admin'
 admin.password = 'password12345'
 admin.password_confirmation = 'password12345'
 admin.role = :admin
@@ -24,6 +25,7 @@ admin.save!
 Rails.logger.debug { "  Created admin: #{admin.email}" }
 
 manager = User.find_or_initialize_by(email: 'manager@example.com')
+manager.name = 'manager'
 manager.password = 'password12345'
 manager.password_confirmation = 'password12345'
 manager.role = :manager
@@ -31,6 +33,7 @@ manager.save!
 Rails.logger.debug { "  Created manager: #{manager.email}" }
 
 customer = User.find_or_initialize_by(email: 'customer@example.com')
+customer.name = 'customer'
 customer.password = 'password12345'
 customer.password_confirmation = 'password12345'
 customer.role = :customer

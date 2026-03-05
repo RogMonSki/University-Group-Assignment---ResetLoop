@@ -10,4 +10,5 @@ tmp/*.lock
 package-lock.json
 yarn.lock
 Gemfile.lock
+coverage
 

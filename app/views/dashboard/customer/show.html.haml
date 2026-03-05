@@ -18,6 +18,11 @@
               This is your personal customer dashboard.
               New features and capabilities
 
+            .mt-4
+              = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
+                %i.bi-gear.me-2
+                Account Settings
+
             .row.justify-content-center.mt-4
               .col-md-8
                 .alert.alert-info.d-flex.align-items-center
@@ -25,4 +30,4 @@
                   .alert-content
                     %strong Coming Soon:
                     %span.ms-1
-                      Account settings, usage analytics, support tickets, and more.
+                      Usage analytics, support tickets, and more.

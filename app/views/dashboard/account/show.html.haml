@@ -1,0 +1,46 @@
+- content_for(:title, 'Account Settings')
+
+.account-settings
+  .container-fluid
+    .row.mb-4
+      .col-12
+        = link_to dashboard_customer_path, class: 'btn btn-secondary mb-3' do
+          %i.bi-arrow-left.me-1
+          Back to Dashboard
+        %h1.h2 Account Settings
+        %p.text-muted Manage your account details
+
+    .row.justify-content-center
+      .col-md-8
+        .card.mb-3
+          .card-header
+            %h5.mb-0
+              %i.bi-person.me-2
+              Name
+          .card-body.d-flex.justify-content-between.align-items-center
+            %span= current_user.name.present? ? current_user.name : 'Not set'
+            = link_to edit_name_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+              %i.bi-pencil.me-1
+              Change
+
+        .card.mb-3
+          .card-header
+            %h5.mb-0
+              %i.bi-envelope.me-2
+              Email
+          .card-body.d-flex.justify-content-between.align-items-center
+            %span= current_user.email
+            = link_to edit_email_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+              %i.bi-pencil.me-1
+              Change
+
+        .card.mb-3
+          .card-header
+            %h5.mb-0
+              %i.bi-lock.me-2
+              Password
+          .card-body.d-flex.justify-content-between.align-items-center
+            %span ************
+            = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+              %i.bi-pencil.me-1
+              Change
