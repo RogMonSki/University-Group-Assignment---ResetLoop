@@ -2,6 +2,7 @@
   "actioncable.js": "/packs-test/js/actioncable.chunk.js",
   "application.js": "/packs-test/js/application.js",
   "css/761.css": "/packs-test/css/761.css",
+  "dashboard/check_in.js": "/packs-test/js/dashboard/check_in.js",
   "entrypoints": {
     "application": {
       "assets": {
@@ -9,6 +10,14 @@
           "/packs-test/js/runtime.js",
           "/packs-test/js/502.js",
           "/packs-test/js/application.js"
+        ]
+      }
+    },
+    "dashboard/check_in": {
+      "assets": {
+        "js": [
+          "/packs-test/js/runtime.js",
+          "/packs-test/js/dashboard/check_in.js"
         ]
       }
     },

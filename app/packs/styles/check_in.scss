@@ -1,0 +1,163 @@
+@import "variables";
+@import "bootstrap";
+
+$amber-50: #fffbeb;
+$amber-100: #fef3c7;
+$amber-200: #fde68a;
+$amber-400: #fbbf24;
+$amber-500: #f59e0b;
+$amber-600: #d97706;
+$amber-700: #b45309;
+
+$orange-500: #f97316;
+$orange-600: #ea580c;
+
+.check-in-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1050;
+  backdrop-filter: blur(8px);
+  background-color: rgba(0, 0, 0, 0.5);
+  justify-content: center;
+  align-items: center;
+
+  &.active {
+    display: flex;
+  }
+}
+
+.check-in-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 1rem;
+}
+
+.check-in-card {
+  background-color: white;
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.check-in-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid $gray-200;
+  background: linear-gradient(to right, $amber-50, white);
+
+  h4 {
+    color: $gray-900;
+    font-weight: 600;
+  }
+}
+
+.btn-close-check-in {
+  background: none;
+  border: none;
+  color: $gray-500;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: $gray-900;
+    background-color: $gray-100;
+  }
+}
+
+.check-in-type-selector {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid $gray-200;
+}
+
+.check-in-type-btn {
+  background-color: white;
+  color: $gray-600;
+  border: 1px solid $gray-300;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $amber-400;
+    color: $amber-700;
+    background-color: $amber-50;
+  }
+
+  &.active {
+    background: linear-gradient(to bottom right, $amber-500, $orange-500);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 6px -1px rgba($amber-500, 0.3);
+  }
+}
+
+.check-in-form-area {
+  padding: 1.5rem;
+}
+
+.check-in-form {
+  .form-control {
+    border-radius: 0.5rem;
+    border-color: $gray-300;
+    resize: vertical;
+
+    &:focus {
+      border-color: $amber-400;
+      box-shadow: 0 0 0 0.2rem rgba($amber-500, 0.15);
+    }
+  }
+}
+
+.check-in-upload-area {
+  border: 2px dashed $gray-300;
+  border-radius: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: $amber-400;
+    background-color: $amber-50;
+  }
+}
+
+.check-in-voice-area {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.check-in-record-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom right, $amber-500, $orange-500);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba($amber-500, 0.3);
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba($amber-500, 0.4);
+  }
+
+  &:active,
+  &.recording {
+    transform: scale(1.15);
+    background: linear-gradient(to bottom right, #ef4444, #dc2626);
+    box-shadow: 0 0 0 4px rgba(#ef4444, 0.2), 0 6px 20px rgba(#ef4444, 0.4);
+  }
+}

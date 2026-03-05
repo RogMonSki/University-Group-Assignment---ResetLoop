@@ -18,7 +18,10 @@
               This is your personal customer dashboard.
               New features and capabilities
 
-            .mt-4
+            .mt-4.d-flex.justify-content-center.gap-3
+              %button.btn.btn-primary-amber#check-in-btn{ type: 'button' }
+                %i.bi-journal-check.me-2
+                Check In
               = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
                 %i.bi-gear.me-2
                 Account Settings
@@ -31,3 +34,5 @@
                     %strong Coming Soon:
                     %span.ms-1
                       Usage analytics, support tickets, and more.
+
+= render 'dashboard/customer/check_in_overlay'

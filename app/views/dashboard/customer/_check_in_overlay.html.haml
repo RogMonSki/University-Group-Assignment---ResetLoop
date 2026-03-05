@@ -1,0 +1,55 @@
+.check-in-overlay#check-in-overlay
+  .check-in-container
+    .check-in-card
+      .check-in-header
+        %h4.mb-0
+          %i.bi-journal-check.me-2
+          Check In
+        %button.btn-close-check-in#check-in-close{ type: 'button', 'aria-label' => 'Close' }
+          %i.bi-x-lg
+
+      .check-in-type-selector
+        %p.text-muted.mb-3 How would you like to check in?
+        .d-flex.flex-wrap.gap-2.justify-content-center
+          %button.btn.check-in-type-btn.active{ type: 'button', 'data-type' => 'text' }
+            %i.bi-chat-text.me-2
+            Text
+          %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'photo' }
+            %i.bi-camera.me-2
+            Photo
+          %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'video' }
+            %i.bi-camera-video.me-2
+            Video
+          %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'voice' }
+            %i.bi-mic.me-2
+            Voice Note
+
+      .check-in-form-area
+        .check-in-form#check-in-form-text
+          %label.form-label.fw-semibold{ for: 'check-in-text' } What's on your mind?
+          %textarea.form-control#check-in-text{ rows: '5', placeholder: 'Write about your progress, how you are feeling, or anything you want to share...' }
+
+        .check-in-form.d-none#check-in-form-photo
+          %label.form-label.fw-semibold Upload a photo
+          .check-in-upload-area#photo-upload-area
+            %i.bi-cloud-arrow-up.display-4.text-muted.mb-3
+            %p.text-muted.mb-2 Drag and drop your photo here, or click to browse
+            %p.text-muted.small Supports JPG, PNG, GIF (max 10MB)
+            %input.d-none#photo-input{ type: 'file', accept: 'image/*' }
+
+        .check-in-form.d-none#check-in-form-video
+          %label.form-label.fw-semibold Upload a video
+          .check-in-upload-area#video-upload-area
+            %i.bi-cloud-arrow-up.display-4.text-muted.mb-3
+            %p.text-muted.mb-2 Drag and drop your video here, or click to browse
+            %p.text-muted.small Supports MP4, MOV, AVI (max 50MB)
+            %input.d-none#video-input{ type: 'file', accept: 'video/*' }
+
+        .check-in-form.d-none#check-in-form-voice
+          %label.form-label.fw-semibold Record a voice note
+          .check-in-voice-area
+            %p.text-muted.mb-4 Hold the button below to record your voice note
+            .text-center
+              %button.btn.check-in-record-btn#voice-record-btn{ type: 'button' }
+                %i.bi-mic-fill.fs-2
+              %p.text-muted.mt-3#voice-status Press and hold to record

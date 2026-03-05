@@ -4,6 +4,7 @@
   "css/styles.css.map": "/packs/css/styles.css.map",
   "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css": "/packs/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css",
   "css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map": "/packs/css/vendors-node_modules_bootstrap-icons_font_bootstrap-icons_css.css.map",
+  "dashboard/check_in.js": "/packs/js/dashboard/check_in.js",
   "entrypoints": {
     "application": {
       "assets": {
@@ -12,6 +13,15 @@
           "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
           "/packs/js/vendors-node_modules_hotwired_turbo-rails_app_javascript_turbo_index_js-node_modules_rails_uj-04be99.js",
           "/packs/js/application.js"
+        ]
+      }
+    },
+    "dashboard/check_in": {
+      "assets": {
+        "js": [
+          "/packs/js/runtime.js",
+          "/packs/js/vendors-node_modules_webpack-dev-server_client_index_js_protocol_ws_3A_hostname_localhost_por-cf1095.js",
+          "/packs/js/dashboard/check_in.js"
         ]
       }
     },
@@ -58,6 +68,7 @@
   },
   "js/actioncable.chunk.js.map": "/packs/js/actioncable.chunk.js.map",
   "js/application.js.map": "/packs/js/application.js.map",
+  "js/dashboard/check_in.js.map": "/packs/js/dashboard/check_in.js.map",
   "js/landing/faq.js.map": "/packs/js/landing/faq.js.map",
   "js/landing/features.js.map": "/packs/js/landing/features.js.map",
   "js/landing/reviews.js.map": "/packs/js/landing/reviews.js.map",
