@@ -10,16 +10,9 @@ module Dashboard
       @check_in = current_user.check_ins.new(check_in_params)
 
       if @check_in.save
-        render json: {
-          success: true,
-          message: 'Check-in submitted successfully!',
-          check_in: check_in_json(@check_in)
-        }, status: :created
+        render json: success_response, status: :created
       else
-        render json: {
-          success: false,
-          errors: @check_in.errors.full_messages
-        }, status: :unprocessable_content
+        render json: error_response, status: :unprocessable_content
       end
     end
 
@@ -27,6 +20,14 @@ module Dashboard
 
     def check_in_params
       params.expect(check_in: %i[check_in_type caption media])
+    end
+
+    def success_response
+      { success: true, message: 'Check-in submitted successfully!', check_in: check_in_json(@check_in) }
+    end
+
+    def error_response
+      { success: false, errors: @check_in.errors.full_messages }
     end
 
     def check_in_json(check_in)

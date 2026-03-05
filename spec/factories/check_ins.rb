@@ -25,7 +25,7 @@ FactoryBot.define do
     trait :with_video do
       after(:build) do |check_in|
         check_in.media.attach(
-          io: File.open(Rails.root.join('spec/factories/files/sample_video.mp4')),
+          io: Rails.root.join('spec/factories/files/sample_video.mp4').open,
           filename: 'sample_video.mp4',
           content_type: 'video/mp4'
         )

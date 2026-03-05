@@ -31,14 +31,14 @@ RSpec.describe 'Dashboard::CheckIns' do
 
       it 'returns JSON with success true' do
         post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text', caption: 'Hello world' } }
-        json = JSON.parse(response.body)
+        json = response.parsed_body
         expect(json['success']).to be true
         expect(json['message']).to eq('Check-in submitted successfully!')
       end
 
       it 'returns the check-in data in JSON response' do
         post dashboard_check_ins_path, params: { check_in: { check_in_type: 'video', caption: 'My video' } }
-        json = JSON.parse(response.body)
+        json = response.parsed_body
         check_in = json['check_in']
         expect(check_in['id']).to be_present
         expect(check_in['check_in_type']).to eq('video')
@@ -66,13 +66,13 @@ RSpec.describe 'Dashboard::CheckIns' do
           check_in: { check_in_type: 'video', caption: 'Video check-in', media: video_file }
         }
         expect(response).to have_http_status(:created)
-        json = JSON.parse(response.body)
+        json = response.parsed_body
         expect(json['check_in']['media_url']).to be_present
       end
 
       it 'returns media_url as nil when no media attached' do
         post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text', caption: 'No media' } }
-        json = JSON.parse(response.body)
+        json = response.parsed_body
         expect(json['check_in']['media_url']).to be_nil
       end
     end
@@ -91,7 +91,7 @@ RSpec.describe 'Dashboard::CheckIns' do
           check_in: { check_in_type: 'video', media: invalid_file }
         }
         expect(response).to have_http_status(:unprocessable_content)
-        json = JSON.parse(response.body)
+        json = response.parsed_body
         expect(json['success']).to be false
         expect(json['errors']).to be_present
       end

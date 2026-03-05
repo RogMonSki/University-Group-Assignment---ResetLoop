@@ -100,7 +100,7 @@ RSpec.describe CheckIn do
     it 'accepts video/quicktime content type' do
       check_in = build(:check_in)
       check_in.media.attach(
-        io: File.open(Rails.root.join('spec/factories/files/sample_video.mp4')),
+        io: Rails.root.join('spec/factories/files/sample_video.mp4').open,
         filename: 'video.mov',
         content_type: 'video/quicktime'
       )
@@ -110,7 +110,7 @@ RSpec.describe CheckIn do
     it 'accepts video/x-msvideo content type' do
       check_in = build(:check_in)
       check_in.media.attach(
-        io: File.open(Rails.root.join('spec/factories/files/sample_video.mp4')),
+        io: Rails.root.join('spec/factories/files/sample_video.mp4').open,
         filename: 'video.avi',
         content_type: 'video/x-msvideo'
       )
@@ -120,7 +120,7 @@ RSpec.describe CheckIn do
     it 'rejects invalid content types' do
       check_in = build(:check_in)
       check_in.media.attach(
-        io: File.open(Rails.root.join('spec/factories/files/invalid_file.txt')),
+        io: Rails.root.join('spec/factories/files/invalid_file.txt').open,
         filename: 'invalid_file.txt',
         content_type: 'text/plain'
       )

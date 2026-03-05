@@ -370,7 +370,7 @@ RSpec.describe 'Check In' do
         click_button 'Video'
       end
       attach_video_and_trigger_metadata
-      expect(page).to have_css('#video-submit-area:not(.d-none)', wait: 5)
+      find('#video-submit-area:not(.d-none)', wait: 5)
       ensure_csrf_meta_tag
     end
 
@@ -417,11 +417,9 @@ RSpec.describe 'Check In' do
       let!(:video_check_in) do
         create(:check_in, :with_video, user: customer, check_in_type: :video, caption: 'My video update')
       end
-      let!(:text_check_in) do
-        create(:check_in, user: customer, check_in_type: :text, caption: 'My text update')
-      end
 
       before do
+        create(:check_in, user: customer, check_in_type: :text, caption: 'My text update')
         login_as(customer, scope: :user)
         visit dashboard_customer_path
       end
