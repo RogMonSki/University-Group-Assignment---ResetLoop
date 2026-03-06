@@ -22,12 +22,16 @@
               = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
                 %i.bi-gear.me-2
                 Account Settings
-            
-            
+
             .mt-4
-              = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
-                %i.bi-gear.me-2
-                Upgrade plan
+              Current plan:
+              %span
+                = current_user.subscription.plan
+
+              - if current_user.subscription.free?
+                = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
+                  %i.bi-gear.me-2
+                  Upgrade plan
 
             .row.justify-content-center.mt-4
               .col-md-8
