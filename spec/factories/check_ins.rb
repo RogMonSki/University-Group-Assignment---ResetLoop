@@ -1,5 +1,26 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: check_ins
+#
+#  id            :bigint           not null, primary key
+#  caption       :text
+#  check_in_type :integer          default("text"), not null
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  user_id       :bigint           not null
+#
+# Indexes
+#
+#  index_check_ins_on_check_in_type  (check_in_type)
+#  index_check_ins_on_created_at     (created_at)
+#  index_check_ins_on_user_id        (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
 FactoryBot.define do
   factory :check_in do
     user { association :user, :customer }

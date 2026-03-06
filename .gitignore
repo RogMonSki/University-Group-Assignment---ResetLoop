@@ -8,6 +8,7 @@ development.log
 tmp/shakapacker
 tmp/*.txt
 tmp/*.lock
+tmp/pids
 package-lock.json
 yarn.lock
 Gemfile.lock
