@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_04_154506) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_05_154603) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -192,6 +192,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_04_154506) do
     t.string "registered_interest", default: "f"
   end
 
+  create_table "user_subscriptions", force: :cascade do |t|
+    t.bigint "users_id", null: false
+    t.string "plan_name", null: false
+    t.datetime "started_at", null: false
+    t.datetime "expires_at", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["users_id"], name: "index_user_subscriptions_on_users_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -217,5 +228,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_04_154506) do
   end
 
   add_foreign_key "reviews", "users"
+  add_foreign_key "user_subscriptions", "users", column: "users_id"
   add_foreign_key "users", "ahoy_visits"
 end

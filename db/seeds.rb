@@ -35,7 +35,7 @@ Rails.logger.debug { "  Created manager: #{manager.email}" }
 customer = User.find_or_initialize_by(email: 'customer@example.com')
 customer.name = 'customer'
 customer.password = 'password12345'
-customer.password_confirmation = 'password12345'
+customer.password_confirmation = 'password12345'  
 customer.role = :customer
 customer.save!
 Rails.logger.debug { "  Created customer: #{customer.email}" }
