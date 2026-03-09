@@ -1,14 +1,12 @@
 node_modules
 log/development.log
-tmp/cache
 *.log
 log/*.log
 development.log
-tmp/shakapacker
-tmp/*.txt
-tmp/*.lock
 package-lock.json
 yarn.lock
 Gemfile.lock
 coverage
-
+public/packs
+public/packs-test
+tmp/
