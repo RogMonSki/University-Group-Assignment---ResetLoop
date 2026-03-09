@@ -20,10 +20,16 @@ $orange-600: #ea580c;
   width: 100%;
   height: 100%;
   z-index: 1050;
-  backdrop-filter: blur(8px);
   background-color: rgba(0, 0, 0, 0.5);
   justify-content: center;
   align-items: center;
+
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+
+  @supports not (backdrop-filter: blur(8px)) {
+    background-color: rgba(0, 0, 0, 0.75);
+  }
 
   &.active {
     display: flex;
@@ -160,4 +166,53 @@ $orange-600: #ea580c;
     background: linear-gradient(to bottom right, #ef4444, #dc2626);
     box-shadow: 0 0 0 4px rgba(#ef4444, 0.2), 0 6px 20px rgba(#ef4444, 0.4);
   }
+}
+
+// Video preview area
+#video-preview-area {
+  video {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    background-color: #000;
+    border: 1px solid $gray-200;
+  }
+}
+
+// Video in check-in feed
+#check-in-feed {
+  video {
+    display: block;
+    max-width: 100%;
+    max-height: 400px;
+  }
+}
+
+// Check-in feed styles
+.check-in-type-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: $amber-50;
+  flex-shrink: 0;
+}
+
+.bg-amber {
+  background: linear-gradient(to bottom right, $amber-500, $orange-500);
+  color: white;
+}
+
+// Drag over state for upload area
+.check-in-upload-area.drag-over {
+  border-color: $amber-500;
+  background-color: $amber-100;
+}
+
+// Submit button loading state
+#video-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }

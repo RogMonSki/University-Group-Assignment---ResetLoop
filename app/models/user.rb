@@ -50,6 +50,7 @@ class User < ApplicationRecord
            dependent: :nullify
 
   has_many :reviews, dependent: :destroy
+  has_many :check_ins, dependent: :destroy
   enum :role, { customer: 0, manager: 1, admin: 2 }
 
   def privileged?

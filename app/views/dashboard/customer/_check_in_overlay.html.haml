@@ -42,8 +42,32 @@
           .check-in-upload-area#video-upload-area
             %i.bi-cloud-arrow-up.display-4.text-muted.mb-3
             %p.text-muted.mb-2 Drag and drop your video here, or click to browse
-            %p.text-muted.small Supports MP4, MOV, AVI (max 50MB)
-            %input.d-none#video-input{ type: 'file', accept: 'video/*' }
+            %p.text-muted.small Supports MP4, MOV, AVI (max 50MB, max 5 minutes)
+            %input.d-none#video-input{ type: 'file', accept: 'video/mp4,video/quicktime,video/x-msvideo,.mp4,.mov,.avi' }
+
+          .d-none#video-preview-area
+            %video.rounded.mb-3#video-preview{ controls: true }
+            .d-flex.justify-content-between.align-items-center.mb-3
+              %p.text-muted.mb-0.small#video-file-info
+              %button.btn.btn-sm.btn-outline-secondary#video-change-btn{ type: 'button' }
+                %i.bi-arrow-repeat.me-1
+                Choose Different Video
+
+          .mb-3.d-none#video-caption-area
+            %label.form-label.fw-semibold{ for: 'video-caption' } Caption (optional)
+            %input.form-control#video-caption{ type: 'text', placeholder: 'Add a caption to your video...', maxlength: '500' }
+
+          #video-validation-error.alert.alert-danger.d-none
+
+          .text-end.d-none#video-submit-area
+            %button.btn.btn-primary-amber#video-submit-btn{ type: 'button' }
+              %i.bi-send.me-2
+              Submit Check-In
+
+          .d-none#video-success-message
+            .alert.alert-success.d-flex.align-items-center
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Video check-in submitted successfully!
 
         .check-in-form.d-none#check-in-form-voice
           %label.form-label.fw-semibold Record a voice note

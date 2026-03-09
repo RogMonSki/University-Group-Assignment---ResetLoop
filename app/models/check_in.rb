@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+# == Schema Information
+#
+# Table name: check_ins
+#
+#  id            :bigint           not null, primary key
+#  caption       :text
+#  check_in_type :integer          default("text"), not null
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  user_id       :bigint           not null
+#
+# Indexes
+#
+#  index_check_ins_on_check_in_type  (check_in_type)
+#  index_check_ins_on_created_at     (created_at)
+#  index_check_ins_on_user_id        (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
+class CheckIn < ApplicationRecord
+  belongs_to :user
+
+  has_one_attached :media
+
+  enum :check_in_type, { text: 0, photo: 1, video: 2, voice: 3 }
+
+  validates :check_in_type, presence: true
+  validate :acceptable_media, if: -> { media.attached? }
+
+  private
+
+  def acceptable_media
+    acceptable_types = %w[video/mp4 video/quicktime video/x-msvideo]
+
+    errors.add(:media, 'must be an MP4, MOV, or AVI video') unless media.content_type.in?(acceptable_types)
+
+    return unless media.byte_size > 50.megabytes
+
+    errors.add(:media, 'must be less than 50MB')
+  end
+end

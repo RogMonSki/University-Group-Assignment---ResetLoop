@@ -26,13 +26,42 @@
                 %i.bi-gear.me-2
                 Account Settings
 
-            .row.justify-content-center.mt-4
-              .col-md-8
-                .alert.alert-info.d-flex.align-items-center
-                  %i.bi-info-circle-fill.me-3.fs-4
-                  .alert-content
-                    %strong Coming Soon:
-                    %span.ms-1
-                      Usage analytics, support tickets, and more.
+    - if @check_ins.present?
+      .row.justify-content-center.mt-4
+        .col-md-10
+          %h4.mb-3
+            %i.bi-journal-check.me-2
+            Your Check-Ins
+          .list-group#check-in-feed
+            - @check_ins.each do |check_in|
+              .list-group-item.d-flex.align-items-start.gap-3.py-3
+                .check-in-type-icon
+                  - case check_in.check_in_type
+                  - when 'video'
+                    %i.bi-camera-video-fill.fs-4.text-primary
+                  - when 'text'
+                    %i.bi-chat-text-fill.fs-4.text-primary
+                  - when 'photo'
+                    %i.bi-camera-fill.fs-4.text-primary
+                  - when 'voice'
+                    %i.bi-mic-fill.fs-4.text-primary
+                .flex-grow-1
+                  .d-flex.justify-content-between.align-items-center.mb-1
+                    %span.badge.rounded-pill.bg-amber= check_in.check_in_type.capitalize
+                    %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                  - if check_in.caption.present?
+                    %p.mb-2.text-muted= check_in.caption
+                  - if check_in.video? && check_in.media.attached?
+                    %video.rounded{ controls: true, preload: 'metadata' }
+                      %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+
+    .row.justify-content-center.mt-4
+      .col-md-8
+        .alert.alert-info.d-flex.align-items-center
+          %i.bi-info-circle-fill.me-3.fs-4
+          .alert-content
+            %strong Coming Soon:
+            %span.ms-1
+              Usage analytics, support tickets, and more.
 
 = render 'dashboard/customer/check_in_overlay'

@@ -1,7 +1,7 @@
 export function initCheckIn() {
-  const overlay = document.getElementById('check-in-overlay');
-  const openBtn = document.getElementById('check-in-btn');
-  const closeBtn = document.getElementById('check-in-close');
+  var overlay = document.getElementById('check-in-overlay');
+  var openBtn = document.getElementById('check-in-btn');
+  var closeBtn = document.getElementById('check-in-close');
 
   if (!overlay || !openBtn) return;
 
@@ -11,16 +11,18 @@ export function initCheckIn() {
 
   closeBtn?.addEventListener('click', function () {
     overlay.classList.remove('active');
+    resetVideoForm();
   });
 
   overlay.addEventListener('click', function (e) {
     if (e.target === overlay) {
       overlay.classList.remove('active');
+      resetVideoForm();
     }
   });
 
-  const typeButtons = overlay.querySelectorAll('.check-in-type-btn');
-  const forms = overlay.querySelectorAll('.check-in-form');
+  var typeButtons = overlay.querySelectorAll('.check-in-type-btn');
+  var forms = overlay.querySelectorAll('.check-in-form');
 
   typeButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -34,6 +36,8 @@ export function initCheckIn() {
       if (targetForm) {
         targetForm.classList.remove('d-none');
       }
+
+      resetVideoForm();
     });
   });
 
@@ -50,6 +54,146 @@ export function initCheckIn() {
   if (videoUploadArea && videoInput) {
     videoUploadArea.addEventListener('click', function () {
       videoInput.click();
+    });
+
+    // Drag and drop support
+    videoUploadArea.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      videoUploadArea.classList.add('drag-over');
+    });
+    videoUploadArea.addEventListener('dragleave', function () {
+      videoUploadArea.classList.remove('drag-over');
+    });
+    videoUploadArea.addEventListener('drop', function (e) {
+      e.preventDefault();
+      videoUploadArea.classList.remove('drag-over');
+      if (e.dataTransfer.files.length > 0) {
+        videoInput.files = e.dataTransfer.files;
+        videoInput.dispatchEvent(new Event('change'));
+      }
+    });
+  }
+
+  // Video file selection handler
+  if (videoInput) {
+    videoInput.addEventListener('change', function () {
+      var file = videoInput.files[0];
+      if (!file) return;
+
+      // Reset any previous errors
+      var errorEl = document.getElementById('video-validation-error');
+      errorEl.classList.add('d-none');
+      errorEl.textContent = '';
+
+      // Validate file type
+      var allowedTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo'];
+      if (allowedTypes.indexOf(file.type) === -1) {
+        showVideoError('Please select an MP4, MOV, or AVI video file.');
+        videoInput.value = '';
+        return;
+      }
+
+      // Validate file size (50MB)
+      if (file.size > 50 * 1024 * 1024) {
+        showVideoError('Video must be less than 50MB. Your file is ' + (file.size / (1024 * 1024)).toFixed(1) + 'MB.');
+        videoInput.value = '';
+        return;
+      }
+
+      // Validate duration using video element
+      var videoPreview = document.getElementById('video-preview');
+      var objectUrl = URL.createObjectURL(file);
+      videoPreview.src = objectUrl;
+
+      videoPreview.addEventListener('loadedmetadata', function onMeta() {
+        videoPreview.removeEventListener('loadedmetadata', onMeta);
+        if (videoPreview.duration > 300) {
+          showVideoError('Video must be 5 minutes or less. Your video is ' + Math.ceil(videoPreview.duration / 60) + ' minutes.');
+          URL.revokeObjectURL(objectUrl);
+          videoPreview.src = '';
+          videoInput.value = '';
+          return;
+        }
+
+        // Video is valid - show preview
+        document.getElementById('video-upload-area').classList.add('d-none');
+        document.getElementById('video-preview-area').classList.remove('d-none');
+        document.getElementById('video-caption-area').classList.remove('d-none');
+        document.getElementById('video-submit-area').classList.remove('d-none');
+
+        // Show file info
+        var sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+        var durationMin = Math.floor(videoPreview.duration / 60);
+        var durationSec = Math.floor(videoPreview.duration % 60);
+        document.getElementById('video-file-info').textContent =
+          file.name + ' (' + sizeMB + 'MB, ' + durationMin + ':' + (durationSec < 10 ? '0' : '') + durationSec + ')';
+      });
+    });
+  }
+
+  // Choose Different Video button
+  var changeBtn = document.getElementById('video-change-btn');
+  if (changeBtn) {
+    changeBtn.addEventListener('click', function () {
+      resetVideoForm();
+      videoInput.click();
+    });
+  }
+
+  // Submit button handler
+  var submitBtn = document.getElementById('video-submit-btn');
+  if (submitBtn) {
+    submitBtn.addEventListener('click', function () {
+      if (!videoInput.files[0]) {
+        showVideoError('Please select a video first.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+
+      var formData = new FormData();
+      formData.append('check_in[check_in_type]', 'video');
+      formData.append('check_in[media]', videoInput.files[0]);
+
+      var caption = document.getElementById('video-caption');
+      if (caption && caption.value.trim()) {
+        formData.append('check_in[caption]', caption.value.trim());
+      }
+
+      fetch('/dashboard/check_ins', {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: formData
+      })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (result.ok && result.data.success) {
+          document.getElementById('video-submit-area').classList.add('d-none');
+          document.getElementById('video-success-message').classList.remove('d-none');
+          setTimeout(function () {
+            overlay.classList.remove('active');
+            resetVideoForm();
+            window.location.reload();
+          }, 1500);
+        } else {
+          var errors = result.data.errors ? result.data.errors.join(', ') : 'Something went wrong.';
+          showVideoError(errors);
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+        }
+      })
+      .catch(function () {
+        showVideoError('Network error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+      });
     });
   }
 
@@ -70,5 +214,49 @@ export function initCheckIn() {
       recordBtn.classList.remove('recording');
       voiceStatus.textContent = 'Press and hold to record';
     });
+  }
+
+  function showVideoError(message) {
+    var errorEl = document.getElementById('video-validation-error');
+    errorEl.textContent = message;
+    errorEl.classList.remove('d-none');
+  }
+
+  function resetVideoForm() {
+    var videoPreview = document.getElementById('video-preview');
+    if (videoPreview && videoPreview.src) {
+      URL.revokeObjectURL(videoPreview.src);
+      videoPreview.src = '';
+    }
+
+    var uploadArea = document.getElementById('video-upload-area');
+    if (uploadArea) uploadArea.classList.remove('d-none');
+
+    var previewArea = document.getElementById('video-preview-area');
+    if (previewArea) previewArea.classList.add('d-none');
+
+    var captionArea = document.getElementById('video-caption-area');
+    if (captionArea) captionArea.classList.add('d-none');
+
+    var submitArea = document.getElementById('video-submit-area');
+    if (submitArea) submitArea.classList.add('d-none');
+
+    var successMsg = document.getElementById('video-success-message');
+    if (successMsg) successMsg.classList.add('d-none');
+
+    var errorMsg = document.getElementById('video-validation-error');
+    if (errorMsg) errorMsg.classList.add('d-none');
+
+    var captionInput = document.getElementById('video-caption');
+    if (captionInput) captionInput.value = '';
+
+    var vidInput = document.getElementById('video-input');
+    if (vidInput) vidInput.value = '';
+
+    var vidSubmitBtn = document.getElementById('video-submit-btn');
+    if (vidSubmitBtn) {
+      vidSubmitBtn.disabled = false;
+      vidSubmitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+    }
   }
 }

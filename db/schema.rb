@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_04_154506) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_05_135858) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,6 +83,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_04_154506) do
     t.index ["user_id"], name: "index_ahoy_visits_on_user_id"
     t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
     t.index ["visitor_token", "started_at"], name: "index_ahoy_visits_on_visitor_token_and_started_at"
+  end
+
+  create_table "check_ins", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "check_in_type", default: 0, null: false
+    t.text "caption"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["check_in_type"], name: "index_check_ins_on_check_in_type"
+    t.index ["created_at"], name: "index_check_ins_on_created_at"
+    t.index ["user_id"], name: "index_check_ins_on_user_id"
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
@@ -216,6 +227,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_04_154506) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "check_ins", "users"
   add_foreign_key "reviews", "users"
   add_foreign_key "users", "ahoy_visits"
 end
