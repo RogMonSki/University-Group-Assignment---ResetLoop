@@ -1,0 +1,96 @@
+- content_for(:title, 'Checkout')
+
+.customer-dashboard
+  .container.py-5
+    .row.justify-content-center
+      .col-lg-8
+        %h1.h2.mb-4
+          %i.bi-cart-check.me-2
+          Checkout
+
+        .row
+          .col-md-7
+            .card.mb-4
+              .card-header
+                %h5.mb-0 Order Summary
+              .card-body
+                .d-flex.justify-content-between.align-items-center.mb-3
+                  %div
+                    %h5.mb-0= params[:plan]&.capitalize || 'Professional'
+                    %p.text-muted.mb-0 Monthly subscription
+                  %div
+                    - if params[:plan] == 'professional'
+                      %span.h4.mb-0 £13
+                      %span.text-muted /month
+
+                %hr
+
+                .d-flex.justify-content-between.align-items-center.mb-3
+                  %span.text-muted Subtotal
+                  - if params[:plan] == 'professional'
+                    %span £10.83
+
+                .d-flex.justify-content-between.align-items-center.mb-3
+                  %span.text-muted Tax (VAT 20%)
+                  - if params[:plan] == 'professional'
+                    %span £2.17
+
+                %hr
+
+                .d-flex.justify-content-between.align-items-center
+                  %strong Total
+                  - if params[:plan] == 'professional'
+                    %span.h5.mb-0 £13.00
+
+            .card
+              .card-header
+                %h5.mb-0 Payment Details
+              .card-body
+                .mb-3
+                  %label.form-label Card Number
+                  %input.form-control{ type: 'text', placeholder: '1234 5678 9012 3456', disabled: true }
+                .row.mb-3
+                  .col-6
+                    %label.form-label Expiry Date
+                    %input.form-control{ type: 'text', placeholder: 'MM/YY', disabled: true }
+                  .col-6
+                    %label.form-label CVV
+                    %input.form-control{ type: 'text', placeholder: '123', disabled: true }
+                .mb-3
+                  %label.form-label Cardholder Name
+                  %input.form-control{ type: 'text', placeholder: 'John Doe', disabled: true }
+
+                %button.btn.btn-primary-amber.w-100.mt-3{}
+                  %i.bi-lock-fill.me-2
+                  Complete Purchase
+
+          .col-md-5
+            .card.bg-light
+              .card-header
+                %h5.mb-0 Plan Features
+              .card-body
+                - if params[:plan] == 'professional'
+                  %ul.list-unstyled.mb-0
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      Groups up to 20 members
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      90-day logs
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      Up to 3 leaderboards
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      Team support
+
+            .card.mt-3
+              .card-body.text-center
+                %i.bi-shield-lock.text-success.fs-3.mb-2.d-block
+                %p.text-muted.mb-0
+                  %small Secure checkout. Your payment details are encrypted and protected.
+
+            .mt-3.text-center
+              = link_to plans_dashboard_customer_path, class: 'text-muted' do
+                %i.bi-arrow-left.me-1
+                Back to Plans

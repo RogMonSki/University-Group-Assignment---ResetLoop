@@ -3,10 +3,6 @@
 Rails.application.routes.draw do
   resource :interests, only: %i[new create]
 
-  # devise_for :users
-  # devise_for :users, controllers: {
-  #   registrations: "users/registrations"
-  # }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   devise_for :users, controllers: {
     registrations: 'registrations'
@@ -17,8 +13,13 @@ Rails.application.routes.draw do
       get 'journey/:id', to: 'admin#journey', as: :journey
     end
     resource :manager, only: [:show], controller: 'manager'
-    resource :customer, only: [:show], controller: 'customer'
+    resource :customer, only: [:show], controller: 'customer' do
+      get :plans # plan selection
+      get :checkout # checkout process
+      get :contact_sales # contact sales page for enterprise plans
+    end
     resources :users, only: %i[new create edit update destroy]
+    resource :account, only: %i[show edit], controller: 'account'
   end
 
   # /dashboard redirects to /dashboard/customer

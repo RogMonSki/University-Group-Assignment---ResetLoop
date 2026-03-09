@@ -11,6 +11,9 @@ class Ability
     # All signed-in users can access the customer dashboard and account settings
     can :show, :customer_dashboard
     can :show, :account_settings
+    can :show, :plans
+    can :show, :checkout
+    can :show, :contact_sales
 
     # Managers can access the manager dashboard
     can :show, :manager_dashboard if user.manager? || user.admin?

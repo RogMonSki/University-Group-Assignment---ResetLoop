@@ -1,0 +1,86 @@
+- content_for(:title, 'Plans')
+
+%section#pricing.pricing-section
+  .container
+    .text-center.mb-5
+      %span.section-badge
+        %i.bi-tag-fill
+        Pricing
+      %h2.section-title Start free. Grow with your group
+      %p.section-subtitle Clear plans for individuals, your teams, and communities.
+
+    .row.g-4.justify-content-center
+      .col-md-6.col-lg-4{ class: current_user.user_subscriptions.free? ? 'border border-success p-3' : nil}
+        .pricing-card
+          %h3.pricing-name Free
+          - if current_user.user_subscriptions.free?
+            %i.bi-check-lg.green.check-icon Current Plan
+
+          %p.pricing-description Perfect for trying the app with your group
+          .pricing-price
+            %span.price-amount £0
+            %span.price-period /month
+          %ul.pricing-features
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Groups up to 5 members
+            %li
+              %i.bi-check-circle-fill.check-icon
+              7-day logs
+            %li
+              %i.bi-check-circle-fill.check-icon
+              No leaderboard
+
+      .col-md-6.col-lg-4{ class: current_user.user_subscriptions.professional? ? 'border border-success p-3' : nil}
+        .pricing-card.featured
+          %span.pricing-badge Most Popular
+          %h3.pricing-name Professional
+          - if current_user.user_subscriptions.professional?
+            %i.bi-check-lg.green.check-icon Current Plan
+
+          %p.pricing-description Ideal for committed your friend groups, small teams, or societies
+          .pricing-price
+            %span.price-amount £13/£140
+            %span.price-period /month/year
+          %ul.pricing-features
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Groups up to 20 members
+            %li
+              %i.bi-check-circle-fill.check-icon
+              90-day logs
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Up to 3 leaderboards
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Team support
+
+          - unless current_user.user_subscriptions.professional?
+            = link_to 'Checkout', checkout_dashboard_customer_path(plan: 'professional'), class: 'btn btn-primary-amber pricing-cta'
+
+      .col-md-6.col-lg-4{ class: current_user.user_subscriptions.enterprise? ? 'border border-success p-3' : nil}
+        .pricing-card
+          %h3.pricing-name Enterprise
+          - if current_user.user_subscriptions.enterprise?
+            %i.bi-check-lg.green.check-icon Current Plan
+
+          %p.pricing-description Great for your companies, clubs, and larger communities
+          .pricing-price
+            %span.price-amount £25/£270
+            %span.price-period /month/year
+          %ul.pricing-features
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Groups up to 100 members
+            %li
+              %i.bi-check-circle-fill.check-icon
+              365-day logs
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Unlimited leaderboards
+            %li
+              %i.bi-check-circle-fill.check-icon
+              Priority team support
+          - unless current_user.user_subscriptions.enterprise?
+            = link_to 'Contact Sales', contact_sales_dashboard_customer_path(plan: 'enterprise'), class: 'btn btn-primary-amber pricing-cta'
