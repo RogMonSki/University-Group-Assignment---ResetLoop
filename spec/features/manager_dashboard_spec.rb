@@ -111,4 +111,36 @@ RSpec.describe 'Manager Dashboard', :js do
       end
     end
   end
+
+  describe 'check-in metrics section' do
+    before do
+      customer = create(:user, :customer)
+      create(:check_in, :text, user: customer)
+      create(:check_in, :video, user: customer)
+      create(:check_in, :video, user: customer)
+      create(:check_in, :photo, user: customer)
+
+      visit dashboard_manager_path
+    end
+
+    it 'displays the check-in metrics section with icon' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-clipboard-check')
+      end
+    end
+
+    it 'displays the total check-ins card' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.check-in-stats')
+        expect(page).to have_css('.check-in-type-row', minimum: 1)
+      end
+    end
+
+    it 'displays the check-ins by timeframe card' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.check-in-week-row', minimum: 1)
+        expect(page).to have_css('.check-in-month-row', minimum: 1)
+      end
+    end
+  end
 end

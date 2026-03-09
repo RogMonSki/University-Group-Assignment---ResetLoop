@@ -1,0 +1,48 @@
+- type_icons = { 'text' => 'bi-chat-text', 'photo' => 'bi-camera', 'video' => 'bi-camera-video', 'voice' => 'bi-mic' }
+- type_labels = { 'text' => 'Text', 'photo' => 'Photo', 'video' => 'Video', 'voice' => 'Voice' }
+
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-calendar-range.me-2
+      Check-Ins by Timeframe
+
+  .card-body
+    .row
+      .col-6
+        %h6.text-secondary.mb-3
+          %i.bi-calendar-week.me-1
+          This Week
+        - CheckIn.check_in_types.each_key do |type|
+          - count = @check_ins_this_week[type] || 0
+          - icon = type_icons[type] || 'bi-check-circle'
+          - label = type_labels[type] || type.titleize
+
+          .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-week-row
+            %small
+              %i.me-1{ class: icon }
+              = label
+            %span.fw-bold.small= count
+
+        .d-flex.justify-content-between.align-items-center.py-2.mt-1
+          %small.fw-bold Total
+          %span.fw-bold= @check_ins_this_week_total
+
+      .col-6
+        %h6.text-secondary.mb-3
+          %i.bi-calendar-month.me-1
+          This Month
+        - CheckIn.check_in_types.each_key do |type|
+          - count = @check_ins_this_month[type] || 0
+          - icon = type_icons[type] || 'bi-check-circle'
+          - label = type_labels[type] || type.titleize
+
+          .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-month-row
+            %small
+              %i.me-1{ class: icon }
+              = label
+            %span.fw-bold.small= count
+
+        .d-flex.justify-content-between.align-items-center.py-2.mt-1
+          %small.fw-bold Total
+          %span.fw-bold= @check_ins_this_month_total
