@@ -22,7 +22,6 @@
     "compression-webpack-plugin": "9",
     "css-loader": "^6.7.1",
     "eslint": "^9",
-    "eslint-config-airbnb-base": "latest",
     "eslint-plugin-import": "latest",
     "eslint-webpack-plugin": "latest",
     "globals": "latest",
@@ -30,7 +29,7 @@
     "mini-css-extract-plugin": "^2.6.1",
     "sass": "^1.54.0",
     "sass-loader": "^13.0.2",
-    "shakapacker": "9.5.0",
+    "shakapacker": "8.4.0",
     "style-loader": "^3.3.1",
     "terser-webpack-plugin": "5",
     "webpack": "5",
@@ -51,5 +50,8 @@
   "scripts": {
     "lint": "eslint 'app/packs/**/*.{js,jsx}'",
     "lint:fix": "eslint 'app/packs/**/*.{js,jsx}' --fix"
+  },
+  "devDependencies": {
+    "swc-loader": "^0.2.7"
   }
 }
