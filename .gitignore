@@ -11,4 +11,6 @@ package-lock.json
 yarn.lock
 Gemfile.lock
 coverage
+public/packs
+publick/packs-test
 
