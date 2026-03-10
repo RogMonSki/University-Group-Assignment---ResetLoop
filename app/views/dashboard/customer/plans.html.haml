@@ -1,86 +1,118 @@
 - content_for(:title, 'Plans')
 
-%section#pricing.pricing-section
-  .container
-    .text-center.mb-5
-      %span.section-badge
-        %i.bi-tag-fill
-        Pricing
-      %h2.section-title Start free. Grow with your group
-      %p.section-subtitle Clear plans for individuals, your teams, and communities.
+.customer-dashboard
+  = render 'dashboard/navigation'
+  .container.py-5
+
+    .row.mb-5
+      .col-12
+        %h1.h2 Choose Your Plan
+        %p.text-muted Upgrade or manage your current subscription.
+
+    - sub = current_user.user_subscriptions
 
     .row.g-4.justify-content-center
-      .col-md-6.col-lg-4{ class: current_user.user_subscriptions.free? ? 'border border-success p-3' : nil}
-        .pricing-card
-          %h3.pricing-name Free
-          - if current_user.user_subscriptions.free?
-            %i.bi-check-lg.green.check-icon Current Plan
 
-          %p.pricing-description Perfect for trying the app with your group
-          .pricing-price
-            %span.price-amount £0
-            %span.price-period /month
-          %ul.pricing-features
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Groups up to 5 members
-            %li
-              %i.bi-check-circle-fill.check-icon
-              7-day logs
-            %li
-              %i.bi-check-circle-fill.check-icon
-              No leaderboard
+      .col-md-6.col-lg-4
+        .card.h-100{ class: sub.free? ? 'border-success border-2' : '' }
+          .card-header.d-flex.justify-content-between.align-items-center{ class: sub.free? ? 'bg-success text-white' : 'bg-light' }
+            %h5.mb-0 Free
+            - if sub.free?
+              %span.badge.bg-white.text-success
+                %i.bi-check-circle-fill.me-1
+                Current Plan
+          .card-body.d-flex.flex-column
+            %p.text-muted.mb-3 Perfect for trying the app with your group.
+            .mb-4
+              %span.display-5.fw-bold £0
+              %span.text-muted /month
+            %ul.list-unstyled.mb-4
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Groups up to 5 members
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                7-day logs
+              %li.mb-2
+                %i.bi-x-circle-fill.text-secondary.me-2
+                No leaderboard
+            .mt-auto
+              %span.btn.btn-outline-secondary.w-100.disabled Your current plan
 
-      .col-md-6.col-lg-4{ class: current_user.user_subscriptions.professional? ? 'border border-success p-3' : nil}
-        .pricing-card.featured
-          %span.pricing-badge Most Popular
-          %h3.pricing-name Professional
-          - if current_user.user_subscriptions.professional?
-            %i.bi-check-lg.green.check-icon Current Plan
+      .col-md-6.col-lg-4
+        .card.h-100.shadow-sm{ class: sub.professional? ? 'border-success border-2' : 'border-warning border-2' }
+          .card-header.d-flex.justify-content-between.align-items-center{ class: sub.professional? ? 'bg-success text-white' : 'bg-warning' }
+            %h5.mb-0 Professional
+            - if sub.professional?
+              %span.badge.bg-white.text-success
+                %i.bi-check-circle-fill.me-1
+                Current Plan
+            - else
+              %span.badge.bg-dark Most Popular
+          .card-body.d-flex.flex-column
+            %p.text-muted.mb-3 Ideal for committed friend groups, small teams, or societies.
+            .mb-4
+              %span.display-5.fw-bold £13
+              %span.text-muted /month
+              %small.d-block.text-muted or £140/year
+            %ul.list-unstyled.mb-4
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Groups up to 20 members
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                90-day logs
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Up to 3 leaderboards
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Team support
+            .mt-auto
+              - if sub.professional?
+                %span.btn.btn-outline-secondary.w-100.disabled Your current plan
+              - else
+                = link_to checkout_dashboard_customer_path(plan: 'professional'), class: 'btn btn-primary-amber w-100' do
+                  %i.bi-cart-check.me-2
+                  Upgrade to Professional
 
-          %p.pricing-description Ideal for committed your friend groups, small teams, or societies
-          .pricing-price
-            %span.price-amount £13/£140
-            %span.price-period /month/year
-          %ul.pricing-features
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Groups up to 20 members
-            %li
-              %i.bi-check-circle-fill.check-icon
-              90-day logs
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Up to 3 leaderboards
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Team support
+      .col-md-6.col-lg-4
+        .card.h-100{ class: sub.enterprise? ? 'border-success border-2' : '' }
+          .card-header.d-flex.justify-content-between.align-items-center{ class: sub.enterprise? ? 'bg-success text-white' : 'bg-light' }
+            %h5.mb-0 Enterprise
+            - if sub.enterprise?
+              %span.badge.bg-white.text-success
+                %i.bi-check-circle-fill.me-1
+                Current Plan
+          .card-body.d-flex.flex-column
+            %p.text-muted.mb-3 Great for companies, clubs, and larger communities.
+            .mb-4
+              %span.display-5.fw-bold £25
+              %span.text-muted /month
+              %small.d-block.text-muted or £270/year
+            %ul.list-unstyled.mb-4
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Groups up to 100 members
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                365-day logs
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Unlimited leaderboards
+              %li.mb-2
+                %i.bi-check-circle-fill.text-success.me-2
+                Priority team support
+            .mt-auto
+              - if sub.enterprise?
+                %span.btn.btn-outline-secondary.w-100.disabled Your current plan
+              - else
+                = link_to contact_sales_dashboard_customer_path(plan: 'enterprise'), class: 'btn btn-outline-dark w-100' do
+                  %i.bi-telephone.me-2
+                  Contact Sales
 
-          - unless current_user.user_subscriptions.professional?
-            = link_to 'Checkout', checkout_dashboard_customer_path(plan: 'professional'), class: 'btn btn-primary-amber pricing-cta'
-
-      .col-md-6.col-lg-4{ class: current_user.user_subscriptions.enterprise? ? 'border border-success p-3' : nil}
-        .pricing-card
-          %h3.pricing-name Enterprise
-          - if current_user.user_subscriptions.enterprise?
-            %i.bi-check-lg.green.check-icon Current Plan
-
-          %p.pricing-description Great for your companies, clubs, and larger communities
-          .pricing-price
-            %span.price-amount £25/£270
-            %span.price-period /month/year
-          %ul.pricing-features
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Groups up to 100 members
-            %li
-              %i.bi-check-circle-fill.check-icon
-              365-day logs
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Unlimited leaderboards
-            %li
-              %i.bi-check-circle-fill.check-icon
-              Priority team support
-          - unless current_user.user_subscriptions.enterprise?
-            = link_to 'Contact Sales', contact_sales_dashboard_customer_path(plan: 'enterprise'), class: 'btn btn-primary-amber pricing-cta'
+    .row.mt-3
+      .col-12.text-center
+        = link_to dashboard_customer_path, class: 'text-muted' do
+          %i.bi-arrow-left.me-1
+          Back to Dashboard
