@@ -28,6 +28,9 @@ class CheckIn < ApplicationRecord
 
   enum :check_in_type, { text: 0, photo: 1, video: 2, voice: 3 }
 
+  scope :this_week, -> { where(created_at: Time.current.beginning_of_week..) }
+  scope :this_month, -> { where(created_at: Time.current.beginning_of_month..) }
+
   validates :check_in_type, presence: true
   validate :acceptable_media, if: -> { media.attached? }
 

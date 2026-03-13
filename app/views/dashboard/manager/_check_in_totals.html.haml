@@ -1,0 +1,35 @@
+- type_icons = { 'text' => 'bi-chat-text', 'photo' => 'bi-camera', 'video' => 'bi-camera-video', 'voice' => 'bi-mic' }
+- type_labels = { 'text' => 'Text', 'photo' => 'Photo', 'video' => 'Video', 'voice' => 'Voice' }
+
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-clipboard-check.me-2
+      Total Check-Ins
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-clipboard-data.display-4.d-block.mb-2
+      %p.mb-2 Check-Ins by Type
+      %small.text-muted
+        Total number of user check-ins across all types.
+
+    .check-in-stats.mt-3
+      - CheckIn.check_in_types.each_key do |type|
+        - count = @check_in_totals[type] || 0
+        - icon = type_icons[type] || 'bi-check-circle'
+        - label = type_labels[type] || type.titleize
+
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-type-row
+          .check-in-type
+            %i.me-2{ class: icon }
+            = label
+          %span.fw-bold
+            = count
+            %span.text-muted.fw-normal.small check-ins
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-12
+        %h6.mb-0= @check_in_total
+        %small.text-muted Total Check-Ins
