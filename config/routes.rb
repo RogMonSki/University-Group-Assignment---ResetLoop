@@ -19,7 +19,14 @@ Rails.application.routes.draw do
       get :contact_sales # contact sales page for enterprise plans
     end
     resources :users, only: %i[new create edit update destroy]
-    resource :account, only: %i[show edit], controller: 'account'
+    resource :account, only: %i[show edit], controller: 'account' do
+      get :edit_name
+      get :edit_email
+      get :edit_password
+      patch :update_name
+      patch :update_email
+      patch :update_password
+    end
   end
 
   # /dashboard redirects to /dashboard/customer
