@@ -34,6 +34,18 @@
       .col-12.col-lg-6.mb-4
         = render 'dashboard/manager/registrations_by_location', stats:@registration_stats
 
+    -# Subscription Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-people.me-2
+          Subscription Metrics
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/subscription_stats',
+             counts: @subscription_counts,
+             total: @total_users
+
     -# Engagement Metrics Section
     .row.mb-4
       .col-12

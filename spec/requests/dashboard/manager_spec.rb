@@ -60,6 +60,12 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('bi-currency-dollar')
       end
 
+      it 'contains subscription metrics section' do
+        get dashboard_manager_path
+        expect(response.body).to include('bi-people')
+        expect(response.body).to include('User Subscriptions')
+      end
+
       context 'when viewing Landing Geo Analytics' do
         before do
           2.times do
@@ -115,6 +121,28 @@ RSpec.describe 'Manager Dashboard' do
           expect(body).to match(/Professional.*1/m)
 
           expect(body).to include('+2')
+        end
+      end
+
+      context 'when viewing Subscription Stats' do
+        before do
+          pro_user = create(:user)
+          pro_user.user_subscriptions.update!(plan_name: :professional)
+
+          enterprise_user = create(:user)
+          enterprise_user.user_subscriptions.update!(plan_name: :enterprise)
+
+          create(:user) # another free user
+        end
+
+        it 'shows subscription counts by plan', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('User Subscriptions')
+          expect(body).to match(/FREE.*Free Tier/m)
+          expect(body).to match(/PROFESSIONAL.*Professional/m)
+          expect(body).to match(/ENTERPRISE.*Enterprise/m)
         end
       end
 

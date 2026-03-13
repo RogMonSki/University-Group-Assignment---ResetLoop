@@ -1,0 +1,38 @@
+- badge_classes = { 'free' => 'bg-secondary', 'professional' => 'bg-primary', 'enterprise' => 'bg-dark' }
+- plan_labels   = { 'free' => 'Free Tier', 'professional' => 'Professional', 'enterprise' => 'Enterprise' }
+
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-people.me-2
+      User Subscriptions
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-person-check.display-4.d-block.mb-2
+      %p.mb-2 Users by Plan
+      %small.text-muted
+        Active subscriptions across all plan tiers.
+
+    .subscription-stats.mt-3
+      - %w[free professional enterprise].each do |plan|
+        - count = counts[plan] || 0
+        - badge_class = badge_classes[plan] || 'bg-light text-dark'
+        - label = plan_labels[plan] || plan.titleize
+        - percentage = total > 0 ? (count * 100.0 / total).round(1) : 0
+
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+          .subscription-tier
+            %span.badge.me-2{ class: badge_class }
+              = plan.upcase
+            = label
+          %span.fw-bold
+            = count
+            %span.text-muted.fw-normal.small
+              = "(#{percentage}%)"
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-12
+        %h6.mb-0= total
+        %small.text-muted Total Users

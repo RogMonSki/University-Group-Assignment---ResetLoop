@@ -15,6 +15,7 @@ module Dashboard
       load_landing_geo_stats
       load_pricing_stats
       load_registration_stats
+      load_subscription_stats
     end
 
     private
@@ -71,6 +72,11 @@ module Dashboard
 
     def registration_order_sql
       "COUNT(users.id) DESC, #{country_coalesce} ASC, #{city_coalesce} ASC"
+    end
+
+    def load_subscription_stats
+      @subscription_counts = UserSubscriptions.group(:plan_name).count
+      @total_users = @subscription_counts.values.sum
     end
   end
 end
