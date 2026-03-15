@@ -23,6 +23,11 @@
           %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'voice' }
             %i.bi-mic.me-2
             Voice Note
+      .check-in-tags-area.mt-4.mb-4
+        %label.form-label.fw-semibold{ for: 'global-check-in-tags'}
+          %i.bi-tag-fill.me-1
+          Goals / Tags
+        %input.form-control#global-check-in-tags{ type: 'text', placeholder: 'e.g., Gym, Running...' }
 
       .check-in-form-area
         .check-in-form#check-in-form-text
@@ -56,6 +61,10 @@
           .mb-3.d-none#video-caption-area
             %label.form-label.fw-semibold{ for: 'video-caption' } Caption (optional)
             %input.form-control#video-caption{ type: 'text', placeholder: 'Add a caption to your video...', maxlength: '500' }
+          
+          .mb-3.d-none#video-tags-area
+            %label.form-label.fw-semibold{ for: 'video-tags' } Goals / Tags
+            %input.form-control#video-tags{ type: 'text', placeholder: 'e.g., Gym, Running...' }
 
           #video-validation-error.alert.alert-danger.d-none
 

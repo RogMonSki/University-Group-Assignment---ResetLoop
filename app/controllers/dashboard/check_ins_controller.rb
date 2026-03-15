@@ -19,7 +19,7 @@ module Dashboard
     private
 
     def check_in_params
-      params.expect(check_in: %i[check_in_type caption media])
+      params.expect(check_in: %i[check_in_type caption media tags])
     end
 
     def success_response

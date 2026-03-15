@@ -161,6 +161,11 @@ export function initCheckIn() {
         formData.append('check_in[caption]', caption.value.trim());
       }
 
+      var tagsInput = document.getElementById('global-check-in-tags');
+      if (tagsInput && tagsInput.value.trim()) {
+        formData.append('check_in[tags]', tagsInput.value.trim());
+      }
+
       fetch('/dashboard/check_ins', {
         method: 'POST',
         headers: {
@@ -249,6 +254,9 @@ export function initCheckIn() {
 
     var captionInput = document.getElementById('video-caption');
     if (captionInput) captionInput.value = '';
+
+    var tagsInput = document.getElementById('global-check-in-tags');
+    if (tagsInput) tagsInput.value = '';
 
     var vidInput = document.getElementById('video-input');
     if (vidInput) vidInput.value = '';

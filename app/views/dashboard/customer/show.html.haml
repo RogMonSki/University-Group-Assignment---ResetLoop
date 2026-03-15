@@ -51,6 +51,11 @@
                     %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
                   - if check_in.caption.present?
                     %p.mb-2.text-muted= check_in.caption
+                  - if check_in.tags.present?
+                    %p.mb-2
+                      %span.badge.bg-secondary
+                        %i.bi-tag-fill.me-1
+                        = check_in.tags
                   - if check_in.video? && check_in.media.attached?
                     %video.rounded{ controls: true, preload: 'metadata' }
                       %source{ src: url_for(check_in.media), type: check_in.media.content_type }

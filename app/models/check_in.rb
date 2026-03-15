@@ -7,18 +7,22 @@
 #  id            :bigint           not null, primary key
 #  caption       :text
 #  check_in_type :integer          default("text"), not null
+#  tags          :string
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
+#  goal_id       :bigint
 #  user_id       :bigint           not null
 #
 # Indexes
 #
 #  index_check_ins_on_check_in_type  (check_in_type)
 #  index_check_ins_on_created_at     (created_at)
+#  index_check_ins_on_goal_id        (goal_id)
 #  index_check_ins_on_user_id        (user_id)
 #
 # Foreign Keys
 #
+#  fk_rails_...  (goal_id => goals.id)
 #  fk_rails_...  (user_id => users.id)
 #
 class CheckIn < ApplicationRecord

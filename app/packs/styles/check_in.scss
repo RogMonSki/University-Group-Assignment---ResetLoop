@@ -108,6 +108,25 @@ $orange-600: #ea580c;
   }
 }
 
+.check-in-tags-area{
+  padding: 1.5rem 1.5rem 0 1.5rem;
+  border-bottom: 1px dashed $gray-200;
+  padding-bottom: 1rem;
+
+  label{
+    color: $gray-700;
+  }
+  .form-control {
+    border-radius: 0.5rem;
+    border-color: $gray-300;
+    
+    &:focus {
+      border-color: $amber-400;
+      box-shadow: 0 0 0 0.2rem rgba($amber-500, 0.15);
+    }
+  }
+}
+
 .check-in-form-area {
   padding: 1.5rem;
 }
