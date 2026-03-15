@@ -94,6 +94,19 @@ RSpec.describe CheckIn do
       expect(check_in).to be_valid
     end
   end
+  
+  describe 'tags attribute' do
+    it 'can store and retrieve tags' do
+      check_in = build(:check_in, tags: 'Workout, Morning Routine')
+      expect(check_in.tags).to eq('Workout, Morning Routine')
+      expect(check_in).to be_valid
+    end
+
+    it 'is valid even if tags are nil' do
+      check_in = build(:check_in, tags: nil)
+      expect(check_in).to be_valid
+    end
+  end
 
   describe 'media validations' do
     it 'accepts video/mp4 content type' do
