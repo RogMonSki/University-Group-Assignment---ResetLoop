@@ -34,8 +34,28 @@
           .check-in-upload-area#photo-upload-area
             %i.bi-cloud-arrow-up.display-4.text-muted.mb-3
             %p.text-muted.mb-2 Drag and drop your photo here, or click to browse
-            %p.text-muted.small Supports JPG, PNG, GIF (max 10MB)
+            %p.text-muted.small Supports JPG, PNG (max 10MB)
             %input.d-none#photo-input{ type: 'file', accept: 'image/*' }
+          .d-none#photo-preview-area
+            %img.rounded.mb-3.img-fluid#photo-preview{ alt: 'Photo preview', style: 'max-height: 300px; width: auto;' }
+            .d-flex.justify-content-between.align-items-center.mb-3 
+              %p.text-muted.mb-0.small#photo-file-info
+              %button.btn.btn-sm.btn-outline-secondary#photo-change-btn{ type: 'button' }
+                %i.bi-arrow-repeat.me-1
+                Choose Different Photo
+          .mb-3.d-none#photo-caption-area
+            %label.form-label.fw-semibold{ for: 'photo-caption' } Caption
+            %input.form-control#photo-caption{ type: 'text', placeholder: 'Add a caption to your photo', maxlength: '500' }
+          #photo-validation-error.alert.alert-danger.d-none
+
+          .text-end.d-none#photo-submit-area
+            %button.btn.btn-primary-amber#photo-submit-btn{ type: 'button' }
+              %i.bi-send.me-2
+              Submit Check-In 
+          .d-none#photo-success-message
+            .alert.alert-success.d-flex.align-items-center
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Photo check-in submitted successfully!
 
         .check-in-form.d-none#check-in-form-video
           %label.form-label.fw-semibold Upload a video

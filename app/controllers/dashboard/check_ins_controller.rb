@@ -35,6 +35,7 @@ module Dashboard
         id: check_in.id,
         check_in_type: check_in.check_in_type,
         caption: check_in.caption,
+        tags: check_in.tags,
         created_at: check_in.created_at.strftime('%B %d, %Y at %I:%M %p'),
         media_url: check_in.media.attached? ? url_for(check_in.media) : nil
       }

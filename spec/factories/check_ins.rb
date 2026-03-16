@@ -52,6 +52,19 @@ FactoryBot.define do
         )
       end
     end
+    trait :with_photo do
+      check_in_type { 'photo' }
+      after(:build) do |check_in|
+        check_in.media.attach(
+          io: Rails.root.join('spec/factories/files/test_image.jpg').open,
+          filename: 'test_image.jpg',
+          content_type: 'image/jpeg'
+        )
+      end
+    end
+    trait :with_tag do
+      tags { 'Gym, Morning Routine, Health' }
+    end
 
     trait :without_caption do
       caption { nil }

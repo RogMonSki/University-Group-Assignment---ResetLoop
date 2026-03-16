@@ -55,6 +55,9 @@
                     %video.rounded{ controls: true, preload: 'metadata' }
                       %source{ src: url_for(check_in.media), type: check_in.media.content_type }
 
+                  - if check_in.photo? && check_in.media.attached?
+                    %img.rounded.img-fluid.mt-2.check-in-photo{ src: url_for(check_in.media), alt: 'Check-in photo' }
+
     .row.justify-content-center.mt-4
       .col-md-8
         .alert.alert-info.d-flex.align-items-center

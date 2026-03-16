@@ -31,15 +31,25 @@ class CheckIn < ApplicationRecord
   validates :check_in_type, presence: true
   validate :acceptable_media, if: -> { media.attached? }
 
+  PHOTO_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
+  VIDEO_TYPES = %w[video/mp4 video/quicktime video/x-msvideo].freeze
+
   private
 
   def acceptable_media
-    acceptable_types = %w[video/mp4 video/quicktime video/x-msvideo]
+    return unless media.attached?
 
-    errors.add(:media, 'must be an MP4, MOV, or AVI video') unless media.content_type.in?(acceptable_types)
+    validate_photo if photo?
+    validate_video if video?
+  end
 
-    return unless media.byte_size > 50.megabytes
+  def validate_photo
+    errors.add(:media, 'must be a JPG, PNG image') unless media.content_type.in?(PHOTO_TYPES)
+    errors.add(:media, 'must be less than 10MB') if media.byte_size > 10.megabytes
+  end
 
-    errors.add(:media, 'must be less than 50MB')
+  def validate_video
+    errors.add(:media, 'must be an MP4, MOV, or AVI video') unless media.content_type.in?(VIDEO_TYPES)
+    errors.add(:media, 'must be less than 50MB') if media.byte_size > 50.megabytes
   end
 end

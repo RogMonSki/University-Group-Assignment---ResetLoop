@@ -91,6 +91,44 @@ RSpec.describe CheckIn do
     end
   end
 
+  context 'when photo check-in' do
+    it 'is valid with a valid image type and size' do
+      check_in = build(:check_in, :with_photo)
+      expect(check_in).to be_valid
+    end
+
+    it 'is invalid with an incorrect file type' do
+      check_in = build(:check_in, check_in_type: 'photo')
+      check_in.media.attach(
+        io: StringIO.new('fake text content'),
+        filename: 'test.txt',
+        content_type: 'text/plain'
+      )
+      expect(check_in).not_to be_valid
+      expect(check_in.errors[:media]).to include('must be a JPG, PNG image')
+    end
+
+    it 'is invalid if the file size is greater than 10MB' do
+      check_in = build(:check_in, :with_photo)
+      allow(check_in.media.blob).to receive(:byte_size).and_return(11.megabytes)
+      expect(check_in).not_to be_valid
+      expect(check_in.errors[:media]).to include('must be less than 10MB')
+    end
+  end
+
+  describe 'tags attribute' do
+    it 'can store and retrieve tags' do
+      check_in = build(:check_in, tags: 'Workout, Morning Routine')
+      expect(check_in.tags).to eq('Workout, Morning Routine')
+      expect(check_in).to be_valid
+    end
+
+    it 'is valid even if tags are nil' do
+      check_in = build(:check_in, tags: nil)
+      expect(check_in).to be_valid
+    end
+  end
+
   describe 'media validations' do
     it 'accepts video/mp4 content type' do
       check_in = build(:check_in, :with_video)
