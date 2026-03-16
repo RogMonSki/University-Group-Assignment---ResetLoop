@@ -15,6 +15,7 @@ module Dashboard
       load_landing_geo_stats
       load_pricing_stats
       load_registration_stats
+      load_check_in_stats
     end
 
     private
@@ -71,6 +72,15 @@ module Dashboard
 
     def registration_order_sql
       "COUNT(users.id) DESC, #{country_coalesce} ASC, #{city_coalesce} ASC"
+    end
+
+    def load_check_in_stats
+      @check_in_totals = CheckIn.group(:check_in_type).count
+      @check_in_total = CheckIn.count
+      @check_ins_this_week = CheckIn.this_week.group(:check_in_type).count
+      @check_ins_this_week_total = CheckIn.this_week.count
+      @check_ins_this_month = CheckIn.this_month.group(:check_in_type).count
+      @check_ins_this_month_total = CheckIn.this_month.count
     end
   end
 end

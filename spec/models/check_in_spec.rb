@@ -176,6 +176,32 @@ RSpec.describe CheckIn do
     end
   end
 
+  describe 'scopes' do
+    describe '.this_week' do
+      it 'includes check-ins from the current week' do
+        check_in = create(:check_in, created_at: Time.current)
+        expect(described_class.this_week).to include(check_in)
+      end
+
+      it 'excludes check-ins from previous weeks' do
+        old_check_in = create(:check_in, created_at: 2.weeks.ago)
+        expect(described_class.this_week).not_to include(old_check_in)
+      end
+    end
+
+    describe '.this_month' do
+      it 'includes check-ins from the current month' do
+        check_in = create(:check_in, created_at: Time.current)
+        expect(described_class.this_month).to include(check_in)
+      end
+
+      it 'excludes check-ins from previous months' do
+        old_check_in = create(:check_in, created_at: 2.months.ago)
+        expect(described_class.this_month).not_to include(old_check_in)
+      end
+    end
+  end
+
   describe 'user association' do
     it 'is destroyed when the user is destroyed' do
       check_in = create(:check_in)
