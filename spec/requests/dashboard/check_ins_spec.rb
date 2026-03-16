@@ -24,7 +24,6 @@ RSpec.describe 'Dashboard::CheckIns' do
         end.to change(CheckIn, :count).by(1)
       end
 
-
       it 'returns a created status' do
         post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text', caption: 'Hello world' } }
         expect(response).to have_http_status(:created)
@@ -57,16 +56,18 @@ RSpec.describe 'Dashboard::CheckIns' do
           post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text' } }
         end.to change(CheckIn, :count).by(1)
       end
+
       it 'creates a check-in with tags saved to the database' do
         post dashboard_check_ins_path, params: {
-          check_in: { check_in_type: 'text', caption: "Workout done". tags: 'Gym, PR, Leg Day' }
+          check_in: { check_in_type: 'text', caption: 'Workout done', tags: 'Gym, PR, Leg Day' }
         }
         expect(response).to have_http_status(:created)
         expect(CheckIn.last.tags).to eq('Gym, PR, Leg Day')
       end
+
       it 'returns the tags in the JSON response' do
-        post dashboard_check_ins_path, params: { 
-          check_in: { check_in_type: 'text', tags: 'Health, Diet' } 
+        post dashboard_check_ins_path, params: {
+          check_in: { check_in_type: 'text', tags: 'Health, Diet' }
         }
         json = response.parsed_body
         check_in_response = json['check_in']

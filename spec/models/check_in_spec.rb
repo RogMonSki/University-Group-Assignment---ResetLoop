@@ -94,7 +94,7 @@ RSpec.describe CheckIn do
       expect(check_in).to be_valid
     end
   end
-  
+
   describe 'tags attribute' do
     it 'can store and retrieve tags' do
       check_in = build(:check_in, tags: 'Workout, Morning Routine')

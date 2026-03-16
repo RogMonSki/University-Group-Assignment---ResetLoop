@@ -58,7 +58,7 @@ FactoryBot.define do
     end
 
     trait :with_tag do
-      tags {'Gym, Morning Routine, Health'}
+      tags { 'Gym, Morning Routine, Health' }
     end
 
     trait :without_caption do
