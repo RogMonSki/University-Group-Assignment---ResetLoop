@@ -45,6 +45,8 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable,
          :trackable, :lockable
 
+  serialize :reminder_days, coder: JSON
+
   belongs_to :ahoy_visit,
              class_name: 'Ahoy::Visit',
              optional: true
@@ -60,7 +62,7 @@ class User < ApplicationRecord
   validates :reminder_time, presence: true, if: :reminder_enabled?
 
   def reminder_status
-    reminder_enabled ? "On (at #{reminder_time.strftime('%H:$M')})" : "Off"
+    reminder_enabled ? "On (at #{reminder_time.strftime('%H:%M')})" : 'Off'
   end
 
   def privileged?
