@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_05_135858) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_16_181629) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -91,8 +91,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_05_135858) do
     t.text "caption"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "goal_id"
+    t.string "tags"
     t.index ["check_in_type"], name: "index_check_ins_on_check_in_type"
     t.index ["created_at"], name: "index_check_ins_on_created_at"
+    t.index ["goal_id"], name: "index_check_ins_on_goal_id"
     t.index ["user_id"], name: "index_check_ins_on_user_id"
   end
 
@@ -134,6 +137,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_05_135858) do
     t.string "city"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.string "name"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_goals_on_user_id"
   end
 
   create_table "interests", force: :cascade do |t|
@@ -222,12 +233,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_05_135858) do
     t.integer "role", default: 0, null: false
     t.bigint "ahoy_visit_id"
     t.string "name"
+    t.boolean "reminder_enabled", default: false
+    t.time "reminder_time", default: "2000-01-01 09:00:00"
+    t.string "reminder_frequency"
+    t.text "reminder_days"
     t.index ["ahoy_visit_id"], name: "index_users_on_ahoy_visit_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "check_ins", "goals"
   add_foreign_key "check_ins", "users"
+  add_foreign_key "goals", "users"
   add_foreign_key "reviews", "users"
   add_foreign_key "users", "ahoy_visits"
 end
