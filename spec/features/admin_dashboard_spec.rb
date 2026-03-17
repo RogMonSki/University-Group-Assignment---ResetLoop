@@ -107,4 +107,55 @@ RSpec.describe 'Admin Dashboard', :js do
       expect(page).to have_css('.badge.bg-primary', text: '3')
     end
   end
+
+  describe 'ban functionality' do
+    before do
+      create(:user, :customer)
+      visit dashboard_admin_path
+    end
+
+    it 'displays ban button for each user' do
+      expect(page).to have_css('button[title="Ban"]', minimum: 1)
+    end
+
+    it 'displays ban icon for unbanned user' do
+      expect(page).to have_css('i.bi-lock')
+    end
+
+    context 'with a banned user' do
+      before do
+        create(:user, :customer, :banned)
+        visit dashboard_admin_path
+      end
+
+      it 'displays Banned badge' do
+        expect(page).to have_css('.badge.bg-dark', text: 'Banned')
+      end
+
+      it 'displays unban button for banned user' do
+        expect(page).to have_css('button[title="Unban"]')
+      end
+
+      it 'displays unlock icon for banned user' do
+        expect(page).to have_css('i.bi-unlock')
+      end
+    end
+  end
+
+  describe 'banned user login' do
+    let!(:banned_user) { create(:user, :customer, :banned) }
+
+    before do
+      logout(:user)
+    end
+
+    it 'prevents banned user from logging in' do
+      visit new_user_session_path
+      fill_in 'Email', with: banned_user.email
+      fill_in 'Password', with: 'password12345'
+      click_button 'Log in'
+
+      expect(page).to have_content('Your account has been banned.')
+    end
+  end
 end

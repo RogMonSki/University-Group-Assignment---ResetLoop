@@ -26,7 +26,11 @@ Rails.application.routes.draw do
       patch :update_email
       patch :update_password
     end
-    resources :users, only: %i[new create edit update destroy]
+    resources :users, only: %i[new create edit update destroy] do
+      member do
+        patch :ban
+      end
+    end
   end
 
   # /dashboard redirects to /dashboard/customer
