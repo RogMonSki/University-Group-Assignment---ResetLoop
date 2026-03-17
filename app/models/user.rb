@@ -68,6 +68,4 @@ class User < ApplicationRecord
       active: true
     )
   end
-
-
 end

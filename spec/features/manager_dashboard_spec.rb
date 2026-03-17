@@ -77,6 +77,21 @@ RSpec.describe 'Manager Dashboard', :js do
     end
   end
 
+  describe 'subscription metrics section' do
+    it 'displays the subscription metrics section with icon' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-people')
+      end
+    end
+
+    it 'displays subscription stats card' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.subscription-stats')
+        expect(page).to have_css('.subscription-tier', minimum: 1)
+      end
+    end
+  end
+
   describe 'engagement metrics section' do
     it 'displays the engagement metrics section with icon' do
       within('.manager-dashboard') do

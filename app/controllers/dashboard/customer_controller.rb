@@ -18,12 +18,11 @@ module Dashboard
       authorize! :show, :checkout
 
       # render a contact sales page if plan selected is enterprise
-      if params[:plan] == 'enterprise'
-        redirect_back dashboard_customer_contact_sales_path
-      end
+      return unless params[:plan] == 'enterprise'
+
+      redirect_back dashboard_customer_contact_sales_path
 
       # otherwise, render a checkout page for the specific plan
     end
-
   end
 end
