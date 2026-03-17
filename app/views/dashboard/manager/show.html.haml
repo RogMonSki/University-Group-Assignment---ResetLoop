@@ -44,7 +44,8 @@
       .col-12.col-lg-6.mb-4
         = render 'dashboard/manager/subscription_stats',
              counts: @subscription_counts,
-             total: @total_users
+             total: @total_users,
+             active_counts: @active_counts
 
     -# Engagement Metrics Section
     .row.mb-4

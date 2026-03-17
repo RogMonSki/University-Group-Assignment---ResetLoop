@@ -127,10 +127,16 @@ RSpec.describe 'Manager Dashboard' do
       context 'when viewing Subscription Stats' do
         before do
           pro_user = create(:user)
-          pro_user.user_subscriptions.update!(plan_name: :professional)
+          pro_user.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          inactive_pro_user = create(:user)
+          inactive_pro_user.user_subscriptions.update!(plan_name: :professional, active: false)
 
           enterprise_user = create(:user)
-          enterprise_user.user_subscriptions.update!(plan_name: :enterprise)
+          enterprise_user.user_subscriptions.update!(plan_name: :enterprise, active: true)
+
+          inactive_enterprise_user = create(:user)
+          inactive_enterprise_user.user_subscriptions.update!(plan_name: :enterprise, active: false)
 
           create(:user) # another free user
         end
@@ -143,6 +149,25 @@ RSpec.describe 'Manager Dashboard' do
           expect(body).to match(/FREE.*Free Tier/m)
           expect(body).to match(/PROFESSIONAL.*Professional/m)
           expect(body).to match(/ENTERPRISE.*Enterprise/m)
+        end
+
+        it 'shows active and inactive counts for paid plans', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          # Professional: 2 total, 1 active, 1 inactive -> (1/1)
+          expect(body).to match(%r{PROFESSIONAL.*\(1/1\)}m)
+          # Enterprise: 2 total, 1 active, 1 inactive -> (1/1)
+          expect(body).to match(%r{ENTERPRISE.*\(1/1\)}m)
+        end
+
+        it 'does not show active/inactive counts for free tier' do
+          get dashboard_manager_path
+          body = response.body
+
+          # Extract the free tier row (between FREE badge and the next tier badge)
+          free_section = body[/FREE.*?Free Tier.*?(?=PROFESSIONAL)/m]
+          expect(free_section).not_to match(%r{\(\d+/\d+\)})
         end
       end
 

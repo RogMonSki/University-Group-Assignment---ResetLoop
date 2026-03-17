@@ -12,7 +12,7 @@
       %i.bi-person-check.display-4.d-block.mb-2
       %p.mb-2 Users by Plan
       %small.text-muted
-        Active subscriptions across all plan tiers.
+        Subscriptions (active/inactive) across all plan tiers.
 
     .subscription-stats.mt-3
       - %w[free professional enterprise].each do |plan|
@@ -20,6 +20,8 @@
         - badge_class = badge_classes[plan] || 'bg-light text-dark'
         - label = plan_labels[plan] || plan.titleize
         - percentage = total > 0 ? (count * 100.0 / total).round(1) : 0
+        - active = active_counts[plan] || 0
+        - inactive = count - active
 
         .d-flex.justify-content-between.align-items-center.py-2.border-bottom
           .subscription-tier
@@ -28,6 +30,9 @@
             = label
           %span.fw-bold
             = count
+            - if plan != 'free'
+              %span.text-muted.fw-normal.small
+                = "(#{active}/#{inactive})"
             %span.text-muted.fw-normal.small
               = "(#{percentage}%)"
 

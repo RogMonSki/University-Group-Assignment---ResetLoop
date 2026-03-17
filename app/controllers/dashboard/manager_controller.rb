@@ -77,6 +77,7 @@ module Dashboard
     def load_subscription_stats
       @subscription_counts = UserSubscriptions.group(:plan_name).count
       @total_users = @subscription_counts.values.sum
+      @active_counts = UserSubscriptions.where(active: true).group(:plan_name).count
     end
   end
 end
