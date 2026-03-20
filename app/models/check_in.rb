@@ -37,12 +37,11 @@ class CheckIn < ApplicationRecord
   private
 
   def acceptable_media
-    acceptable_types = %w[video/mp4 video/quicktime video/x-msvideo]
+    video_types = %w[video/mp4 video/quicktime video/x-msvideo]
+    audio_types = %w[audio/webm audio/mp4 audio/ogg]
+    acceptable_types = video_types + audio_types
 
-    errors.add(:media, 'must be an MP4, MOV, or AVI video') unless media.content_type.in?(acceptable_types)
-
-    return unless media.byte_size > 50.megabytes
-
-    errors.add(:media, 'must be less than 50MB')
+    errors.add(:media, 'must be a valid video or audio file') unless media.content_type.in?(acceptable_types)
+    errors.add(:media, 'must be less than 50MB') if media.byte_size > 50.megabytes
   end
 end

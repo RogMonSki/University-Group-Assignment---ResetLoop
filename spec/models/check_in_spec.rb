@@ -71,6 +71,11 @@ RSpec.describe CheckIn do
       check_in = build(:check_in, :voice)
       expect(check_in).to be_voice
     end
+
+    it 'can be set to text' do
+      check_in = build(:check_in, :text)
+      expect(check_in).to be_text
+    end
   end
 
   describe 'validations' do
@@ -117,6 +122,36 @@ RSpec.describe CheckIn do
       expect(check_in).to be_valid
     end
 
+    it 'accepts audio/webm content type' do
+      check_in = build(:check_in, :voice)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+        filename: 'voice_note.webm',
+        content_type: 'audio/webm'
+      )
+      expect(check_in).to be_valid
+    end
+
+    it 'accepts audio/mp4 content type' do
+      check_in = build(:check_in, :voice)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+        filename: 'voice_note.mp4',
+        content_type: 'audio/mp4'
+      )
+      expect(check_in).to be_valid
+    end
+
+    it 'accepts audio/ogg content type' do
+      check_in = build(:check_in, :voice)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+        filename: 'voice_note.ogg',
+        content_type: 'audio/ogg'
+      )
+      expect(check_in).to be_valid
+    end
+
     it 'rejects invalid content types' do
       check_in = build(:check_in)
       check_in.media.attach(
@@ -125,7 +160,7 @@ RSpec.describe CheckIn do
         content_type: 'text/plain'
       )
       expect(check_in).not_to be_valid
-      expect(check_in.errors[:media]).to include('must be an MP4, MOV, or AVI video')
+      expect(check_in.errors[:media]).to include('must be a valid video or audio file')
     end
 
     it 'rejects files over 50MB' do

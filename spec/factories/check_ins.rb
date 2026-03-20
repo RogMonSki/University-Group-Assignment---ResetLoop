@@ -53,6 +53,16 @@ FactoryBot.define do
       end
     end
 
+    trait :with_audio do
+      after(:build) do |check_in|
+        check_in.media.attach(
+          io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+          filename: 'sample_audio.webm',
+          content_type: 'audio/webm'
+        )
+      end
+    end
+
     trait :without_caption do
       caption { nil }
     end
