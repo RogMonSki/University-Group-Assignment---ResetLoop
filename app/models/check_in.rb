@@ -43,11 +43,14 @@ class CheckIn < ApplicationRecord
 
   private
 
+private
+
   def acceptable_media
     return unless media.attached?
 
     validate_photo if photo?
     validate_video if video?
+    validate_audio if voice?
   end
 
   def validate_photo
@@ -57,6 +60,12 @@ class CheckIn < ApplicationRecord
 
   def validate_video
     errors.add(:media, 'must be an MP4, MOV, or AVI video') unless media.content_type.in?(VIDEO_TYPES)
+    errors.add(:media, 'must be less than 50MB') if media.byte_size > 50.megabytes
+  end
+
+  def validate_audio
+    audio_types = %w[audio/webm audio/mp4 audio/ogg]
+    errors.add(:media, 'must be a valid audio file') unless media.content_type.in?(audio_types)
     errors.add(:media, 'must be less than 50MB') if media.byte_size > 50.megabytes
   end
 end

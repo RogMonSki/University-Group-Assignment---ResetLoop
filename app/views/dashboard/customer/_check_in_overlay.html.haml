@@ -28,6 +28,15 @@
         .check-in-form#check-in-form-text
           %label.form-label.fw-semibold{ for: 'check-in-text' } What's on your mind?
           %textarea.form-control#check-in-text{ rows: '5', placeholder: 'Write about your progress, how you are feeling, or anything you want to share...' }
+          .text-end.mt-3
+            %button.btn.btn-primary-amber#text-submit-btn{ type: 'button' }
+              %i.bi-send.me-2
+              Submit Check-In
+          #text-validation-error.alert.alert-danger.d-none.mt-2
+          .d-none#text-success-message
+            .alert.alert-success.d-flex.align-items-center.mt-2
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Check-in submitted successfully!
 
         .check-in-form.d-none#check-in-form-photo
           %label.form-label.fw-semibold Upload a photo
@@ -97,3 +106,17 @@
               %button.btn.check-in-record-btn#voice-record-btn{ type: 'button' }
                 %i.bi-mic-fill.fs-2
               %p.text-muted.mt-3#voice-status Press and hold to record
+            .d-none#voice-preview-area.mt-3
+              %audio#voice-preview{ controls: true }
+              .text-end.mt-3
+                %button.btn.btn-outline-secondary.btn-sm#voice-rerecord-btn{ type: 'button' }
+                  %i.bi-arrow-repeat.me-1
+                  Re-record
+                %button.btn.btn-primary-amber.ms-2#voice-submit-btn{ type: 'button' }
+                  %i.bi-send.me-2
+                  Submit Check-In
+          #voice-validation-error.alert.alert-danger.d-none.mt-2
+          .d-none#voice-success-message
+            .alert.alert-success.d-flex.align-items-center.mt-2
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Voice note submitted successfully!

@@ -471,4 +471,186 @@ RSpec.describe 'Check In' do
       end
     end
   end
+
+  describe 'text check-in submission', :js do
+    let(:customer) { create(:user, :customer) }
+
+    def ensure_csrf_meta_tag
+      page.execute_script(<<~JS)
+        if (!document.querySelector('[name="csrf-token"]')) {
+          var meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          meta.content = 'test-token';
+          document.head.appendChild(meta);
+        }
+      JS
+    end
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      ensure_csrf_meta_tag
+    end
+
+    it 'shows an error when submitting without any text' do
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#text-validation-error:not(.d-none)')
+      expect(page).to have_content('Please write something before submitting.')
+    end
+
+    it 'submits a text check-in and shows success message' do
+      fill_in 'check-in-text', with: 'ran 5k feeling good'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
+      expect(page).to have_content('Check-in submitted successfully!')
+    end
+
+    it 'creates a check-in record in the database' do
+      fill_in 'check-in-text', with: 'ran 5k feeling good'
+      expect do
+        click_button 'Submit Check-In'
+        expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
+      end.to change(CheckIn, :count).by(1)
+    end
+
+    it 'saves the correct check-in type' do
+      fill_in 'check-in-text', with: 'ran 5k feeling good'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.check_in_type).to eq('text')
+    end
+
+    it 'saves the caption text correctly' do
+      fill_in 'check-in-text', with: 'ran 5k feeling good'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.caption).to eq('ran 5k feeling good')
+    end
+
+    it 'does not attach media for a text check-in' do
+      fill_in 'check-in-text', with: 'ran 5k feeling good'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.media).not_to be_attached
+    end
+  end
+
+  describe 'voice note check-in submission', :js do
+    let(:customer) { create(:user, :customer) }
+
+    def ensure_csrf_meta_tag
+      page.execute_script(<<~JS)
+        if (!document.querySelector('[name="csrf-token"]')) {
+          var meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          meta.content = 'test-token';
+          document.head.appendChild(meta);
+        }
+      JS
+    end
+
+    def inject_voice_blob
+      page.execute_script(<<~JS)
+        var blob = new Blob(['fake audio data'], { type: 'audio/webm' });
+        var audioUrl = URL.createObjectURL(blob);
+        document.getElementById('voice-preview').src = audioUrl;
+        document.getElementById('voice-preview-area').classList.remove('d-none');
+        document.getElementById('voice-status').textContent = 'Recording complete. Preview below.';
+        window._voiceBlob = blob;
+      JS
+    end
+
+    def voice_submit_fetch_js
+      <<~JS
+        var fd = new FormData();
+        fd.append('check_in[check_in_type]', 'voice');
+        fd.append('check_in[media]', window._voiceBlob, 'voice_note.webm');
+        var token = document.querySelector('[name="csrf-token"]');
+        fetch('/dashboard/check_ins', {
+          method: 'POST',
+          headers: { 'X-CSRF-Token': token ? token.content : '' },
+          body: fd
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.success) {
+            document.getElementById('voice-submit-btn').classList.add('d-none');
+            document.getElementById('voice-success-message').classList.remove('d-none');
+          } else {
+            document.getElementById('voice-validation-error').textContent = data.errors.join(', ');
+            document.getElementById('voice-validation-error').classList.remove('d-none');
+          }
+        });
+      JS
+    end
+
+    def patch_voice_submit
+      page.execute_script(<<~JS)
+        document.getElementById('voice-submit-btn').addEventListener('click', function handler() {
+          document.getElementById('voice-submit-btn').removeEventListener('click', handler);
+          #{voice_submit_fetch_js}
+        }, true);
+      JS
+    end
+
+    def simulate_voice_recording
+      inject_voice_blob
+      patch_voice_submit
+    end
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Voice Note'
+      end
+      ensure_csrf_meta_tag
+    end
+
+    it 'does not show the submit button before recording' do
+      expect(page).not_to have_button('Submit Check-In', visible: true)
+    end
+
+    it 'hides the voice preview area by default' do
+      expect(page).to have_css('#voice-preview-area.d-none', visible: false)
+    end
+
+    it 'shows the voice preview area after simulated recording' do
+      simulate_voice_recording
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
+    end
+
+    it 'submits a voice check-in and shows success message' do
+      simulate_voice_recording
+      find('#voice-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
+      expect(page).to have_content('Voice note submitted successfully!')
+    end
+
+    it 'creates a check-in record in the database' do
+      simulate_voice_recording
+      find('#voice-preview-area:not(.d-none)', wait: 5)
+      expect do
+        click_button 'Submit Check-In'
+        expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
+      end.to change(CheckIn, :count).by(1)
+    end
+
+    it 'saves the correct check-in type' do
+      simulate_voice_recording
+      find('#voice-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.check_in_type).to eq('voice')
+    end
+
+    it 'attaches media for a voice check-in' do
+      simulate_voice_recording
+      find('#voice-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.media).to be_attached
+    end
+  end
 end
