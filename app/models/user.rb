@@ -5,7 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
-#  banned                 :boolean
+#  banned                 :boolean          default(FALSE), not null
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -52,6 +52,14 @@ class User < ApplicationRecord
   has_many :ahoy_events,
            class_name: 'Ahoy::Event',
            dependent: :nullify
+
+  has_many :owned_groups, class_name: "Group", foreign_key: "owner_id"
+
+  has_many :memberships
+  has_many :groups, through: :memberships
+
+
+
 
   has_many :reviews, dependent: :destroy
   enum :role, { customer: 0, manager: 1, admin: 2 }

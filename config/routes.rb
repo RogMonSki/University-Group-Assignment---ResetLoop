@@ -18,6 +18,9 @@ Rails.application.routes.draw do
     end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer'
+    resource :group_goals, only: [:show, :create], controller: 'group_goals' do
+      post :add_goal
+    end
     resource :account, only: [:show], controller: 'account' do
       get :edit_name
       get :edit_email
