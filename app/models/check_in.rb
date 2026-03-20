@@ -42,5 +42,3 @@ class CheckIn < ApplicationRecord
     errors.add(:media, 'must be less than 50MB') if media.byte_size > 50.megabytes
   end
 end
-
-

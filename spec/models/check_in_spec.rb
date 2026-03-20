@@ -123,33 +123,33 @@ RSpec.describe CheckIn do
     end
 
     it 'accepts audio/webm content type' do
-        check_in = build(:check_in, :voice)
-        check_in.media.attach(
-          io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
-          filename: 'voice_note.webm',
-          content_type: 'audio/webm'
-        )
-        expect(check_in).to be_valid
+      check_in = build(:check_in, :voice)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+        filename: 'voice_note.webm',
+        content_type: 'audio/webm'
+      )
+      expect(check_in).to be_valid
     end
 
     it 'accepts audio/mp4 content type' do
-        check_in = build(:check_in, :voice)
-        check_in.media.attach(
-          io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
-          filename: 'voice_note.mp4',
-          content_type: 'audio/mp4'
-        )
-        expect(check_in).to be_valid
+      check_in = build(:check_in, :voice)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+        filename: 'voice_note.mp4',
+        content_type: 'audio/mp4'
+      )
+      expect(check_in).to be_valid
     end
 
     it 'accepts audio/ogg content type' do
-        check_in = build(:check_in, :voice)
-        check_in.media.attach(
-          io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
-          filename: 'voice_note.ogg',
-          content_type: 'audio/ogg'
-        )
-        expect(check_in).to be_valid
+      check_in = build(:check_in, :voice)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_audio.webm').open,
+        filename: 'voice_note.ogg',
+        content_type: 'audio/ogg'
+      )
+      expect(check_in).to be_valid
     end
 
     it 'rejects invalid content types' do
