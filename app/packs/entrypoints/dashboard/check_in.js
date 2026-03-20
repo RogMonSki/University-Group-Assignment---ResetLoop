@@ -42,16 +42,12 @@ export function initCheckIn() {
       }
 
       resetVideoForm();
-      var targetForm = document.getElementById('check-in-form-' + selectedType);
-      if (targetForm) {
-        targetForm.classList.remove('d-none');
-      }
-
-      resetVideoForm();
       resetPhotoForm();
       resetTextForm();
-      resetVoiceForm(); 
+      resetVoiceForm();
+    });
   });
+
   // ─── Photo ───────────────────────────────────────────────────────────────
 
   var photoUploadArea = document.getElementById('photo-upload-area');
