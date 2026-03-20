@@ -60,9 +60,11 @@
                   %label.form-label Cardholder Name
                   %input.form-control{ type: 'text', placeholder: 'John Doe', disabled: true }
 
-                %button.btn.btn-primary-amber.w-100.mt-3{}
-                  %i.bi-lock-fill.me-2
-                  Complete Purchase
+                = form_with url: checkout_dashboard_customer_path, method: :post, local: true do
+                  = hidden_field_tag :plan, params[:plan]
+                  %button.btn.btn-primary-amber.w-100.mt-3{ type: 'submit' }
+                    %i.bi-lock-fill.me-2
+                    Complete Purchase
 
           .col-md-5
             .card.bg-light

@@ -17,12 +17,31 @@ module Dashboard
     def checkout
       authorize! :show, :checkout
 
-      # render a contact sales page if plan selected is enterprise
-      return unless params[:plan] == 'enterprise'
+      plan = params[:plan].to_s
+      return redirect_back(fallback_location: dashboard_customer_contact_sales_path) if plan == 'enterprise'
 
-      redirect_back dashboard_customer_contact_sales_path
+      return unless request.post?
 
-      # otherwise, render a checkout page for the specific plan
+      unless allowed_plan?(plan)
+        return redirect_to(plans_dashboard_customer_path, alert: 'Invalid plan selected.')
+      end
+
+      update_subscription!(plan)
+      redirect_to(dashboard_customer_path, notice: 'Plan updated successfully.')
+    end
+
+    private
+
+    def allowed_plan?(plan)
+      %w[free professional].include?(plan)
+    end
+
+    def update_subscription!(plan)
+      current_user.user_subscriptions.update!(
+        plan_name: plan,
+        active: true,
+        started_at: Time.current
+      )
     end
   end
 end
