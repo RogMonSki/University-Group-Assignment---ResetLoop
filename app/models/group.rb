@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: groups
@@ -22,7 +24,7 @@ class Group < ApplicationRecord
 
   belongs_to :owner, class_name: 'User'
 
-  has_many :memberships
+  has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
   has_many :group_goals, as: :owner, class_name: 'Goal', dependent: :destroy
 

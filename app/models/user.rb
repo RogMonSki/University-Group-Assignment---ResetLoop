@@ -53,13 +53,10 @@ class User < ApplicationRecord
            class_name: 'Ahoy::Event',
            dependent: :nullify
 
-  has_many :owned_groups, class_name: "Group", foreign_key: "owner_id"
+  has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
 
-  has_many :memberships
+  has_many :memberships, dependent: :destroy
   has_many :groups, through: :memberships
-
-
-
 
   has_many :reviews, dependent: :destroy
   enum :role, { customer: 0, manager: 1, admin: 2 }

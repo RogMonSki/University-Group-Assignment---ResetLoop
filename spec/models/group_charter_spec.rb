@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe Group, 'charter functionality' do
+RSpec.describe Group do
   describe 'associations' do
     let(:user) { create(:user) }
     let(:group) { create(:group, owner: user) }
@@ -52,7 +52,7 @@ RSpec.describe Group, 'charter functionality' do
     let(:user) { create(:user) }
 
     it 'accepts nested attributes for goals' do
-      group = Group.create!(
+      group = described_class.create!(
         owner: user,
         name: 'Test Charter',
         user_count: 1,
@@ -65,7 +65,7 @@ RSpec.describe Group, 'charter functionality' do
     end
 
     it 'rejects blank goal attributes' do
-      group = Group.create!(
+      group = described_class.create!(
         owner: user,
         name: 'Test Charter',
         user_count: 1,
@@ -116,11 +116,11 @@ RSpec.describe Group, 'charter functionality' do
     end
 
     it 'returns only groups owned by the specified user' do
-      expect(Group.charters(user).count).to eq(2)
+      expect(described_class.charters(user).count).to eq(2)
     end
 
     it 'does not include groups owned by other users' do
-      expect(Group.charters(user).pluck(:name)).not_to include('Other Group')
+      expect(described_class.charters(user).pluck(:name)).not_to include('Other Group')
     end
   end
 end

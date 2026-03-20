@@ -34,10 +34,10 @@ module Dashboard
     end
 
     def charter_params
-      params.require(:group).permit(
-        :charter_type,
-        :name,
-        group_goals_attributes: %i[id title description _destroy]
+      params.expect(
+        group: [:charter_type,
+                :name,
+                { group_goals_attributes: %i[id title description _destroy] }]
       )
     end
   end

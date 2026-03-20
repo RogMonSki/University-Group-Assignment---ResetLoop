@@ -161,8 +161,8 @@ RSpec.describe 'Dashboard::Charters' do
 
     context 'with too many goals' do
       let(:params_with_many_goals) do
-        goals = (0..20).each_with_object({}) do |i, hash|
-          hash[i.to_s] = { title: "Goal #{i}" }
+        goals = (0..20).to_h do |i|
+          [i.to_s, { title: "Goal #{i}" }]
         end
         {
           group: {
