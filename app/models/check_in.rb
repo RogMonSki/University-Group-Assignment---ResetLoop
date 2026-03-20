@@ -43,8 +43,6 @@ class CheckIn < ApplicationRecord
 
   private
 
-private
-
   def acceptable_media
     return unless media.attached?
 

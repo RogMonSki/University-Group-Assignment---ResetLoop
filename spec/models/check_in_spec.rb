@@ -202,7 +202,7 @@ RSpec.describe CheckIn do
         content_type: 'text/plain'
       )
       expect(check_in).not_to be_valid
-      expect(check_in.errors[:media]).to include('must be a valid video or audio file')
+      expect(check_in.errors[:media]).to include('must be an MP4, MOV, or AVI video')
     end
 
     it 'rejects files over 50MB' do
