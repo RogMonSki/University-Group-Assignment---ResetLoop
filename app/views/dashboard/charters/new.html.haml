@@ -1,0 +1,15 @@
+- content_for(:title, 'Create Charter')
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        %h1.h3.mb-1 Create Your Charter
+        %p.text-muted.mb-0
+          Define your goals and commitments with a personal charter.
+
+    .row.justify-content-center
+      .col-lg-8
+        = render 'form', charter: @charter

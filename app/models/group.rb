@@ -18,9 +18,39 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 class Group < ApplicationRecord
-  belongs_to :owner, class_name: "User"
+  MAX_GOALS = 20
+
+  belongs_to :owner, class_name: 'User'
 
   has_many :memberships
   has_many :users, through: :memberships
-  has_many :group_goals, as: :owner, class_name: "Goal"
+  has_many :group_goals, as: :owner, class_name: 'Goal', dependent: :destroy
+
+  accepts_nested_attributes_for :group_goals,
+                                allow_destroy: true,
+                                reject_if: :all_blank
+
+  validates :name, presence: true
+  validate :goals_count_within_limit
+
+  # Virtual attribute for form logic (solo vs group charter type)
+  attr_accessor :charter_type
+
+  scope :charters, ->(user) { where(owner: user) }
+
+  def solo_charter?
+    name&.end_with?("'s Charter")
+  end
+
+  def display_name
+    name
+  end
+
+  private
+
+  def goals_count_within_limit
+    return unless group_goals.size > MAX_GOALS
+
+    errors.add(:group_goals, "cannot exceed #{MAX_GOALS} goals per charter")
+  end
 end

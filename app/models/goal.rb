@@ -17,4 +17,6 @@
 #
 class Goal < ApplicationRecord
   belongs_to :owner, polymorphic: true
+
+  validates :title, presence: true
 end

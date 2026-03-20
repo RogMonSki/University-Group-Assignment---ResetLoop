@@ -1,0 +1,89 @@
+.card{ data: { controller: 'charter-form' } }
+  = form_with model: charter, url: dashboard_charter_path, local: true, data: { 'charter-form-target': 'form' } do |f|
+    .card-header
+      %h5.mb-0
+        %i.bi-journal-text.me-2
+        Charter Details
+
+    .card-body
+      -# Charter Type Selection
+      .mb-4
+        %label.form-label.fw-semibold Charter Type
+        .btn-group.d-flex{ role: 'group' }
+          = f.radio_button :charter_type, 'solo',
+                           class: 'btn-check',
+                           id: 'charter_type_solo',
+                           checked: true,
+                           data: { action: 'change->charter-form#toggleCharterType' }
+          %label.btn.btn-outline-amber{ for: 'charter_type_solo' }
+            %i.bi-person.me-2
+            Solo Charter
+
+          = f.radio_button :charter_type, 'group',
+                           class: 'btn-check',
+                           id: 'charter_type_group',
+                           data: { action: 'change->charter-form#toggleCharterType' }
+          %label.btn.btn-outline-amber{ for: 'charter_type_group' }
+            %i.bi-people.me-2
+            Group Charter
+
+      -# Group Name (conditional - hidden for solo, shown for group)
+      .mb-4{ data: { 'charter-form-target': 'groupNameField' }, style: 'display: none;' }
+        = f.label :name, 'Charter Name', class: 'form-label'
+        = f.text_field :name, class: 'form-control',
+                       placeholder: 'e.g. Study Group, Fitness Team'
+
+      %hr.my-4
+
+      -# Goals Section Header
+      .mb-3.d-flex.justify-content-between.align-items-center
+        %h6.mb-0
+          %i.bi-bullseye.me-2
+          Goals
+          %span.badge.bg-secondary.ms-2{ data: { 'charter-form-target': 'goalCount' } }
+            = charter.group_goals.size
+          %small.text-muted.ms-2 (max 20)
+
+      -# Goals Container
+      #goals-container{ data: { 'charter-form-target': 'goalsContainer' } }
+        = f.fields_for :group_goals do |goal_form|
+          = render 'goal_fields', f: goal_form
+
+      -# Add Goal Button
+      .mb-4
+        %button.btn.btn-outline-amber.btn-sm{ type: 'button',
+                                                   data: { action: 'click->charter-form#addGoal',
+                                                          'charter-form-target': 'addButton' } }
+          %i.bi-plus-circle.me-2
+          Add Goal
+
+      -# Goal Template (hidden, for JS cloning)
+      %template{ data: { 'charter-form-target': 'goalTemplate' } }
+        .goal-fields.card.mb-3.border{ data: { 'charter-form-target': 'goalField' } }
+          .card-body
+            .row.g-3
+              .col-md-6
+                %label.form-label Goal Title
+                %input.form-control{ type: 'text',
+                                     name: 'group[group_goals_attributes][NEW_INDEX][title]',
+                                     placeholder: 'e.g. Complete project milestone',
+                                     required: true }
+              .col-md-6
+                %label.form-label Description (optional)
+                %input.form-control{ type: 'text',
+                                     name: 'group[group_goals_attributes][NEW_INDEX][description]',
+                                     placeholder: 'Add details...' }
+            .row.mt-2
+              .col-12.text-end
+                %button.btn.btn-link.btn-sm.text-danger.remove-goal{ type: 'button',
+                                                                      data: { action: 'click->charter-form#removeGoal' } }
+                  %i.bi-trash.me-1
+                  Remove
+
+    .card-footer.d-flex.justify-content-between
+      = link_to dashboard_customer_path, class: 'btn btn-outline-amber' do
+        %i.bi-arrow-left.me-2
+        Cancel
+      %button.btn.btn-primary-amber{ type: 'submit' }
+        %i.bi-check-circle.me-2
+        Create Charter

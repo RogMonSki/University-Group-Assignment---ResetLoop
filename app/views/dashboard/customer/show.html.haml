@@ -19,9 +19,13 @@
               New features and capabilities
 
             .mt-4
-              = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
-                %i.bi-gear.me-2
-                Account Settings
+              .d-flex.justify-content-center.gap-3
+                = link_to new_dashboard_charter_path, class: 'btn btn-primary-amber' do
+                  %i.bi-journal-plus.me-2
+                  Create Charter
+                = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
+                  %i.bi-gear.me-2
+                  Account Settings
 
             .row.justify-content-center.mt-4
               .col-md-8

@@ -17,9 +17,16 @@
 #
 FactoryBot.define do
   factory :goal do
-    title { "MyString" }
-    description { "MyText" }
+    sequence(:title) { |n| "Goal #{n}" }
+    description { 'Goal description' }
     status { false }
-    owner { nil }
+
+    trait :for_group do
+      association :owner, factory: :group
+    end
+
+    trait :completed do
+      status { true }
+    end
   end
 end
