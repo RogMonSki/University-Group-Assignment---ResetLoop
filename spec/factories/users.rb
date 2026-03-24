@@ -5,6 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  banned                 :boolean
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -27,16 +28,19 @@
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  ahoy_visit_id          :bigint
+#  user_subscriptions_id  :bigint
 #
 # Indexes
 #
-#  index_users_on_ahoy_visit_id         (ahoy_visit_id)
-#  index_users_on_email                 (email) UNIQUE
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#  index_users_on_ahoy_visit_id          (ahoy_visit_id)
+#  index_users_on_email                  (email) UNIQUE
+#  index_users_on_reset_password_token   (reset_password_token) UNIQUE
+#  index_users_on_user_subscriptions_id  (user_subscriptions_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (ahoy_visit_id => ahoy_visits.id)
+#  fk_rails_...  (user_subscriptions_id => user_subscriptions.id)
 #
 
 FactoryBot.define do
@@ -56,6 +60,10 @@ FactoryBot.define do
 
     trait :customer do
       role { :customer }
+    end
+
+    trait :banned do
+      banned { true }
     end
   end
 end

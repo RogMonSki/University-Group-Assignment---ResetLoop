@@ -4,11 +4,15 @@ module Dashboard
   # Manages user CRUD operations within the admin dashboard.
   class UsersController < ApplicationController
     before_action :authenticate_user!
-    before_action :set_user, only: %i[edit update destroy]
+    before_action :set_user, only: %i[edit update destroy ban]
 
     def new
       authorize! :create, User
       @user = User.new
+    end
+
+    def account
+      authorize! :show, :account
     end
 
     def edit
@@ -40,6 +44,13 @@ module Dashboard
       authorize! :destroy, @user
       @user.destroy
       redirect_to dashboard_admin_path, notice: 'User was successfully deleted.'
+    end
+
+    def ban
+      authorize! :update, @user
+      @user.update!(banned: !@user.banned?)
+      status = @user.banned? ? 'banned' : 'unbanned'
+      redirect_to dashboard_admin_path, notice: "User was successfully #{status}."
     end
 
     private

@@ -60,6 +60,12 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('bi-currency-dollar')
       end
 
+      it 'contains subscription metrics section' do
+        get dashboard_manager_path
+        expect(response.body).to include('bi-people')
+        expect(response.body).to include('User Subscriptions')
+      end
+
       it 'contains check-in metrics section' do
         get dashboard_manager_path
         expect(response.body).to include('bi-clipboard-check')
@@ -161,6 +167,139 @@ RSpec.describe 'Manager Dashboard' do
           expect(body).to match(/Professional.*1/m)
 
           expect(body).to include('+2')
+        end
+      end
+
+      context 'when viewing Subscription Stats' do
+        before do
+          pro_user = create(:user)
+          pro_user.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          inactive_pro_user = create(:user)
+          inactive_pro_user.user_subscriptions.update!(plan_name: :professional, active: false)
+
+          enterprise_user = create(:user)
+          enterprise_user.user_subscriptions.update!(plan_name: :enterprise, active: true)
+
+          inactive_enterprise_user = create(:user)
+          inactive_enterprise_user.user_subscriptions.update!(plan_name: :enterprise, active: false)
+
+          create(:user) # another free user
+        end
+
+        it 'shows subscription counts by plan', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('User Subscriptions')
+          expect(body).to match(/FREE.*Free Tier/m)
+          expect(body).to match(/PROFESSIONAL.*Professional/m)
+          expect(body).to match(/ENTERPRISE.*Enterprise/m)
+        end
+
+        it 'shows active and inactive counts for paid plans', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          # Professional: 2 total, 1 active, 1 inactive -> (1/1)
+          expect(body).to match(%r{PROFESSIONAL.*\(1/1\)}m)
+          # Enterprise: 2 total, 1 active, 1 inactive -> (1/1)
+          expect(body).to match(%r{ENTERPRISE.*\(1/1\)}m)
+        end
+
+        it 'does not show active/inactive counts for free tier' do
+          get dashboard_manager_path
+          body = response.body
+
+          # Extract the free tier row (between FREE badge and the next tier badge)
+          free_section = body[/FREE.*?Free Tier.*?(?=PROFESSIONAL)/m]
+          expect(free_section).not_to match(%r{\(\d+/\d+\)})
+        end
+
+        context 'when filtering by date range' do
+          before do
+            UserSubscriptions.delete_all
+            User.delete_all
+
+            within_range_active = create(:user)
+            within_range_active.user_subscriptions.update!(
+              plan_name: :professional,
+              active: true,
+              started_at: 5.days.ago
+            )
+
+            within_range_inactive = create(:user)
+            within_range_inactive.user_subscriptions.update!(
+              plan_name: :professional,
+              active: false,
+              started_at: 6.days.ago
+            )
+
+            outside_range_active = create(:user)
+            outside_range_active.user_subscriptions.update!(
+              plan_name: :enterprise,
+              active: true,
+              started_at: 2.months.ago
+            )
+
+            outside_range_inactive = create(:user)
+            outside_range_inactive.user_subscriptions.update!(
+              plan_name: :enterprise,
+              active: false,
+              started_at: 3.months.ago
+            )
+          end
+
+          it 'filters active and inactive counts based on the selected dates' do
+            get dashboard_manager_path, params: {
+              start_date: 10.days.ago.to_date.to_s,
+              end_date: 2.days.ago.to_date.to_s
+            }
+
+            doc = Nokogiri::HTML(response.body)
+            stats_text = doc.at_css('.subscription-stats').text.squish
+
+            expect(stats_text).to include('PROFESSIONAL Professional 2 (1/1)')
+            expect(stats_text).to include('ENTERPRISE Enterprise 0 (0/0)')
+          end
+        end
+
+        context 'when dates are invalid' do
+          it 'falls back to the default range and returns success' do
+            get dashboard_manager_path, params: {
+              start_date: 'not-a-date',
+              end_date: 'also-not-a-date'
+            }
+
+            expect(response).to have_http_status(:success)
+            expect(response.body).to include('Incorrect date')
+
+            doc = Nokogiri::HTML(response.body)
+            start_value = doc.at_css('input[name="start_date"]')&.[]('value')
+            end_value = doc.at_css('input[name="end_date"]')&.[]('value')
+
+            expect(start_value).to eq(Time.zone.now.beginning_of_month.to_date.to_s)
+            expect(end_value).to eq(Time.zone.now.end_of_month.to_date.to_s)
+          end
+        end
+
+        context 'when start date is after end date' do
+          it 'normalizes the range' do
+            start_date = 2.days.ago.to_date
+            end_date = 10.days.ago.to_date
+
+            get dashboard_manager_path, params: {
+              start_date: start_date.to_s,
+              end_date: end_date.to_s
+            }
+
+            doc = Nokogiri::HTML(response.body)
+            start_value = doc.at_css('input[name="start_date"]')&.[]('value')
+            end_value = doc.at_css('input[name="end_date"]')&.[]('value')
+
+            expect(start_value).to eq(end_date.to_s)
+            expect(end_value).to eq(start_date.to_s)
+          end
         end
       end
 

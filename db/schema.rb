@@ -203,6 +203,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_16_181629) do
     t.string "registered_interest", default: "f"
   end
 
+  create_table "user_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "expires_at", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "plan_name", default: 0, null: false
+    t.index ["user_id"], name: "index_user_subscriptions_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -222,6 +233,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_16_181629) do
     t.integer "role", default: 0, null: false
     t.bigint "ahoy_visit_id"
     t.string "name"
+    t.bigint "user_subscriptions_id"
+    t.boolean "banned"
     t.boolean "reminder_enabled", default: false
     t.time "reminder_time", default: "2000-01-01 09:00:00"
     t.string "reminder_frequency"
@@ -229,9 +242,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_16_181629) do
     t.index ["ahoy_visit_id"], name: "index_users_on_ahoy_visit_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["user_subscriptions_id"], name: "index_users_on_user_subscriptions_id"
   end
 
   add_foreign_key "check_ins", "users"
   add_foreign_key "reviews", "users"
+  add_foreign_key "user_subscriptions", "users"
   add_foreign_key "users", "ahoy_visits"
+  add_foreign_key "users", "user_subscriptions", column: "user_subscriptions_id"
 end

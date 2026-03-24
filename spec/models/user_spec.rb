@@ -5,6 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  banned                 :boolean
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -27,16 +28,19 @@
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  ahoy_visit_id          :bigint
+#  user_subscriptions_id  :bigint
 #
 # Indexes
 #
-#  index_users_on_ahoy_visit_id         (ahoy_visit_id)
-#  index_users_on_email                 (email) UNIQUE
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
+#  index_users_on_ahoy_visit_id          (ahoy_visit_id)
+#  index_users_on_email                  (email) UNIQUE
+#  index_users_on_reset_password_token   (reset_password_token) UNIQUE
+#  index_users_on_user_subscriptions_id  (user_subscriptions_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (ahoy_visit_id => ahoy_visits.id)
+#  fk_rails_...  (user_subscriptions_id => user_subscriptions.id)
 #
 require 'rails_helper'
 
@@ -166,6 +170,32 @@ RSpec.describe User do
         expected_modules.each do |mod|
           expect(described_class.devise_modules).to include(mod)
         end
+      end
+    end
+  end
+
+  describe 'ban functionality' do
+    describe '#active_for_authentication?' do
+      it 'returns true for a non-banned user' do
+        user = create(:user)
+        expect(user.active_for_authentication?).to be true
+      end
+
+      it 'returns false for a banned user' do
+        user = create(:user, :banned)
+        expect(user.active_for_authentication?).to be false
+      end
+    end
+
+    describe '#inactive_message' do
+      it 'returns :banned for a banned user' do
+        user = create(:user, :banned)
+        expect(user.inactive_message).to eq(:banned)
+      end
+
+      it 'does not return :banned for a non-banned user' do
+        user = create(:user)
+        expect(user.inactive_message).not_to eq(:banned)
       end
     end
   end
