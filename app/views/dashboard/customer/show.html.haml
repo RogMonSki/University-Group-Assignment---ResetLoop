@@ -3,15 +3,19 @@
 .customer-dashboard
   = render 'dashboard/navigation'
   .container-fluid
-    - if @solo_charter
-      .row.justify-content-center.my-4
-        .col-md-8
-          = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
-
     .row
       .col-12
         .card
           .card-body.text-center.py-5
+            .row.justify-content-center.mt-4
+              .col-md-8
+                .alert.alert-info.d-flex.align-items-center
+                  %i.bi-info-circle-fill.me-3.fs-4
+                  .alert-content
+                    %strong Coming Soon:
+                    %span.ms-1
+                      Usage analytics, support tickets, and more.
+                      
             %i.bi-person-workspace.display-1.text-primary.mb-4.d-block
             %h3 Welcome to your Customer Dashboard
             %p.text-muted.mb-4
@@ -31,11 +35,9 @@
                   %i.bi-gear.me-2
                   Account Settings
 
-            .row.justify-content-center.mt-4
-              .col-md-8
-                .alert.alert-info.d-flex.align-items-center
-                  %i.bi-info-circle-fill.me-3.fs-4
-                  .alert-content
-                    %strong Coming Soon:
-                    %span.ms-1
-                      Usage analytics, support tickets, and more.
+              - if @solo_charter
+                .row.justify-content-center.my-4
+                  .col-md-8
+                    = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
+
+            
