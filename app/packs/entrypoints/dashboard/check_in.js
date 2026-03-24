@@ -138,11 +138,6 @@ export function initCheckIn() {
         formData.append('check_in[caption]', caption.value.trim());
       }
 
-      var tagsInput = document.getElementById('global-check-in-tags');
-      if (tagsInput && tagsInput.value.trim()) {
-        formData.append('check_in[tags]', tagsInput.value.trim());
-      }
-
       fetch('/dashboard/check_ins', {
         method: 'POST',
         headers: {

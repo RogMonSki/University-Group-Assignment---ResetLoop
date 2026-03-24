@@ -90,8 +90,7 @@ RSpec.describe 'Dashboard::CheckIns' do
           check_in: {
             check_in_type: 'photo',
             media: photo_file,
-            caption: 'Here is my photo update!',
-            tags: 'progress, design'
+            caption: 'Here is my photo update!'
           }
         }
       end
@@ -117,7 +116,6 @@ RSpec.describe 'Dashboard::CheckIns' do
           expect(created_check_in.photo?).to be true
           expect(created_check_in.media).to be_attached
           expect(created_check_in.caption).to eq('Here is my photo update!')
-          expect(created_check_in.tags).to eq('progress, design')
         end
       end
     end

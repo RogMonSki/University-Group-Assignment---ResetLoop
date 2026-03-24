@@ -7,22 +7,18 @@
 #  id            :bigint           not null, primary key
 #  caption       :text
 #  check_in_type :integer          default("text"), not null
-#  tags          :string
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
-#  goal_id       :bigint
 #  user_id       :bigint           not null
 #
 # Indexes
 #
 #  index_check_ins_on_check_in_type  (check_in_type)
 #  index_check_ins_on_created_at     (created_at)
-#  index_check_ins_on_goal_id        (goal_id)
 #  index_check_ins_on_user_id        (user_id)
 #
 # Foreign Keys
 #
-#  fk_rails_...  (goal_id => goals.id)
 #  fk_rails_...  (user_id => users.id)
 #
 require 'rails_helper'
@@ -122,19 +118,6 @@ RSpec.describe CheckIn do
       allow(check_in.media.blob).to receive(:byte_size).and_return(11.megabytes)
       expect(check_in).not_to be_valid
       expect(check_in.errors[:media]).to include('must be less than 10MB')
-    end
-  end
-
-  describe 'tags attribute' do
-    it 'can store and retrieve tags' do
-      check_in = build(:check_in, tags: 'Workout, Morning Routine')
-      expect(check_in.tags).to eq('Workout, Morning Routine')
-      expect(check_in).to be_valid
-    end
-
-    it 'is valid even if tags are nil' do
-      check_in = build(:check_in, tags: nil)
-      expect(check_in).to be_valid
     end
   end
 
