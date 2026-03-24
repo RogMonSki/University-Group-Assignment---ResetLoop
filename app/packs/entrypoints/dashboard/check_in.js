@@ -42,6 +42,7 @@ export function initCheckIn() {
       }
 
       resetVideoForm();
+      resetPhotoForm();
       resetTextForm();
       resetVoiceForm();
     });
@@ -52,18 +53,167 @@ export function initCheckIn() {
   var photoUploadArea = document.getElementById('photo-upload-area');
   var photoInput = document.getElementById('photo-input');
   if (photoUploadArea && photoInput) {
-    photoUploadArea.addEventListener('click', function () {
+    // Click - file select
+    photoUploadArea.addEventListener('click', function (e) {
+      if (e.target !== photoInput) {
+        photoInput.click();
+      }
+    });
+    // Drag and drop
+    photoUploadArea.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      photoUploadArea.classList.add('drag-over');
+    });
+    photoUploadArea.addEventListener('dragleave', function () {
+      photoUploadArea.classList.remove('drag-over');
+    });
+    photoUploadArea.addEventListener('drop', function (e) {
+      e.preventDefault();
+      photoUploadArea.classList.remove('drag-over');
+      if (e.dataTransfer.files.length > 0) {
+        photoInput.files = e.dataTransfer.files;
+        photoInput.dispatchEvent(new Event('change'));
+      }
+    });
+    // Change file, preview and validation check
+    photoInput.addEventListener('change', function () {
+      var file = photoInput.files[0];
+      if (!file) return;
+
+      var errorEl = document.getElementById('photo-validation-error');
+      errorEl.classList.add('d-none');
+      errorEl.textContent = '';
+
+      var allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      if (allowedTypes.indexOf(file.type) === -1) {
+        showPhotoError('Please select a JPG, PNG, GIF, or WEBP image.');
+        photoInput.value = '';
+        return;
+      }
+      // Validate 10MB
+      if (file.size > 10 * 1024 * 1024) { 
+        showPhotoError('Photo must be less than 10MB.');
+        photoInput.value = '';
+        return;
+      }
+      
+      var photoPreview = document.getElementById('photo-preview');
+      photoPreview.src = URL.createObjectURL(file);
+
+      document.getElementById('photo-upload-area').classList.add('d-none');
+      document.getElementById('photo-preview-area').classList.remove('d-none');
+      document.getElementById('photo-caption-area').classList.remove('d-none');
+      document.getElementById('photo-submit-area').classList.remove('d-none');
+
+      var sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      document.getElementById('photo-file-info').textContent = file.name + ' (' + sizeMB + 'MB)';
+    });
+  }
+  // Select other file button
+  var photoChangeBtn = document.getElementById('photo-change-btn');
+  if (photoChangeBtn) {
+    photoChangeBtn.addEventListener('click', function () {
+      resetPhotoForm();
       photoInput.click();
     });
   }
+  // Submit form
+  var photoSubmitBtn = document.getElementById('photo-submit-btn');
+  if (photoSubmitBtn) {
+    photoSubmitBtn.addEventListener('click', function () {
+      if (!photoInput.files[0]) {
+        showPhotoError('Please select a photo first.');
+        return;
+      }
+
+      photoSubmitBtn.disabled = true;
+      photoSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+
+      var formData = new FormData();
+      formData.append('check_in[check_in_type]', 'photo');
+      formData.append('check_in[media]', photoInput.files[0]);
+
+      var caption = document.getElementById('photo-caption');
+      if (caption && caption.value.trim()) {
+        formData.append('check_in[caption]', caption.value.trim());
+      }
+
+      fetch('/dashboard/check_ins', {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: formData
+      })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (result.ok && result.data.success) {
+          document.getElementById('photo-submit-area').classList.add('d-none');
+          document.getElementById('photo-success-message').classList.remove('d-none');
+          setTimeout(function () {
+            var overlay = document.getElementById('check-in-overlay');
+            if (overlay) overlay.classList.remove('active');
+            resetPhotoForm();
+            window.location.reload();
+          }, 1500);
+        } else {
+          var errors = result.data.errors ? result.data.errors.join(', ') : 'Something went wrong.';
+          showPhotoError(errors);
+          resetPhotoSubmitBtn();
+        }
+      })
+      .catch(function () {
+        showPhotoError('Network error. Please try again.');
+        resetPhotoSubmitBtn();
+      });
+    });
+  }
+  // Helper function
+  function showPhotoError(message) {
+    var errorEl = document.getElementById('photo-validation-error');
+    errorEl.textContent = message;
+    errorEl.classList.remove('d-none');
+  }
+  function resetPhotoSubmitBtn() {
+    if (photoSubmitBtn) {
+      photoSubmitBtn.disabled = false;
+      photoSubmitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+    }
+  }
+
+  function resetPhotoForm() {
+    var photoPreview = document.getElementById('photo-preview');
+    if (photoPreview && photoPreview.src) {
+      URL.revokeObjectURL(photoPreview.src);
+      photoPreview.src = '';
+    }
+    document.getElementById('photo-upload-area')?.classList.remove('d-none');
+    document.getElementById('photo-preview-area')?.classList.add('d-none');
+    document.getElementById('photo-caption-area')?.classList.add('d-none');
+    document.getElementById('photo-submit-area')?.classList.add('d-none');
+    document.getElementById('photo-success-message')?.classList.add('d-none');
+    document.getElementById('photo-validation-error')?.classList.add('d-none');
+    
+    if (document.getElementById('photo-caption')) document.getElementById('photo-caption').value = '';
+    if (document.getElementById('photo-input')) document.getElementById('photo-input').value = '';
+    
+    resetPhotoSubmitBtn();
+  }
+
 
   // ─── Video ───────────────────────────────────────────────────────────────
 
   var videoUploadArea = document.getElementById('video-upload-area');
   var videoInput = document.getElementById('video-input');
   if (videoUploadArea && videoInput) {
-    videoUploadArea.addEventListener('click', function () {
-      videoInput.click();
+    videoUploadArea.addEventListener('click', function (e) {
+      if (e.target !== videoInput) {
+        videoInput.click();
+      }
     });
 
     videoUploadArea.addEventListener('dragover', function (e) {

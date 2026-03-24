@@ -1,0 +1,15 @@
+document.addEventListener('change', function(e) {
+  const freqSelect = document.getElementById('freq-select');
+  const customDays = document.getElementById('custom-days-input');
+  const saveBtn = document.getElementById('save-btn');
+
+  // All transition logic
+  if (freqSelect && customDays) {
+    customDays.style.display = freqSelect.value === 'custom' ? 'block' : 'none';
+  }
+
+  // Detected change of save settings, highlight
+  if (saveBtn) {
+    saveBtn.classList.add('btn-highlight');
+  }
+});

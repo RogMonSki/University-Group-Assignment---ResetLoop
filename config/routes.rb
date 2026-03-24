@@ -17,7 +17,9 @@ Rails.application.routes.draw do
       get 'journey/:id', to: 'admin#journey', as: :journey
     end
     resource :manager, only: [:show], controller: 'manager'
-    resource :customer, only: [:show], controller: 'customer'
+    resource :customer, only: [:show], controller: 'customer' do
+      patch :update_reminders
+    end
     resources :check_ins, only: [:create]
     resource :account, only: [:show], controller: 'account' do
       get :edit_name

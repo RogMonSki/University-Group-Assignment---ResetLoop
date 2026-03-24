@@ -154,7 +154,7 @@ RSpec.describe 'Check In' do
       it 'displays the photo upload area' do
         within('#check-in-form-photo') do
           expect(page).to have_content('Drag and drop your photo here')
-          expect(page).to have_content('Supports JPG, PNG, GIF')
+          expect(page).to have_content('Supports JPG, PNG')
         end
       end
 

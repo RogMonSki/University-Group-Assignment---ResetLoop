@@ -77,6 +77,49 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
     end
 
+    context 'with valid photo parameters' do
+      let(:customer) { create(:user, :customer) }
+      let(:photo_file) do
+        fixture_file_upload(
+          Rails.root.join('spec/factories/files/test_image.jpg'),
+          'image/jpeg'
+        )
+      end
+      let(:valid_photo_params) do
+        {
+          check_in: {
+            check_in_type: 'photo',
+            media: photo_file,
+            caption: 'Here is my photo update!'
+          }
+        }
+      end
+
+      before { sign_in customer }
+
+      it 'creates a new photo check-in' do
+        expect do
+          post dashboard_check_ins_path, params: valid_photo_params
+        end.to change(CheckIn, :count).by(1)
+      end
+
+      context 'when the request is complete' do
+        before { post dashboard_check_ins_path, params: valid_photo_params }
+
+        it 'returns a successful status' do
+          expect(response).to have_http_status(:created)
+          expect(response.parsed_body['success']).to be true
+        end
+
+        it 'saves the correct attributes to the database' do
+          created_check_in = CheckIn.last
+          expect(created_check_in.photo?).to be true
+          expect(created_check_in.media).to be_attached
+          expect(created_check_in.caption).to eq('Here is my photo update!')
+        end
+      end
+    end
+
     context 'with invalid params' do
       let(:customer) { create(:user, :customer) }
 

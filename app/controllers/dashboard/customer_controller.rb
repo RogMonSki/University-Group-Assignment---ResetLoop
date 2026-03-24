@@ -9,5 +9,20 @@ module Dashboard
       authorize! :show, :customer_dashboard
       @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
     end
+
+    def update_reminders
+      if current_user.update(reminder_params)
+        redirect_to dashboard_customer_path, notice: 'Your Reminder settings updated successfully!'
+      else
+        @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
+        redirect_to dashboard_customer_path, notice: 'Failed to updated your settings'
+      end
+    end
+
+    private
+
+    def reminder_params
+      params.expect(user: [:reminder_enabled, :reminder_time, :reminder_frequency, { reminder_days: [] }])
+    end
   end
 end
