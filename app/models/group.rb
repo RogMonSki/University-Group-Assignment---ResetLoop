@@ -34,6 +34,7 @@ class Group < ApplicationRecord
 
   validates :name, presence: true
   validate :goals_count_within_limit
+  validate :solo_charter_uniqueness, on: :create
 
   # Virtual attribute for form logic (solo vs group charter type)
   attr_accessor :charter_type
@@ -54,5 +55,16 @@ class Group < ApplicationRecord
     return unless group_goals.size > MAX_GOALS
 
     errors.add(:group_goals, "cannot exceed #{MAX_GOALS} goals per charter")
+  end
+
+  def solo_charter_uniqueness
+    return unless solo_charter?
+    return if owner_id.blank?
+
+    existing = Group.where(owner_id: owner_id)
+    existing = existing.where.not(id: id) if persisted?
+    return unless existing.any?(&:solo_charter?)
+
+    errors.add(:base, 'You already have a solo charter. Only one solo charter is allowed.')
   end
 end

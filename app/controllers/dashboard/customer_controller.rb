@@ -7,7 +7,8 @@ module Dashboard
 
     def show
       authorize! :show, :customer_dashboard
-      # Placeholder for future customer dashboard features
+      @solo_charter = current_user.solo_charter
+      @has_group_charters = current_user.has_group_charters?
     end
   end
 end

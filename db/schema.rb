@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_20_134353) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_24_113654) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,7 +128,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_20_134353) do
   create_table "goals", force: :cascade do |t|
     t.string "title"
     t.text "description"
-    t.boolean "status"
+    t.boolean "status", default: false
     t.string "owner_type", null: false
     t.bigint "owner_id", null: false
     t.datetime "created_at", null: false

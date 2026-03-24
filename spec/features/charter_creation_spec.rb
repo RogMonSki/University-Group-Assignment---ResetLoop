@@ -143,6 +143,65 @@ RSpec.describe 'Charter Creation', :js do
     end
   end
 
+  describe 'solo charter limit', :js do
+    before do
+      create(:group, :solo_charter, :charter, owner: customer)
+    end
+
+    it 'shows warning when user already has a solo charter' do
+      visit new_dashboard_charter_path
+      expect(page).to have_content('You already have a solo charter')
+    end
+
+    it 'disables solo charter radio button' do
+      visit new_dashboard_charter_path
+      expect(page).to have_field('charter_type_solo', disabled: true)
+    end
+
+    it 'pre-selects group charter type' do
+      visit new_dashboard_charter_path
+      expect(page).to have_checked_field('charter_type_group')
+    end
+
+    it 'still allows creating a group charter' do
+      visit new_dashboard_charter_path
+
+      find('[data-charter-form-target="groupNameField"] input').set('New Group')
+
+      within(first('.goal-fields')) do
+        fill_in 'Goal Title', with: 'Group goal'
+      end
+
+      click_button 'Create Charter'
+      expect(page).to have_content('Charter created successfully')
+    end
+  end
+
+  describe 'dashboard charter display' do
+    it 'shows solo charter card on dashboard when one exists' do
+      charter = create(:group, :solo_charter, :charter, owner: customer, goals_count: 3)
+      visit dashboard_customer_path
+      expect(page).to have_content(charter.display_name)
+      expect(page).to have_link('View Details')
+    end
+
+    it 'does not show solo charter card when none exists' do
+      visit dashboard_customer_path
+      expect(page).not_to have_content('View Details')
+    end
+
+    it 'shows View Group Charters button when group charters exist' do
+      create(:group, owner: customer, name: 'Study Group')
+      visit dashboard_customer_path
+      expect(page).to have_link('View Group Charters')
+    end
+
+    it 'does not show View Group Charters button when no group charters exist' do
+      visit dashboard_customer_path
+      expect(page).not_to have_link('View Group Charters')
+    end
+  end
+
   describe 'form navigation' do
     before { visit new_dashboard_charter_path }
 

@@ -46,6 +46,35 @@ RSpec.describe Group do
         expect(group.errors[:group_goals]).to include("cannot exceed #{Group::MAX_GOALS} goals per charter")
       end
     end
+
+    describe 'solo_charter_uniqueness' do
+      let(:user) { create(:user, name: 'Test User') }
+
+      it 'allows creating the first solo charter' do
+        charter = build(:group, :solo_charter, owner: user)
+        expect(charter).to be_valid
+      end
+
+      it 'prevents creating a second solo charter for the same user' do
+        create(:group, :solo_charter, owner: user)
+        second = build(:group, :solo_charter, owner: user)
+        expect(second).not_to be_valid
+        expect(second.errors[:base]).to include('You already have a solo charter. Only one solo charter is allowed.')
+      end
+
+      it 'allows creating group charters when a solo charter exists' do
+        create(:group, :solo_charter, owner: user)
+        group_charter = build(:group, owner: user, name: 'My Group')
+        expect(group_charter).to be_valid
+      end
+
+      it 'allows different users to each have a solo charter' do
+        other_user = create(:user, name: 'Other User')
+        create(:group, :solo_charter, owner: user)
+        other_solo = build(:group, :solo_charter, owner: other_user)
+        expect(other_solo).to be_valid
+      end
+    end
   end
 
   describe 'nested attributes' do

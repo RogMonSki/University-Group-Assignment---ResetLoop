@@ -7,7 +7,7 @@
 #  id          :bigint           not null, primary key
 #  description :text
 #  owner_type  :string           not null
-#  status      :boolean
+#  status      :boolean          default(FALSE)
 #  title       :string
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null

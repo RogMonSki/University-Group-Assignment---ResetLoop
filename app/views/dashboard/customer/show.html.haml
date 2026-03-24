@@ -8,6 +8,11 @@
         %h1.h2 Customer Dashboard
         %p.text-muted Your personal dashboard
 
+    - if @solo_charter
+      .row.justify-content-center.mb-4
+        .col-md-8
+          = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
+
     .row
       .col-12
         .card
@@ -20,6 +25,10 @@
 
             .mt-4
               .d-flex.justify-content-center.gap-3
+                - if @has_group_charters
+                  = link_to dashboard_charters_path, class: 'btn btn-primary-amber' do
+                    %i.bi-people.me-2
+                    View Group Charters
                 = link_to new_dashboard_charter_path, class: 'btn btn-primary-amber' do
                   %i.bi-journal-plus.me-2
                   Create Charter

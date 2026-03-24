@@ -65,6 +65,18 @@ class User < ApplicationRecord
     manager? || admin?
   end
 
+  def has_solo_charter? # rubocop:disable Naming/PredicatePrefix
+    owned_groups.any?(&:solo_charter?)
+  end
+
+  def solo_charter
+    owned_groups.find(&:solo_charter?)
+  end
+
+  def has_group_charters? # rubocop:disable Naming/PredicatePrefix
+    owned_groups.any? { |g| !g.solo_charter? }
+  end
+
   def active_for_authentication?
     super && !banned?
   end

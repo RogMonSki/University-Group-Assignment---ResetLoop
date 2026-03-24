@@ -1,0 +1,15 @@
+- content_for(:title, 'Edit Charter')
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        %h1.h3.mb-1 Edit Your Charter
+        %p.text-muted.mb-0
+          Update your goals and commitments.
+
+    .row.justify-content-center
+      .col-lg-8
+        = render 'form', charter: @charter

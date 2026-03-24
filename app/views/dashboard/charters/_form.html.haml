@@ -1,37 +1,52 @@
 .card{ data: { controller: 'charter-form' } }
-  = form_with model: charter, url: dashboard_charter_path, local: true, data: { 'charter-form-target': 'form' } do |f|
+  = form_with model: charter, url: (charter.persisted? ? dashboard_charter_path(charter) : dashboard_charters_path), local: true, data: { 'charter-form-target': 'form' } do |f|
     .card-header
       %h5.mb-0
         %i.bi-journal-text.me-2
         Charter Details
 
     .card-body
-      -# Charter Type Selection
-      .mb-4
-        %label.form-label.fw-semibold Charter Type
-        .btn-group.d-flex{ role: 'group' }
-          = f.radio_button :charter_type, 'solo',
-                           class: 'btn-check',
-                           id: 'charter_type_solo',
-                           checked: true,
-                           data: { action: 'change->charter-form#toggleCharterType' }
-          %label.btn.btn-outline-amber{ for: 'charter_type_solo' }
-            %i.bi-person.me-2
-            Solo Charter
+      - unless charter.persisted?
+        -# Charter Type Selection (only shown on create)
+        .mb-4
+          %label.form-label.fw-semibold Charter Type
+          .btn-group.d-flex{ role: 'group' }
+            = f.radio_button :charter_type, 'solo',
+                             class: 'btn-check',
+                             id: 'charter_type_solo',
+                             checked: !@has_solo_charter,
+                             disabled: @has_solo_charter,
+                             data: { action: 'change->charter-form#toggleCharterType' }
+            %label.btn.btn-outline-amber{ for: 'charter_type_solo' }
+              %i.bi-person.me-2
+              Solo Charter
 
-          = f.radio_button :charter_type, 'group',
-                           class: 'btn-check',
-                           id: 'charter_type_group',
-                           data: { action: 'change->charter-form#toggleCharterType' }
-          %label.btn.btn-outline-amber{ for: 'charter_type_group' }
-            %i.bi-people.me-2
-            Group Charter
+            = f.radio_button :charter_type, 'group',
+                             class: 'btn-check',
+                             id: 'charter_type_group',
+                             checked: @has_solo_charter,
+                             data: { action: 'change->charter-form#toggleCharterType' }
+            %label.btn.btn-outline-amber{ for: 'charter_type_group' }
+              %i.bi-people.me-2
+              Group Charter
 
-      -# Group Name (conditional - hidden for solo, shown for group)
-      .mb-4{ data: { 'charter-form-target': 'groupNameField' }, style: 'display: none;' }
-        = f.label :name, 'Charter Name', class: 'form-label'
-        = f.text_field :name, class: 'form-control',
-                       placeholder: 'e.g. Study Group, Fitness Team'
+          - if @has_solo_charter
+            .alert.alert-warning.mt-2.d-flex.align-items-center
+              %i.bi-exclamation-triangle.me-2
+              You already have a solo charter. You can create additional group charters.
+
+        -# Group Name (conditional - hidden for solo, shown for group)
+        .mb-4{ data: { 'charter-form-target': 'groupNameField' }, style: @has_solo_charter ? '' : 'display: none;' }
+          = f.label :name, 'Charter Name', class: 'form-label'
+          = f.text_field :name, class: 'form-control',
+                         placeholder: 'e.g. Study Group, Fitness Team'
+
+      - if charter.persisted? && !charter.solo_charter?
+        -# Show charter name field for editing group charters
+        .mb-4
+          = f.label :name, 'Charter Name', class: 'form-label'
+          = f.text_field :name, class: 'form-control',
+                         placeholder: 'e.g. Study Group, Fitness Team'
 
       %hr.my-4
 
@@ -41,7 +56,7 @@
           %i.bi-bullseye.me-2
           Goals
           %span.badge.bg-secondary.ms-2{ data: { 'charter-form-target': 'goalCount' } }
-            = charter.group_goals.size
+            = charter.group_goals.reject(&:marked_for_destruction?).size
           %small.text-muted.ms-2 (max 20)
 
       -# Goals Container
@@ -81,9 +96,14 @@
                   Remove
 
     .card-footer.d-flex.justify-content-between
-      = link_to dashboard_customer_path, class: 'btn btn-outline-amber' do
-        %i.bi-arrow-left.me-2
-        Cancel
+      - if charter.persisted?
+        = link_to dashboard_charter_path(charter), class: 'btn btn-outline-amber' do
+          %i.bi-arrow-left.me-2
+          Cancel
+      - else
+        = link_to dashboard_customer_path, class: 'btn btn-outline-amber' do
+          %i.bi-arrow-left.me-2
+          Cancel
       %button.btn.btn-primary-amber{ type: 'submit' }
         %i.bi-check-circle.me-2
-        Create Charter
+        = charter.persisted? ? 'Update Charter' : 'Create Charter'
