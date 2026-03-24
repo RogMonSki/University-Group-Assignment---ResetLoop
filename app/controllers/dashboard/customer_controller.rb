@@ -20,9 +20,7 @@ module Dashboard
       plan = params[:plan].to_s
       return unless request.post?
 
-      unless allowed_plan?(plan)
-        return redirect_to(plans_dashboard_customer_path, alert: 'Invalid plan selected.')
-      end
+      return redirect_to(plans_dashboard_customer_path, alert: 'Invalid plan selected.') unless allowed_plan?(plan)
 
       # do some verification here to confirm the user has paid
       # this would be done through a third party payment gateway - stripe

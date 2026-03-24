@@ -70,5 +70,75 @@ RSpec.describe 'Customer Dashboard' do
         expect(response.body).to include('customer-dashboard')
       end
     end
+
+    describe 'GET /dashboard/customer/cancel' do
+      context 'when not logged in' do
+        it 'redirects to login page' do
+          get cancel_dashboard_customer_path
+          expect(response).to redirect_to(new_user_session_path)
+        end
+      end
+
+      context 'when logged in as customer' do
+        let(:customer) { create(:user, :customer) }
+
+        before { sign_in customer }
+
+        it 'downgrades plan to free and deactivates subscription' do
+          customer.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          get cancel_dashboard_customer_path
+
+          customer.user_subscriptions.reload
+          expect(customer.user_subscriptions.plan_name).to eq('free')
+          expect(customer.user_subscriptions.active).to be(false)
+        end
+
+        it 'redirects to customer dashboard with success notice' do
+          get cancel_dashboard_customer_path
+
+          expect(response).to redirect_to(dashboard_customer_path)
+          follow_redirect!
+          expect(response.body).to include('Plan cancelled successfully.')
+        end
+
+        it 'updates billing dates on cancellation' do
+          previous_started_at = customer.user_subscriptions.started_at
+          previous_expires_at = customer.user_subscriptions.expires_at
+
+          get cancel_dashboard_customer_path
+
+          customer.user_subscriptions.reload
+          expect(customer.user_subscriptions.started_at).to be_present
+          expect(customer.user_subscriptions.expires_at).to be_present
+          expect(customer.user_subscriptions.started_at).not_to eq(previous_started_at)
+          expect(customer.user_subscriptions.expires_at).not_to eq(previous_expires_at)
+        end
+      end
+
+      context 'when logged in as manager' do
+        let(:manager) { create(:user, :manager) }
+
+        before { sign_in manager }
+
+        it 'allows cancellation and redirects to customer dashboard' do
+          get cancel_dashboard_customer_path
+
+          expect(response).to redirect_to(dashboard_customer_path)
+        end
+      end
+
+      context 'when logged in as admin' do
+        let(:admin) { create(:user, :admin) }
+
+        before { sign_in admin }
+
+        it 'allows cancellation and redirects to customer dashboard' do
+          get cancel_dashboard_customer_path
+
+          expect(response).to redirect_to(dashboard_customer_path)
+        end
+      end
+    end
   end
 end
