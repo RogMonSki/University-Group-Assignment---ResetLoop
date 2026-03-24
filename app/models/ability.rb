@@ -14,6 +14,7 @@ class Ability
     can :show, :plans
     can :show, :checkout
     can :show, :contact_sales
+    can :show, :cancel
 
     # Managers can access the manager dashboard
     can :show, :manager_dashboard if user.manager? || user.admin?

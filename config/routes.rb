@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     resource :customer, only: [:show], controller: 'customer' do
       get :plans # plan selection
       get :checkout # checkout process
+      get :cancel, to: 'customer#cancel'
       post :checkout # checkout submission
     end
     resources :users, only: %i[new create edit update destroy]

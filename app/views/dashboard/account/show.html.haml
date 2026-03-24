@@ -52,7 +52,7 @@
                 %p.text-muted.mb-1 Current Plan
                 %h5.mb-0.text-capitalize
                   = current_user.user_subscriptions.plan_name
-              = link_to plans_dashboard_customer_path, class: 'btn btn-outline-danger btn-sm' do
+              = link_to cancel_dashboard_customer_path, class: 'btn btn-outline-danger btn-sm' do
                 %i.bi-x-circle.me-1
                 Cancel Plan
             %hr.my-3
