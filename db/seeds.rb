@@ -40,6 +40,14 @@ customer.role = :customer
 customer.save!
 Rails.logger.debug { "  Created customer: #{customer.email}" }
 
+customer2 = User.find_or_initialize_by(email: 'customer2@example.com')
+customer2.name = 'customer2'
+customer2.password = 'password12345'
+customer2.password_confirmation = 'password12345'
+customer2.role = :customer
+customer2.save!
+Rails.logger.debug { "  Created customer: #{customer2.email}" }
+
 Rails.logger.debug 'Done! Sample users created with password: password12345'
 
 Rails.logger.debug 'Seeding Reviews...'

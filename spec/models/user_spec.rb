@@ -5,6 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  banned                 :boolean
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -142,6 +143,32 @@ RSpec.describe User do
         expected_modules.each do |mod|
           expect(described_class.devise_modules).to include(mod)
         end
+      end
+    end
+  end
+
+  describe 'ban functionality' do
+    describe '#active_for_authentication?' do
+      it 'returns true for a non-banned user' do
+        user = create(:user)
+        expect(user.active_for_authentication?).to be true
+      end
+
+      it 'returns false for a banned user' do
+        user = create(:user, :banned)
+        expect(user.active_for_authentication?).to be false
+      end
+    end
+
+    describe '#inactive_message' do
+      it 'returns :banned for a banned user' do
+        user = create(:user, :banned)
+        expect(user.inactive_message).to eq(:banned)
+      end
+
+      it 'does not return :banned for a non-banned user' do
+        user = create(:user)
+        expect(user.inactive_message).not_to eq(:banned)
       end
     end
   end

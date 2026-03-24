@@ -377,6 +377,100 @@ RSpec.describe 'Dashboard::Users' do
     end
   end
 
+  describe 'PATCH /dashboard/users/:id/ban' do
+    context 'when not logged in' do
+      let!(:user_to_ban) { create(:user, :customer) }
+
+      it 'redirects to login page' do
+        patch ban_dashboard_user_path(user_to_ban)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it 'does not ban the user' do
+        patch ban_dashboard_user_path(user_to_ban)
+        expect(user_to_ban.reload.banned?).to be false
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+      let!(:user_to_ban) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'denies access and redirects to root' do
+        patch ban_dashboard_user_path(user_to_ban)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not ban the user' do
+        patch ban_dashboard_user_path(user_to_ban)
+        expect(user_to_ban.reload.banned?).to be false
+      end
+    end
+
+    context 'when logged in as manager' do
+      let(:manager) { create(:user, :manager) }
+      let!(:user_to_ban) { create(:user, :customer) }
+
+      before { sign_in manager }
+
+      it 'denies access and redirects to root' do
+        patch ban_dashboard_user_path(user_to_ban)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not ban the user' do
+        patch ban_dashboard_user_path(user_to_ban)
+        expect(user_to_ban.reload.banned?).to be false
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      context 'when banning an unbanned user' do
+        let!(:user_to_ban) { create(:user, :customer) }
+
+        it 'bans the user' do
+          patch ban_dashboard_user_path(user_to_ban)
+          expect(user_to_ban.reload.banned?).to be true
+        end
+
+        it 'redirects to admin dashboard' do
+          patch ban_dashboard_user_path(user_to_ban)
+          expect(response).to redirect_to(dashboard_admin_path)
+        end
+
+        it 'sets a flash notice' do
+          patch ban_dashboard_user_path(user_to_ban)
+          expect(flash[:notice]).to eq('User was successfully banned.')
+        end
+      end
+
+      context 'when unbanning a banned user' do
+        let!(:banned_user) { create(:user, :customer, :banned) }
+
+        it 'unbans the user' do
+          patch ban_dashboard_user_path(banned_user)
+          expect(banned_user.reload.banned?).to be false
+        end
+
+        it 'redirects to admin dashboard' do
+          patch ban_dashboard_user_path(banned_user)
+          expect(response).to redirect_to(dashboard_admin_path)
+        end
+
+        it 'sets a flash notice' do
+          patch ban_dashboard_user_path(banned_user)
+          expect(flash[:notice]).to eq('User was successfully unbanned.')
+        end
+      end
+    end
+  end
+
   describe 'PATCH /dashboard/users/:id' do
     let!(:user_to_update) { create(:user, :customer, email: 'original@example.com') }
 

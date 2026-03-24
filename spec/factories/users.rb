@@ -5,6 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  banned                 :boolean
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -55,6 +56,10 @@ FactoryBot.define do
 
     trait :customer do
       role { :customer }
+    end
+
+    trait :banned do
+      banned { true }
     end
   end
 end
