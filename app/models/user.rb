@@ -68,6 +68,7 @@ class User < ApplicationRecord
       plan_name: 0,
       active: true
     )
+  end
 
   def active_for_authentication?
     super && !banned?
