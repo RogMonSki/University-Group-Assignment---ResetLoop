@@ -3,13 +3,8 @@
 .customer-dashboard
   = render 'dashboard/navigation'
   .container-fluid
-    .row.mb-4
-      .col-12
-        %h1.h2 Customer Dashboard
-        %p.text-muted Your personal dashboard
-
     - if @solo_charter
-      .row.justify-content-center.mb-4
+      .row.justify-content-center.my-4
         .col-md-8
           = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
 
