@@ -21,7 +21,10 @@
                   %div
                     - if params[:plan] == 'professional'
                       %span.h4.mb-0 £13
-                      %span.text-muted /month
+                    - elsif params[:plan] == 'enterprise'
+                      %span.h4.mb-0 £25
+                    %span.text-muted /month
+
 
                 %hr
 
@@ -29,11 +32,15 @@
                   %span.text-muted Subtotal
                   - if params[:plan] == 'professional'
                     %span £10.83
+                  - elsif params[:plan] == 'enterprise'
+                    %span £20.00
 
                 .d-flex.justify-content-between.align-items-center.mb-3
                   %span.text-muted Tax (VAT 20%)
                   - if params[:plan] == 'professional'
                     %span £2.17
+                  - elsif params[:plan] == 'enterprise'
+                    %span £5.00
 
                 %hr
 
@@ -41,6 +48,8 @@
                   %strong Total
                   - if params[:plan] == 'professional'
                     %span.h5.mb-0 £13.00
+                  - elsif params[:plan] == 'enterprise'
+                    %span.h5.mb-0 £25.00
 
             .card
               .card-header
@@ -48,17 +57,17 @@
               .card-body
                 .mb-3
                   %label.form-label Card Number
-                  %input.form-control{ type: 'text', placeholder: '1234 5678 9012 3456', disabled: true }
+                  %input.form-control{ type: 'text', placeholder: '1234 5678 9012 3456', disabled: false }
                 .row.mb-3
                   .col-6
                     %label.form-label Expiry Date
-                    %input.form-control{ type: 'text', placeholder: 'MM/YY', disabled: true }
+                    %input.form-control{ type: 'text', placeholder: 'MM/YY', disabled: false }
                   .col-6
                     %label.form-label CVV
-                    %input.form-control{ type: 'text', placeholder: '123', disabled: true }
+                    %input.form-control{ type: 'text', placeholder: '123', disabled: false }
                 .mb-3
                   %label.form-label Cardholder Name
-                  %input.form-control{ type: 'text', placeholder: 'John Doe', disabled: true }
+                  %input.form-control{ type: 'text', placeholder: 'John Doe', disabled: false }
 
                 = form_with url: checkout_dashboard_customer_path, method: :post, local: true do
                   = hidden_field_tag :plan, params[:plan]
@@ -85,6 +94,20 @@
                     %li.mb-2
                       %i.bi-check-circle-fill.text-success.me-2
                       Team support
+                - elsif params[:plan] == 'enterprise'
+                  %ul.list-unstyled.mb-0
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      Groups up to 100 members
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      365-day logs
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      Unlimited leaderboards
+                    %li.mb-2
+                      %i.bi-check-circle-fill.text-success.me-2
+                      Priority Team support
 
             .card.mt-3
               .card-body.text-center

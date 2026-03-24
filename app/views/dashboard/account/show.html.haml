@@ -44,3 +44,26 @@
             = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
               %i.bi-pencil.me-1
               Change
+
+        .card.mb-3
+          .card-body
+            .d-flex.justify-content-between.align-items-start.flex-wrap.gap-3
+              .me-3
+                %p.text-muted.mb-1 Current Plan
+                %h5.mb-0.text-capitalize
+                  = current_user.user_subscriptions.plan_name
+              = link_to plans_dashboard_customer_path, class: 'btn btn-outline-danger btn-sm' do
+                %i.bi-x-circle.me-1
+                Cancel Plan
+            %hr.my-3
+            .row.g-3
+              .col-md-6
+                .p-3.bg-light.rounded
+                  %p.text-muted.mb-1 Billing Start
+                  %span.fw-semibold
+                    = current_user.user_subscriptions.started_at.strftime('%Y-%m-%d')
+              .col-md-6
+                .p-3.bg-light.rounded
+                  %p.text-muted.mb-1 Billing Expiry
+                  %span.fw-semibold
+                    = current_user.user_subscriptions.expires_at.strftime('%Y-%m-%d')

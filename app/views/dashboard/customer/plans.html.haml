@@ -39,10 +39,7 @@
             .mt-auto
               - if sub.free?
                 %span.btn.btn-outline-secondary.w-100.disabled Your current plan
-              - else
-                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber w-100' do
-                  %i.bi-gear.me-2
-                  Downgrade to Free
+
 
       .col-md-6.col-lg-4
         .card.h-100.shadow-sm{ class: sub.professional? ? 'border-success border-2' : 'border-warning border-2' }
@@ -112,7 +109,7 @@
               - if sub.enterprise?
                 %span.btn.btn-outline-secondary.w-100.disabled Your current plan
               - else
-                = link_to contact_sales_dashboard_customer_path(plan: 'enterprise'), class: 'btn btn-outline-dark w-100' do
+                = link_to checkout_dashboard_customer_path(plan: 'enterprise'), class: 'btn btn-outline-dark w-100' do
                   %i.bi-telephone.me-2
                   Upgrade to Enterprise
 
