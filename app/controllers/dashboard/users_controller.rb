@@ -11,6 +11,10 @@ module Dashboard
       @user = User.new
     end
 
+    def account
+      authorize! :show, :account
+    end
+
     def edit
       authorize! :update, @user
     end

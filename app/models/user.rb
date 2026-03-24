@@ -54,10 +54,20 @@ class User < ApplicationRecord
            dependent: :nullify
 
   has_many :reviews, dependent: :destroy
+  has_one :user_subscriptions, dependent: :destroy
+  after_create :create_default_subscription
+
   enum :role, { customer: 0, manager: 1, admin: 2 }
 
   def privileged?
     manager? || admin?
+  end
+
+  def create_default_subscription
+    create_user_subscriptions(
+      plan_name: 0,
+      active: true
+    )
   end
 
   def active_for_authentication?

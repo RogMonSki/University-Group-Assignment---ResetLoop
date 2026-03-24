@@ -3,10 +3,6 @@
 Rails.application.routes.draw do
   resource :interests, only: %i[new create]
 
-  # devise_for :users
-  # devise_for :users, controllers: {
-  #   registrations: "users/registrations"
-  # }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   devise_for :users, controllers: {
     registrations: 'registrations'
@@ -17,8 +13,14 @@ Rails.application.routes.draw do
       get 'journey/:id', to: 'admin#journey', as: :journey
     end
     resource :manager, only: [:show], controller: 'manager'
-    resource :customer, only: [:show], controller: 'customer'
-    resource :account, only: [:show], controller: 'account' do
+    resource :customer, only: [:show], controller: 'customer' do
+      get :plans # plan selection
+      get :checkout # checkout process
+      get :cancel, to: 'customer#cancel'
+      post :checkout # checkout submission
+    end
+    resources :users, only: %i[new create edit update destroy]
+    resource :account, only: %i[show edit], controller: 'account' do
       get :edit_name
       get :edit_email
       get :edit_password
@@ -26,6 +28,7 @@ Rails.application.routes.draw do
       patch :update_email
       patch :update_password
     end
+
     resources :users, only: %i[new create edit update destroy] do
       member do
         patch :ban

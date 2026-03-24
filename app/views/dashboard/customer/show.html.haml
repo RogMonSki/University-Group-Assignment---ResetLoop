@@ -23,6 +23,12 @@
                 %i.bi-gear.me-2
                 Account Settings
 
+            .mt-4
+              - if current_user.user_subscriptions.free?
+                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber' do
+                  %i.bi-gear.me-2
+                  Upgrade plan
+
             .row.justify-content-center.mt-4
               .col-md-8
                 .alert.alert-info.d-flex.align-items-center
