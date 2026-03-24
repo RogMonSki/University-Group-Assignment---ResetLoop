@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_13_142322) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_24_113654) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -125,6 +125,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_13_142322) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "goals", force: :cascade do |t|
+    t.string "title"
+    t.text "description"
+    t.boolean "status", default: false
+    t.string "owner_type", null: false
+    t.bigint "owner_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id"], name: "index_goals_on_owner"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.string "name"
+    t.integer "user_count"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "owner_id"
+    t.index ["owner_id"], name: "index_groups_on_owner_id"
+  end
+
   create_table "interests", force: :cascade do |t|
     t.string "username"
     t.string "email"
@@ -223,13 +243,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_13_142322) do
     t.bigint "ahoy_visit_id"
     t.string "name"
     t.bigint "user_subscriptions_id"
-    t.boolean "banned"
+    t.boolean "banned", default: false, null: false
     t.index ["ahoy_visit_id"], name: "index_users_on_ahoy_visit_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["user_subscriptions_id"], name: "index_users_on_user_subscriptions_id"
   end
 
+  add_foreign_key "groups", "users", column: "owner_id"
   add_foreign_key "reviews", "users"
   add_foreign_key "user_subscriptions", "users"
   add_foreign_key "users", "ahoy_visits"

@@ -5,7 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
-#  banned                 :boolean
+#  banned                 :boolean          default(FALSE), not null
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -53,11 +53,28 @@ class User < ApplicationRecord
            class_name: 'Ahoy::Event',
            dependent: :nullify
 
+  has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
+
+  has_many :memberships, dependent: :destroy
+  has_many :groups, through: :memberships
+
   has_many :reviews, dependent: :destroy
   enum :role, { customer: 0, manager: 1, admin: 2 }
 
   def privileged?
     manager? || admin?
+  end
+
+  def has_solo_charter? # rubocop:disable Naming/PredicatePrefix
+    owned_groups.any?(&:solo_charter?)
+  end
+
+  def solo_charter
+    owned_groups.find(&:solo_charter?)
+  end
+
+  def has_group_charters? # rubocop:disable Naming/PredicatePrefix
+    owned_groups.any? { |g| !g.solo_charter? }
   end
 
   def active_for_authentication?

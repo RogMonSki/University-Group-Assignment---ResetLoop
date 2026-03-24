@@ -18,6 +18,9 @@ Rails.application.routes.draw do
     end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer'
+    resources :charters, only: %i[index new create show edit update] do
+      resources :goals, only: [:update], module: :charters
+    end
     resource :account, only: [:show], controller: 'account' do
       get :edit_name
       get :edit_email
