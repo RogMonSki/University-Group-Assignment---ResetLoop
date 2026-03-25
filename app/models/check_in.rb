@@ -35,7 +35,7 @@ class CheckIn < ApplicationRecord
   validate :acceptable_media, if: -> { media.attached? }
 
   PHOTO_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
-  VIDEO_TYPES = %w[video/mp4 video/quicktime video/x-msvideo].freeze
+  VIDEO_TYPES = %w[video/mp4 video/quicktime video/x-msvideo video/webm].freeze
 
   private
 
@@ -53,7 +53,7 @@ class CheckIn < ApplicationRecord
   end
 
   def validate_video
-    errors.add(:media, 'must be an MP4, MOV, or AVI video') unless media.content_type.in?(VIDEO_TYPES)
+    errors.add(:media, 'must be an MP4, MOV, AVI, or WebM video') unless media.content_type.in?(VIDEO_TYPES)
     errors.add(:media, 'must be less than 50MB') if media.byte_size > 50.megabytes
   end
 

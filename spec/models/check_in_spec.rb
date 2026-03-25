@@ -177,6 +177,16 @@ RSpec.describe CheckIn do
       expect(check_in).to be_valid
     end
 
+    it 'accepts video/webm content type' do
+      check_in = build(:check_in, :video)
+      check_in.media.attach(
+        io: Rails.root.join('spec/factories/files/sample_video.mp4').open,
+        filename: 'camera_video.webm',
+        content_type: 'video/webm'
+      )
+      expect(check_in).to be_valid
+    end
+
     it 'rejects invalid content types' do
       check_in = build(:check_in)
       check_in.media.attach(
@@ -185,7 +195,7 @@ RSpec.describe CheckIn do
         content_type: 'text/plain'
       )
       expect(check_in).not_to be_valid
-      expect(check_in.errors[:media]).to include('must be an MP4, MOV, or AVI video')
+      expect(check_in.errors[:media]).to include('must be an MP4, MOV, AVI, or WebM video')
     end
 
     it 'rejects files over 50MB' do

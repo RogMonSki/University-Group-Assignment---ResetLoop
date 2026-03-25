@@ -298,7 +298,7 @@ RSpec.describe 'Check In' do
     it 'shows an error when an invalid file type is selected' do
       attach_file('video-input', Rails.root.join('spec/factories/files/invalid_file.txt'), make_visible: true)
       expect(page).to have_css('#video-validation-error:not(.d-none)')
-      expect(page).to have_content('Please select an MP4, MOV, or AVI video file')
+      expect(page).to have_content('Please select an MP4, MOV, AVI, or WebM video file')
     end
 
     it 'does not show preview area for invalid files' do
@@ -650,6 +650,368 @@ RSpec.describe 'Check In' do
       find('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.media).to be_attached
+    end
+  end
+
+  describe 'photo camera mode', :js do
+    let(:customer) { create(:user, :customer) }
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Photo'
+      end
+    end
+
+    it 'shows upload and camera mode buttons' do
+      within('#check-in-form-photo') do
+        expect(page).to have_button('Upload File')
+        expect(page).to have_button('Take Photo')
+      end
+    end
+
+    it 'shows the upload area by default' do
+      expect(page).to have_css('#photo-upload-area:not(.d-none)')
+      expect(page).to have_css('#photo-camera-area.d-none', visible: false)
+    end
+
+    it 'has the Upload File button active by default' do
+      within('#check-in-form-photo') do
+        upload_btn = find('#photo-mode-upload')
+        expect(upload_btn[:class]).to include('active')
+      end
+    end
+
+    it 'switches to camera area when Take Photo is clicked' do
+      within('#check-in-form-photo') do
+        click_button 'Take Photo'
+      end
+      expect(page).to have_css('#photo-camera-area:not(.d-none)')
+      expect(page).to have_css('#photo-upload-area.d-none', visible: false)
+    end
+
+    it 'switches back to upload area when Upload File is clicked' do
+      within('#check-in-form-photo') do
+        click_button 'Take Photo'
+        click_button 'Upload File'
+      end
+      expect(page).to have_css('#photo-upload-area:not(.d-none)')
+      expect(page).to have_css('#photo-camera-area.d-none', visible: false)
+    end
+
+    it 'activates the correct mode button when switching' do
+      within('#check-in-form-photo') do
+        click_button 'Take Photo'
+        expect(find('#photo-mode-camera')[:class]).to include('active')
+        expect(find('#photo-mode-upload')[:class]).not_to include('active')
+
+        click_button 'Upload File'
+        expect(find('#photo-mode-upload')[:class]).to include('active')
+        expect(find('#photo-mode-camera')[:class]).not_to include('active')
+      end
+    end
+  end
+
+  describe 'photo camera capture submission', :js do
+    let(:customer) { create(:user, :customer) }
+
+    def ensure_csrf_meta_tag
+      page.execute_script(<<~JS)
+        if (!document.querySelector('[name="csrf-token"]')) {
+          var meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          meta.content = 'test-token';
+          document.head.appendChild(meta);
+        }
+      JS
+    end
+
+    def inject_photo_camera_blob
+      page.execute_script(<<~JS)
+        var canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 100;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'red';
+        ctx.fillRect(0, 0, 100, 100);
+        canvas.toBlob(function(blob) {
+          window._photoCameraBlob = blob;
+          document.getElementById('photo-preview').src = URL.createObjectURL(blob);
+          document.getElementById('photo-camera-area').classList.add('d-none');
+          document.getElementById('photo-preview-area').classList.remove('d-none');
+          document.getElementById('photo-caption-area').classList.remove('d-none');
+          document.getElementById('photo-submit-area').classList.remove('d-none');
+          document.getElementById('photo-file-info').textContent = 'Camera photo (0.1MB)';
+        }, 'image/jpeg', 0.92);
+      JS
+    end
+
+    def photo_camera_submit_fetch_js
+      <<~JS
+        var fd = new FormData();
+        fd.append('check_in[check_in_type]', 'photo');
+        fd.append('check_in[media]', window._photoCameraBlob, 'camera_photo.jpg');
+        var captionEl = document.getElementById('photo-caption');
+        if (captionEl && captionEl.value.trim()) {
+          fd.append('check_in[caption]', captionEl.value.trim());
+        }
+        var token = document.querySelector('[name="csrf-token"]');
+        fetch('/dashboard/check_ins', {
+          method: 'POST',
+          headers: { 'X-CSRF-Token': token ? token.content : '' },
+          body: fd
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.success) {
+            document.getElementById('photo-submit-area').classList.add('d-none');
+            document.getElementById('photo-success-message').classList.remove('d-none');
+          } else {
+            document.getElementById('photo-validation-error').textContent = data.errors.join(', ');
+            document.getElementById('photo-validation-error').classList.remove('d-none');
+          }
+        });
+      JS
+    end
+
+    def patch_photo_submit
+      page.execute_script(<<~JS)
+        document.getElementById('photo-submit-btn').addEventListener('click', function handler() {
+          document.getElementById('photo-submit-btn').removeEventListener('click', handler);
+          #{photo_camera_submit_fetch_js}
+        }, true);
+      JS
+    end
+
+    def simulate_photo_capture
+      inject_photo_camera_blob
+      patch_photo_submit
+    end
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Photo'
+      end
+      ensure_csrf_meta_tag
+    end
+
+    it 'shows the preview area after simulated camera capture' do
+      simulate_photo_capture
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
+    end
+
+    it 'submits a camera photo check-in and shows success message' do
+      simulate_photo_capture
+      find('#photo-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
+      expect(page).to have_content('Photo check-in submitted successfully!')
+    end
+
+    it 'creates a check-in record in the database' do
+      simulate_photo_capture
+      find('#photo-preview-area:not(.d-none)', wait: 5)
+      expect do
+        click_button 'Submit Check-In'
+        expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
+      end.to change(CheckIn, :count).by(1)
+    end
+
+    it 'saves the correct check-in type' do
+      simulate_photo_capture
+      find('#photo-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.check_in_type).to eq('photo')
+    end
+
+    it 'attaches media for a camera photo check-in' do
+      simulate_photo_capture
+      find('#photo-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.media).to be_attached
+    end
+  end
+
+  describe 'video camera mode', :js do
+    let(:customer) { create(:user, :customer) }
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Video'
+      end
+    end
+
+    it 'shows upload and camera mode buttons' do
+      within('#check-in-form-video') do
+        expect(page).to have_button('Upload File')
+        expect(page).to have_button('Record Video')
+      end
+    end
+
+    it 'shows the upload area by default' do
+      expect(page).to have_css('#video-upload-area:not(.d-none)')
+      expect(page).to have_css('#video-camera-area.d-none', visible: false)
+    end
+
+    it 'has the Upload File button active by default' do
+      within('#check-in-form-video') do
+        upload_btn = find('#video-mode-upload')
+        expect(upload_btn[:class]).to include('active')
+      end
+    end
+
+    it 'switches to camera area when Record Video is clicked' do
+      within('#check-in-form-video') do
+        click_button 'Record Video'
+      end
+      expect(page).to have_css('#video-camera-area:not(.d-none)')
+      expect(page).to have_css('#video-upload-area.d-none', visible: false)
+    end
+
+    it 'switches back to upload area when Upload File is clicked' do
+      within('#check-in-form-video') do
+        click_button 'Record Video'
+        click_button 'Upload File'
+      end
+      expect(page).to have_css('#video-upload-area:not(.d-none)')
+      expect(page).to have_css('#video-camera-area.d-none', visible: false)
+    end
+
+    it 'activates the correct mode button when switching' do
+      within('#check-in-form-video') do
+        click_button 'Record Video'
+        expect(find('#video-mode-camera')[:class]).to include('active')
+        expect(find('#video-mode-upload')[:class]).not_to include('active')
+
+        click_button 'Upload File'
+        expect(find('#video-mode-upload')[:class]).to include('active')
+        expect(find('#video-mode-camera')[:class]).not_to include('active')
+      end
+    end
+  end
+
+  describe 'video camera recording submission', :js do
+    let(:customer) { create(:user, :customer) }
+
+    def ensure_csrf_meta_tag
+      page.execute_script(<<~JS)
+        if (!document.querySelector('[name="csrf-token"]')) {
+          var meta = document.createElement('meta');
+          meta.name = 'csrf-token';
+          meta.content = 'test-token';
+          document.head.appendChild(meta);
+        }
+      JS
+    end
+
+    def inject_video_camera_blob
+      page.execute_script(<<~JS)
+        var blob = new Blob(['fake video data'], { type: 'video/webm' });
+        window._videoCameraBlob = blob;
+        var videoPreview = document.getElementById('video-preview');
+        videoPreview.src = URL.createObjectURL(blob);
+        document.getElementById('video-camera-area').classList.add('d-none');
+        document.getElementById('video-preview-area').classList.remove('d-none');
+        document.getElementById('video-caption-area').classList.remove('d-none');
+        document.getElementById('video-submit-area').classList.remove('d-none');
+        document.getElementById('video-file-info').textContent = 'Camera recording (0.1MB, 0:10)';
+      JS
+    end
+
+    def video_camera_submit_fetch_js
+      <<~JS
+        var fd = new FormData();
+        fd.append('check_in[check_in_type]', 'video');
+        fd.append('check_in[media]', window._videoCameraBlob, 'camera_video.webm');
+        var captionEl = document.getElementById('video-caption');
+        if (captionEl && captionEl.value.trim()) {
+          fd.append('check_in[caption]', captionEl.value.trim());
+        }
+        var token = document.querySelector('[name="csrf-token"]');
+        fetch('/dashboard/check_ins', {
+          method: 'POST',
+          headers: { 'X-CSRF-Token': token ? token.content : '' },
+          body: fd
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.success) {
+            document.getElementById('video-submit-area').classList.add('d-none');
+            document.getElementById('video-success-message').classList.remove('d-none');
+          } else {
+            document.getElementById('video-validation-error').textContent = data.errors.join(', ');
+            document.getElementById('video-validation-error').classList.remove('d-none');
+          }
+        });
+      JS
+    end
+
+    def patch_video_submit
+      page.execute_script(<<~JS)
+        document.getElementById('video-submit-btn').addEventListener('click', function handler() {
+          document.getElementById('video-submit-btn').removeEventListener('click', handler);
+          #{video_camera_submit_fetch_js}
+        }, true);
+      JS
+    end
+
+    def simulate_video_recording
+      inject_video_camera_blob
+      patch_video_submit
+    end
+
+    before do
+      login_as(customer, scope: :user)
+      visit dashboard_customer_path
+      click_button 'Check In'
+      within('.check-in-overlay') do
+        click_button 'Video'
+      end
+      ensure_csrf_meta_tag
+    end
+
+    it 'shows the preview area after simulated camera recording' do
+      simulate_video_recording
+      expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
+    end
+
+    it 'submits a camera video check-in and shows success message' do
+      simulate_video_recording
+      find('#video-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
+      expect(page).to have_content('Video check-in submitted successfully!')
+    end
+
+    it 'creates a check-in record in the database' do
+      simulate_video_recording
+      find('#video-preview-area:not(.d-none)', wait: 5)
+      expect do
+        click_button 'Submit Check-In'
+        expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
+      end.to change(CheckIn, :count).by(1)
+    end
+
+    it 'saves the correct check-in type' do
+      simulate_video_recording
+      find('#video-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
+      expect(CheckIn.last.check_in_type).to eq('video')
+    end
+
+    it 'attaches media for a camera video check-in' do
+      simulate_video_recording
+      find('#video-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       expect(CheckIn.last.media).to be_attached
     end
   end
