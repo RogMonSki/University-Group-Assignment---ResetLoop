@@ -62,6 +62,19 @@
 
       .col-12.col-lg-4.mb-4
         = render 'dashboard/manager/pricing_interests',
-             counts: @pricing_counts, 
-             total: @total_pricing_clicks, 
+             counts: @pricing_counts,
+             total: @total_pricing_clicks,
              today: @pricing_clicks_today
+
+    -# Check-In Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-clipboard-check.me-2
+          Check-In Metrics
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/check_in_totals'
+
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/check_ins_by_timeframe'

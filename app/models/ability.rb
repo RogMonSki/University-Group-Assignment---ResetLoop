@@ -10,6 +10,8 @@ class Ability
 
     # all signed-in users can access the customer dashboard and account settings
     setup_customer_ability(user)
+    can :create, CheckIn
+    can :read, CheckIn, user_id: user.id
 
     # managers can access the manager dashboard
     setup_manager_ability(user)

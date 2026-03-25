@@ -372,7 +372,7 @@ RSpec.describe 'Home Page' do
 
   private
 
-  def create_list_of_reviews(reviewer) # rubocop:disable Metrics/MethodLength
+  def create_list_of_reviews(reviewer)
     3.times do |i|
       Review.create!(
         user: reviewer,

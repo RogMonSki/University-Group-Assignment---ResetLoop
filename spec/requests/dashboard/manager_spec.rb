@@ -66,6 +66,52 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('User Subscriptions')
       end
 
+      it 'contains check-in metrics section' do
+        get dashboard_manager_path
+        expect(response.body).to include('bi-clipboard-check')
+        expect(response.body).to include('Check-In Metrics')
+        expect(response.body).to include('Total Check-Ins')
+        expect(response.body).to include('Check-Ins by Timeframe')
+      end
+
+      context 'when viewing Check-In Statistics' do
+        let(:customer) { create(:user, :customer) }
+
+        before do
+          create(:check_in, :text, user: customer, created_at: Time.current)
+          create(:check_in, :text, user: customer, created_at: Time.current)
+          create(:check_in, :video, user: customer, created_at: Time.current)
+          create(:check_in, :photo, user: customer, created_at: 2.months.ago)
+        end
+
+        it 'shows total check-in counts by type', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('check-in-stats')
+          expect(body).to include('Text')
+          expect(body).to include('Video')
+          expect(body).to include('Photo')
+          expect(body).to include('Voice')
+        end
+
+        it 'shows weekly check-in counts' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('This Week')
+          expect(body).to include('check-in-week-row')
+        end
+
+        it 'shows monthly check-in counts' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('This Month')
+          expect(body).to include('check-in-month-row')
+        end
+      end
+
       context 'when viewing Landing Geo Analytics' do
         before do
           2.times do

@@ -16,6 +16,10 @@
 #  locked_at              :datetime
 #  name                   :string
 #  remember_created_at    :datetime
+#  reminder_days          :text
+#  reminder_enabled       :boolean          default(FALSE)
+#  reminder_frequency     :string
+#  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  role                   :integer          default("customer"), not null
@@ -127,6 +131,29 @@ RSpec.describe User do
 
       it 'is configured to unlock via both email and time' do
         expect(Devise.unlock_strategy).to eq(:both)
+      end
+    end
+
+    describe 'Reminder settings' do
+      let(:user) { create(:user) }
+
+      it 'has reminders disabled by default' do
+        expect(user.reminder_enabled).to be_falsey
+      end
+
+      it 'serializes and store reminder_days as an Array' do
+        user.reminder_days = %w[1 3 5]
+        user.save!
+
+        expect(user.reload.reminder_days).to eq(%w[1 3 5])
+        expect(user.reminder_days).to be_an(Array)
+      end
+
+      it 'saves reminder_frequency and reminder_time correctly' do
+        user.update!(reminder_frequency: 'daily', reminder_time: '09:00')
+
+        expect(user.reminder_frequency).to eq('daily')
+        expect(user.reminder_time.strftime('%H:%M')).to eq('09:00')
       end
     end
 

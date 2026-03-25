@@ -14,11 +14,13 @@ Rails.application.routes.draw do
     end
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer' do
+      patch :update_reminders
       get :plans # plan selection
       get :checkout # checkout process
       get :cancel, to: 'customer#cancel'
       post :checkout # checkout submission
     end
+    resources :check_ins, only: [:create]
     resources :users, only: %i[new create edit update destroy]
     resource :account, only: %i[show edit], controller: 'account' do
       get :edit_name
