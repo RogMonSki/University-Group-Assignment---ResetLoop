@@ -52,6 +52,7 @@
     "lint:fix": "eslint 'app/packs/**/*.{js,jsx}' --fix"
   },
   "devDependencies": {
+    "eslint-junit": "^1.0.1",
     "swc-loader": "^0.2.7"
   }
 }

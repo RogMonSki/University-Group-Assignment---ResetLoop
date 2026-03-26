@@ -17,14 +17,26 @@ rubocop_check:
     - bundle exec rubocop --parallel
 
 eslint:
-  image: node:20.14.0-alpine3.20
   stage: lint
-  script:
+  image: node:20-slim
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+  before_script:
     - npm ci
-    - npx eslint . --format=@gitlab-formatters/gitlab --output-file=gl-codequality.json
+  script:
+    - npx eslint "app/javascript/**/*.{js,jsx,ts,tsx}" --format junit > eslint-report.xml
   artifacts:
+    when: always
     reports:
-      codequality: gl-codequality.json
+      junit: eslint-report.xml
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 lighthouse:
   image: registry.gitlab.com/gitlab-ci-utils/lighthouse:latest
