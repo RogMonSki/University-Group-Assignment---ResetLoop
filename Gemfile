@@ -105,6 +105,7 @@ group :test do
   gem 'capybara-lockstep'
   gem 'database_cleaner'
   gem 'launchy'
+  gem 'rspec_junit_formatter'
   gem 'rspec-rails'
   gem 'selenium-webdriver'
   gem 'simplecov'
