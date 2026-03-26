@@ -28,7 +28,7 @@ eslint:
   before_script:
     - npm ci
   script:
-    - npx eslint "app/javascript/**/*.{js,jsx,ts,tsx}" --format junit > eslint-report.xml
+    - npx eslint "app/packs/**/*.{js,jsx,ts,tsx}" --format junit > eslint-report.xml
   artifacts:
     when: always
     reports:
