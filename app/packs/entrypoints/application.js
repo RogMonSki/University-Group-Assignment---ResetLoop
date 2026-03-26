@@ -6,6 +6,7 @@ import { addReviewModalListener } from "./landing/reviews";
 import { openAdminReviewModal } from "./landing/reviews";
 import { featureTracking } from "./landing/features"
 import { initCheckIn } from "./dashboard/check_in"
+import { initAdminCheckIns } from "./dashboard/admin"
 
 Rails.start();
 
@@ -19,4 +20,5 @@ document.addEventListener("turbo:load", () => {
   addReviewModalListener();
   openAdminReviewModal();
   initCheckIn();
+  initAdminCheckIns();
 });

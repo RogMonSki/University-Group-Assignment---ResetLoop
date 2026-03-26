@@ -1,0 +1,84 @@
+.card.h-100
+  .card-header.d-flex.justify-content-between.align-items-center
+    %h5.mb-0
+      %i.bi-journal-check.me-2
+      Check-ins
+    .d-flex.align-items-center.gap-3
+      = form_with url: dashboard_admin_path, method: :get, local: true, class: 'd-flex align-items-center gap-2 mb-0' do |f|
+        %label.mb-0.small.text-muted{ for: 'check_in_date' } Date:
+        %input.form-control.form-control-sm#check_in_date{ type: 'date', name: 'date', value: @check_in_date.to_s, onchange: 'this.form.submit()' }
+      %span.badge.bg-primary= @check_ins.count
+
+  .card-body
+    - if @check_ins.any?
+      .table-responsive
+        %table.table.table-hover.align-middle
+          %thead.table-light
+            %tr
+              %th Name
+              %th Email
+              %th Title
+              %th.text-center Type
+              %th.text-center Time
+              %th.text-end Action
+          %tbody
+            - @check_ins.each do |check_in|
+              %tr
+                %td= check_in.user.name.presence || '—'
+                %td
+                  %small= check_in.user.email
+                %td= check_in.title
+                %td.text-center
+                  - badge_class = { 'text' => 'bg-secondary', 'photo' => 'bg-primary', 'video' => 'bg-danger', 'voice' => 'bg-warning text-dark' }
+                  %span.badge{ class: badge_class[check_in.check_in_type] }= check_in.check_in_type.capitalize
+                %td.text-center
+                  %small.text-muted= check_in.created_at.strftime('%H:%M')
+                %td.text-end
+                  %button.btn.btn-sm.btn-outline-primary{ type: 'button',
+                    data: { bs_toggle: 'modal', bs_target: '#check-in-detail-modal',
+                            name: check_in.user.name.presence || '—',
+                            email: check_in.user.email,
+                            title: check_in.title,
+                            type: check_in.check_in_type,
+                            caption: check_in.caption.to_s,
+                            media_url: (rails_blob_path(check_in.media, disposition: 'inline') if check_in.media.attached?).to_s,
+                            media_type: (check_in.check_in_type if check_in.media.attached?).to_s } }
+                    %i.bi.bi-eye.me-1
+                    View
+    - else
+      .text-center.text-muted.py-4
+        %i.bi-journal-x.display-4.d-block.mb-2
+        %p No check-ins for this date
+
+.modal.fade#check-in-detail-modal{ tabindex: '-1', aria_labelledby: 'check-in-detail-modal-label', aria_hidden: 'true' }
+  .modal-dialog.modal-dialog-centered.modal-lg
+    .modal-content
+      .modal-header
+        %h5.modal-title#check-in-detail-modal-label
+          %i.bi.bi-journal-check.me-2
+          Check-in Details
+        %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria_label: 'Close' }
+      .modal-body
+        .mb-3
+          %p.mb-1
+            %strong Name:
+            %span#modal-checkin-name.ms-1
+          %p.mb-0
+            %strong Email:
+            %span#modal-checkin-email.ms-1
+        %hr
+        .mb-3
+          %p.mb-1
+            %strong Title:
+            %span#modal-checkin-title.ms-1
+          %span.badge#modal-checkin-type-badge
+        #modal-checkin-caption-section.mt-3
+          %p.text-muted.mb-1
+            %strong Caption:
+          %p#modal-checkin-caption
+        #modal-checkin-media-section.mt-3{ class: 'd-none' }
+          %p.text-muted.mb-2
+            %strong Media:
+          #modal-checkin-media-container
+      .modal-footer
+        %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } } Close
