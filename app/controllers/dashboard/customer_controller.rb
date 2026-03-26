@@ -4,6 +4,7 @@ module Dashboard
   # Handles the customer dashboard view.
   class CustomerController < ApplicationController
     before_action :authenticate_user!
+    before_action :purge_expired_check_ins!, only: :show
 
     def show
       authorize! :show, :customer_dashboard
@@ -47,6 +48,10 @@ module Dashboard
     end
 
     private
+
+    def purge_expired_check_ins!
+      current_user.purge_expired_check_ins
+    end
 
     def reminder_params
       params.expect(user: [:reminder_enabled, :reminder_time, :reminder_frequency, { reminder_days: [] }])

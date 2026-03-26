@@ -1,0 +1,35 @@
+# frozen_string_literal: true
+
+# == Schema Information
+#
+# Table name: user_subscriptions
+#
+#  id         :bigint           not null, primary key
+#  active     :boolean          default(TRUE), not null
+#  expires_at :datetime         not null
+#  plan_name  :integer          default("free"), not null
+#  started_at :datetime         not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  user_id    :bigint           not null
+#
+require 'rails_helper'
+
+RSpec.describe UserSubscriptions do
+  describe '#retention_days' do
+    it 'returns 7 for the free plan' do
+      subscription = build(:user_subscriptions, plan_name: :free)
+      expect(subscription.retention_days).to eq(7)
+    end
+
+    it 'returns 90 for the professional plan' do
+      subscription = build(:user_subscriptions, plan_name: :professional)
+      expect(subscription.retention_days).to eq(90)
+    end
+
+    it 'returns 365 for the enterprise plan' do
+      subscription = build(:user_subscriptions, plan_name: :enterprise)
+      expect(subscription.retention_days).to eq(365)
+    end
+  end
+end
