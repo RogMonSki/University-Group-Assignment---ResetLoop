@@ -8,6 +8,12 @@ module Dashboard
     def show
       authorize! :show, :customer_dashboard
       @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
+      @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+    end
+
+    def dismiss_deletions
+      current_user.check_ins.where(flagged_for_deletion: true).destroy_all
+      redirect_to dashboard_customer_path
     end
 
     def update_reminders

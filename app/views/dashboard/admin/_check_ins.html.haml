@@ -34,17 +34,27 @@
                 %td.text-center
                   %small.text-muted= check_in.created_at.strftime('%H:%M')
                 %td.text-end
-                  %button.btn.btn-sm.btn-outline-primary{ type: 'button',
-                    data: { bs_toggle: 'modal', bs_target: '#check-in-detail-modal',
-                            name: check_in.user.name.presence || '—',
-                            email: check_in.user.email,
-                            title: check_in.title,
-                            type: check_in.check_in_type,
-                            caption: check_in.caption.to_s,
-                            media_url: (rails_blob_path(check_in.media, disposition: 'inline') if check_in.media.attached?).to_s,
-                            media_type: (check_in.check_in_type if check_in.media.attached?).to_s } }
-                    %i.bi.bi-eye.me-1
-                    View
+                  .d-flex.justify-content-end.gap-2
+                    %button.btn.btn-sm.btn-outline-primary{ type: 'button',
+                      data: { bs_toggle: 'modal', bs_target: '#check-in-detail-modal',
+                              name: check_in.user.name.presence || '—',
+                              email: check_in.user.email,
+                              title: check_in.title,
+                              type: check_in.check_in_type,
+                              caption: check_in.caption.to_s,
+                              media_url: (rails_blob_path(check_in.media, disposition: 'inline') if check_in.media.attached?).to_s,
+                              media_type: (check_in.check_in_type if check_in.media.attached?).to_s } }
+                      %i.bi.bi-eye.me-1
+                      View
+                    = button_to flag_dashboard_check_in_path(check_in), method: :patch,
+                        class: "btn btn-sm #{check_in.flagged_for_deletion ? 'btn-outline-warning' : 'btn-outline-danger'}",
+                        form: { style: 'display:inline' } do
+                      - if check_in.flagged_for_deletion
+                        %i.bi.bi-arrow-counterclockwise.me-1
+                        Restore
+                      - else
+                        %i.bi.bi-trash.me-1
+                        Delete
     - else
       .text-center.text-muted.py-4
         %i.bi-journal-x.display-4.d-block.mb-2

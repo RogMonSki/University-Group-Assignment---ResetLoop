@@ -118,4 +118,7 @@
             %span.ms-1
               Usage analytics, support tickets, and more.
 
+- if @flagged_check_ins.any?
+  = render 'dashboard/customer/flagged_check_ins_modal'
+
 = render 'dashboard/customer/check_in_overlay'

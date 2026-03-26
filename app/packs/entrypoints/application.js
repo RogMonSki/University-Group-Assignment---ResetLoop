@@ -1,5 +1,6 @@
 import Rails from "@rails/ujs";
 import "bootstrap";
+import { Modal } from "bootstrap";
 import "@hotwired/turbo-rails"
 import { faqAccordionClickTracking } from "./landing/faq";
 import { addReviewModalListener } from "./landing/reviews";
@@ -21,4 +22,7 @@ document.addEventListener("turbo:load", () => {
   openAdminReviewModal();
   initCheckIn();
   initAdminCheckIns();
+
+  const flaggedModal = document.getElementById('flagged-check-ins-modal');
+  if (flaggedModal) new Modal(flaggedModal).show();
 });

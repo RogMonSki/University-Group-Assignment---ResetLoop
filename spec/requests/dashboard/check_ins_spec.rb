@@ -199,4 +199,53 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
     end
   end
+
+  describe 'PATCH /dashboard/check_ins/:id/flag' do
+    let(:customer) { create(:user, :customer) }
+    let(:check_in) { create(:check_in, user: customer) }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        patch flag_dashboard_check_in_path(check_in)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'flags an unflagged check-in for deletion' do
+        patch flag_dashboard_check_in_path(check_in)
+        expect(check_in.reload.flagged_for_deletion).to be true
+      end
+
+      it 'restores a flagged check-in' do
+        check_in.update!(flagged_for_deletion: true)
+        patch flag_dashboard_check_in_path(check_in)
+        expect(check_in.reload.flagged_for_deletion).to be false
+      end
+
+      it 'redirects after flagging' do
+        patch flag_dashboard_check_in_path(check_in)
+        expect(response).to have_http_status(:redirect)
+      end
+    end
+
+    context 'when logged in as a non-admin customer' do
+      before { sign_in customer }
+
+      it 'redirects to root with an access denied notice' do
+        patch flag_dashboard_check_in_path(check_in)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not change the flagged_for_deletion status' do
+        expect do
+          patch flag_dashboard_check_in_path(check_in)
+        end.not_to(change { check_in.reload.flagged_for_deletion })
+      end
+    end
+  end
 end
