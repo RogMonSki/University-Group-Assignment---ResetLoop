@@ -7,6 +7,7 @@
 #  id            :bigint           not null, primary key
 #  caption       :text
 #  check_in_type :integer          default("text"), not null
+#  title         :string           default(""), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  user_id       :bigint           not null
@@ -25,6 +26,7 @@ FactoryBot.define do
   factory :check_in do
     user { association :user, :customer }
     check_in_type { :video }
+    title { 'My check-in title' }
     caption { 'My video check-in' }
 
     trait :video do

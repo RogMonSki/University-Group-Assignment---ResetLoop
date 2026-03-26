@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_16_181629) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_26_124316) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -91,6 +91,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_16_181629) do
     t.text "caption"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "title", default: "", null: false
     t.index ["check_in_type"], name: "index_check_ins_on_check_in_type"
     t.index ["created_at"], name: "index_check_ins_on_created_at"
     t.index ["user_id"], name: "index_check_ins_on_user_id"

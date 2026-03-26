@@ -19,7 +19,7 @@ module Dashboard
     private
 
     def check_in_params
-      params.expect(check_in: %i[check_in_type caption media])
+      params.expect(check_in: %i[check_in_type title caption media])
     end
 
     def success_response
@@ -34,6 +34,7 @@ module Dashboard
       {
         id: check_in.id,
         check_in_type: check_in.check_in_type,
+        title: check_in.title,
         caption: check_in.caption,
         created_at: check_in.created_at.strftime('%B %d, %Y at %I:%M %p'),
         media_url: check_in.media.attached? ? url_for(check_in.media) : nil
