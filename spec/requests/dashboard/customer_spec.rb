@@ -282,6 +282,47 @@ RSpec.describe 'Customer Dashboard' do
     end
   end
 
+  describe 'DELETE /dashboard/customer/dismiss_deletions' do
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        delete dismiss_deletions_dashboard_customer_path
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+      let(:other_customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'destroys flagged check-ins belonging to the current user' do
+        flagged = create(:check_in, user: customer, flagged_for_deletion: true)
+        expect do
+          delete dismiss_deletions_dashboard_customer_path
+        end.to change(CheckIn, :count).by(-1)
+        expect { flagged.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it 'does not destroy unflagged check-ins' do
+        unflagged = create(:check_in, user: customer, flagged_for_deletion: false)
+        delete dismiss_deletions_dashboard_customer_path
+        expect { unflagged.reload }.not_to raise_error
+      end
+
+      it 'does not destroy flagged check-ins belonging to another user' do
+        other_flagged = create(:check_in, user: other_customer, flagged_for_deletion: true)
+        delete dismiss_deletions_dashboard_customer_path
+        expect { other_flagged.reload }.not_to raise_error
+      end
+
+      it 'redirects to the customer dashboard' do
+        delete dismiss_deletions_dashboard_customer_path
+        expect(response).to redirect_to(dashboard_customer_path)
+      end
+    end
+  end
+
   describe 'PATCH /dashboard/customer/update_reminders' do
     context 'when logged in as customer' do
       let(:customer) { create(:user, :customer) }

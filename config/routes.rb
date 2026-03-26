@@ -19,8 +19,13 @@ Rails.application.routes.draw do
       get :checkout # checkout process
       get :cancel, to: 'customer#cancel'
       post :checkout # checkout submission
+      delete :dismiss_deletions
     end
-    resources :check_ins, only: [:create]
+    resources :check_ins, only: [:create] do
+      member do
+        patch :flag
+      end
+    end
     resources :users, only: %i[new create edit update destroy]
     resource :account, only: %i[show edit], controller: 'account' do
       get :edit_name

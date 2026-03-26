@@ -69,6 +69,37 @@ RSpec.describe 'Admin Dashboard' do
         get dashboard_admin_path
         expect(response.body).to include('bi-chat-square-text')
       end
+
+      it 'contains the check-ins section' do
+        get dashboard_admin_path
+        expect(response.body).to include('bi-journal-check')
+      end
+
+      it 'shows check-ins for today by default' do
+        customer = create(:user, :customer)
+        check_in = create(:check_in, user: customer, created_at: Time.current)
+        get dashboard_admin_path
+        expect(response.body).to include(check_in.title)
+      end
+
+      it 'does not show check-ins from other days by default' do
+        customer = create(:user, :customer)
+        old_check_in = create(:check_in, user: customer, created_at: 2.days.ago)
+        get dashboard_admin_path
+        expect(response.body).not_to include(old_check_in.title)
+      end
+
+      it 'shows check-ins for a specific date when provided' do
+        customer = create(:user, :customer)
+        check_in = create(:check_in, user: customer, created_at: 2.days.ago)
+        get dashboard_admin_path, params: { date: 2.days.ago.to_date.to_s }
+        expect(response.body).to include(check_in.title)
+      end
+
+      it 'defaults to today when an invalid date is provided' do
+        get dashboard_admin_path, params: { date: 'not-a-date' }
+        expect(response).to have_http_status(:success)
+      end
     end
   end
 

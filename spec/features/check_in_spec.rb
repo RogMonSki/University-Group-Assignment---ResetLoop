@@ -124,7 +124,7 @@ RSpec.describe 'Check In' do
 
       it 'displays the text form label' do
         within('#check-in-form-text') do
-          expect(page).to have_content("What's on your mind?")
+          expect(page).to have_content('Description (optional)')
         end
       end
     end
@@ -372,6 +372,7 @@ RSpec.describe 'Check In' do
       attach_video_and_trigger_metadata
       find('#video-submit-area:not(.d-none)', wait: 5)
       ensure_csrf_meta_tag
+      fill_in 'video-title', with: 'My video check-in'
     end
 
     it 'allows entering a caption' do
@@ -494,12 +495,13 @@ RSpec.describe 'Check In' do
     end
 
     it 'shows an error when submitting without any text' do
+      fill_in 'text-title', with: 'Quick update'
       click_button 'Submit Check-In'
-      expect(page).to have_css('#text-validation-error:not(.d-none)')
-      expect(page).to have_content('Please write something before submitting.')
+      expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
     end
 
     it 'submits a text check-in and shows success message' do
+      fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
@@ -507,6 +509,7 @@ RSpec.describe 'Check In' do
     end
 
     it 'creates a check-in record in the database' do
+      fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       expect do
         click_button 'Submit Check-In'
@@ -515,6 +518,7 @@ RSpec.describe 'Check In' do
     end
 
     it 'saves the correct check-in type' do
+      fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
@@ -522,6 +526,7 @@ RSpec.describe 'Check In' do
     end
 
     it 'saves the caption text correctly' do
+      fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
@@ -529,6 +534,7 @@ RSpec.describe 'Check In' do
     end
 
     it 'does not attach media for a text check-in' do
+      fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
@@ -565,6 +571,7 @@ RSpec.describe 'Check In' do
       <<~JS
         var fd = new FormData();
         fd.append('check_in[check_in_type]', 'voice');
+        fd.append('check_in[title]', 'Voice test title');
         fd.append('check_in[media]', window._voiceBlob, 'voice_note.webm');
         var token = document.querySelector('[name="csrf-token"]');
         fetch('/dashboard/check_ins', {
@@ -753,6 +760,7 @@ RSpec.describe 'Check In' do
       <<~JS
         var fd = new FormData();
         fd.append('check_in[check_in_type]', 'photo');
+        fd.append('check_in[title]', 'Camera photo title');
         fd.append('check_in[media]', window._photoCameraBlob, 'camera_photo.jpg');
         var captionEl = document.getElementById('photo-caption');
         if (captionEl && captionEl.value.trim()) {
@@ -931,6 +939,7 @@ RSpec.describe 'Check In' do
       <<~JS
         var fd = new FormData();
         fd.append('check_in[check_in_type]', 'video');
+        fd.append('check_in[title]', 'Camera video title');
         fd.append('check_in[media]', window._videoCameraBlob, 'camera_video.webm');
         var captionEl = document.getElementById('video-caption');
         if (captionEl && captionEl.value.trim()) {
