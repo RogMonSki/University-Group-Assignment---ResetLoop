@@ -26,7 +26,9 @@
 
       .check-in-form-area
         .check-in-form#check-in-form-text
-          %label.form-label.fw-semibold{ for: 'check-in-text' } What's on your mind?
+          %label.form-label.fw-semibold{ for: 'text-title' } Title
+          %input.form-control.mb-3#text-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
+          %label.form-label.fw-semibold{ for: 'check-in-text' } Description (optional)
           %textarea.form-control#check-in-text{ rows: '5', placeholder: 'Write about your progress, how you are feeling, or anything you want to share...' }
           .text-end.mt-3
             %button.btn.btn-primary-amber#text-submit-btn{ type: 'button' }
@@ -39,6 +41,8 @@
               %span Check-in submitted successfully!
 
         .check-in-form.d-none#check-in-form-photo
+          %label.form-label.fw-semibold{ for: 'photo-title' } Title
+          %input.form-control.mb-3#photo-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
           %label.form-label.fw-semibold Photo
           .check-in-source-toggle.mb-3
             .btn-group.btn-group-sm.w-100{ role: 'group', 'aria-label' => 'Photo source' }
@@ -72,7 +76,7 @@
                 %i.bi-arrow-repeat.me-1
                 Choose Different Photo
           .mb-3.d-none#photo-caption-area
-            %label.form-label.fw-semibold{ for: 'photo-caption' } Caption
+            %label.form-label.fw-semibold{ for: 'photo-caption' } Caption (optional)
             %input.form-control#photo-caption{ type: 'text', placeholder: 'Add a caption to your photo', maxlength: '500' }
           #photo-validation-error.alert.alert-danger.d-none
 
@@ -86,6 +90,8 @@
               %span Photo check-in submitted successfully!
 
         .check-in-form.d-none#check-in-form-video
+          %label.form-label.fw-semibold{ for: 'video-title' } Title
+          %input.form-control.mb-3#video-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
           %label.form-label.fw-semibold Video
           .check-in-source-toggle.mb-3
             .btn-group.btn-group-sm.w-100{ role: 'group', 'aria-label' => 'Video source' }
@@ -140,6 +146,8 @@
               %span Video check-in submitted successfully!
 
         .check-in-form.d-none#check-in-form-voice
+          %label.form-label.fw-semibold{ for: 'voice-title' } Title
+          %input.form-control.mb-3#voice-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
           %label.form-label.fw-semibold Record a voice note
           .check-in-voice-area
             %p.text-muted.mb-4 Hold the button below to record your voice note
