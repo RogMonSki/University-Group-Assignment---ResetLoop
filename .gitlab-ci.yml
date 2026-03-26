@@ -1,5 +1,7 @@
 stages:
   - lint
+  - test
+  - security
 
 rubocop_check:
   stage: lint
@@ -13,3 +15,40 @@ rubocop_check:
     - bundle install --jobs 4 --retry 3
   script:
     - bundle exec rubocop --parallel
+
+eslint:
+  image: node:20.14.0-alpine3.20
+  stage: lint
+  script:
+    - npm ci
+    - npx eslint . --format=@gitlab-formatters/gitlab --output-file=gl-codequality.json
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
+
+lighthouse:
+  image: registry.gitlab.com/gitlab-ci-utils/lighthouse:latest
+  stage: test
+  script:
+    - serve ./site/ > /dev/null 2>&1 & wait-on http://localhost:3000/
+    - lighthouse http://localhost:3000 --chrome-flags="--headless"
+  artifacts:
+    when: always
+    paths:
+      - localhost*.html
+
+brakeman:
+  stage: security
+  image: ruby:3.4.5
+  cache:
+    paths:
+      - vendor/ruby
+  before_script:
+    - gem install bundler
+    - bundle config set --local path 'vendor/ruby'
+    - bundle install --jobs 4 --retry 3
+  script:
+    - bundle exec brakeman -A --no-exit-on-warn --format json -o gl-security-report.json
+  artifacts:
+    reports:
+      sast: gl-security-report.json
