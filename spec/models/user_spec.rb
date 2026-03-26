@@ -174,6 +174,42 @@ RSpec.describe User do
     end
   end
 
+  describe '.active_customers' do
+    let(:customer) { create(:user, :customer) }
+    let(:manager) { create(:user, :manager) }
+    let(:admin) { create(:user, :admin) }
+
+    it 'returns customers with a check-in in the last 24 hours' do
+      create(:check_in, user: customer, created_at: 1.hour.ago)
+      expect(described_class.active_customers).to include(customer)
+    end
+
+    it 'excludes customers with no check-ins' do
+      expect(described_class.active_customers).not_to include(customer)
+    end
+
+    it 'excludes customers whose last check-in was more than 24 hours ago' do
+      create(:check_in, user: customer, created_at: 25.hours.ago)
+      expect(described_class.active_customers).not_to include(customer)
+    end
+
+    it 'excludes managers even if they have a recent check-in' do
+      create(:check_in, user: manager, created_at: 1.hour.ago)
+      expect(described_class.active_customers).not_to include(manager)
+    end
+
+    it 'excludes admins even if they have a recent check-in' do
+      create(:check_in, user: admin, created_at: 1.hour.ago)
+      expect(described_class.active_customers).not_to include(admin)
+    end
+
+    it 'does not return duplicates for users with multiple recent check-ins' do
+      create(:check_in, user: customer, created_at: 1.hour.ago)
+      create(:check_in, user: customer, created_at: 2.hours.ago)
+      expect(described_class.active_customers.where(id: customer.id).count).to eq(1)
+    end
+  end
+
   describe 'ban functionality' do
     describe '#active_for_authentication?' do
       it 'returns true for a non-banned user' do

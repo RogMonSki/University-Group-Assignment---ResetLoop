@@ -112,6 +112,36 @@ RSpec.describe 'Manager Dashboard' do
         end
       end
 
+      context 'when viewing Active Users' do
+        let(:active_customer) { create(:user, :customer) }
+        let(:inactive_customer) { create(:user, :customer) }
+        let(:active_manager) { create(:user, :manager) }
+
+        before do
+          create(:check_in, user: active_customer, created_at: 1.hour.ago)
+          create(:check_in, user: inactive_customer, created_at: 25.hours.ago)
+          create(:check_in, user: active_manager, created_at: 1.hour.ago)
+        end
+
+        it 'shows the active users section' do
+          get dashboard_manager_path
+          expect(response.body).to include('Active Users')
+          expect(response.body).to include('active-users-stats')
+        end
+
+        it 'counts only customers with a check-in in the last 24 hours' do
+          get dashboard_manager_path
+          expect(response.body).to include('Active Customers (Last 24 Hours)')
+        end
+
+        it 'excludes customers with only old check-ins and managers with recent check-ins' do
+          get dashboard_manager_path
+          doc = Nokogiri::HTML(response.body)
+          count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
+          expect(count).to eq('1')
+        end
+      end
+
       context 'when viewing Landing Geo Analytics' do
         before do
           2.times do

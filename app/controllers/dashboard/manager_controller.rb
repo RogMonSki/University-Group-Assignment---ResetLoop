@@ -64,6 +64,7 @@ module Dashboard
       @check_ins_this_week_total = CheckIn.this_week.count
       @check_ins_this_month = CheckIn.this_month.group(:check_in_type).count
       @check_ins_this_month_total = CheckIn.this_month.count
+      @active_customers_count = User.active_customers.count
     end
   end
 end

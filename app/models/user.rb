@@ -66,6 +66,13 @@ class User < ApplicationRecord
 
   enum :role, { customer: 0, manager: 1, admin: 2 }
 
+  scope :active_customers, lambda {
+    customer
+      .joins(:check_ins)
+      .where(check_ins: { created_at: 24.hours.ago.. })
+      .distinct
+  }
+
   validates :reminder_time, presence: true, if: :reminder_enabled?
 
   def reminder_status
