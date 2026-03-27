@@ -8,7 +8,7 @@ module Dashboard
 
     def show
       authorize! :show, :customer_dashboard
-      @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
+      @check_ins = current_user.check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
       @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
     end
 
