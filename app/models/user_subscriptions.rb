@@ -25,7 +25,13 @@ class UserSubscriptions < ApplicationRecord
   belongs_to :user
   before_create :set_subscription_expiration
 
+  RETENTION_DAYS = { 'free' => 7, 'professional' => 90, 'enterprise' => 365 }.freeze
+
   enum :plan_name, { free: 0, professional: 1, enterprise: 2 }
+
+  def retention_days
+    RETENTION_DAYS[plan_name]
+  end
 
   private
 

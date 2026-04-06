@@ -262,16 +262,24 @@ export function initCheckIn() {
   if (photoSubmitBtn) {
     photoSubmitBtn.addEventListener('click', function () {
       var photoFile = (photoInput && photoInput.files[0]) || photoCameraBlob;
+      var title = document.getElementById('photo-title').value.trim();
+
+      if (!title) {
+        showPhotoError('Please enter a title before submitting.');
+        return;
+      }
+
       if (!photoFile) {
         showPhotoError('Please select or capture a photo first.');
         return;
       }
 
       photoSubmitBtn.disabled = true;
-      photoSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+      photoSubmitBtn.textContent = 'Uploading...';
 
       var formData = new FormData();
       formData.append('check_in[check_in_type]', 'photo');
+      formData.append('check_in[title]', title);
 
       if (photoCameraBlob) {
         formData.append('check_in[media]', photoCameraBlob, 'camera_photo.jpg');
@@ -342,6 +350,8 @@ export function initCheckIn() {
     document.getElementById('photo-mode-upload')?.classList.add('active');
     document.getElementById('photo-mode-camera')?.classList.remove('active');
 
+    var titleInput = document.getElementById('photo-title');
+    if (titleInput) titleInput.value = '';
     if (document.getElementById('photo-caption')) document.getElementById('photo-caption').value = '';
     if (document.getElementById('photo-input')) document.getElementById('photo-input').value = '';
 
@@ -662,16 +672,24 @@ export function initCheckIn() {
   if (videoSubmitBtn) {
     videoSubmitBtn.addEventListener('click', function () {
       var videoFile = (videoInput && videoInput.files[0]) || videoCameraBlob;
+      var title = document.getElementById('video-title').value.trim();
+
+      if (!title) {
+        showVideoError('Please enter a title before submitting.');
+        return;
+      }
+
       if (!videoFile) {
         showVideoError('Please select or record a video first.');
         return;
       }
 
       videoSubmitBtn.disabled = true;
-      videoSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+      videoSubmitBtn.textContent = 'Uploading...';
 
       var formData = new FormData();
       formData.append('check_in[check_in_type]', 'video');
+      formData.append('check_in[title]', title);
 
       if (videoCameraBlob) {
         var ext = videoCameraBlob.type.includes('mp4') ? 'mp4' : 'webm';
@@ -709,19 +727,21 @@ export function initCheckIn() {
   var textSubmitBtn = document.getElementById('text-submit-btn');
   if (textSubmitBtn) {
     textSubmitBtn.addEventListener('click', function () {
+      var title = document.getElementById('text-title').value.trim();
       var text = document.getElementById('check-in-text').value.trim();
 
-      if (!text) {
-        showError('text-validation-error', 'Please write something before submitting.');
+      if (!title) {
+        showError('text-validation-error', 'Please enter a title before submitting.');
         return;
       }
 
       textSubmitBtn.disabled = true;
-      textSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+      textSubmitBtn.textContent = 'Submitting...';
 
       var formData = new FormData();
       formData.append('check_in[check_in_type]', 'text');
-      formData.append('check_in[caption]', text);
+      formData.append('check_in[title]', title);
+      if (text) formData.append('check_in[caption]', text);
 
       submitCheckIn(formData, {
         onSuccess: function () {
@@ -800,18 +820,26 @@ export function initCheckIn() {
   var voiceSubmitBtn = document.getElementById('voice-submit-btn');
   if (voiceSubmitBtn) {
     voiceSubmitBtn.addEventListener('click', function () {
+      var title = document.getElementById('voice-title').value.trim();
+
+      if (!title) {
+        showError('voice-validation-error', 'Please enter a title before submitting.');
+        return;
+      }
+
       if (!audioBlob) {
         showError('voice-validation-error', 'Please record a voice note first.');
         return;
       }
 
       voiceSubmitBtn.disabled = true;
-      voiceSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+      voiceSubmitBtn.textContent = 'Uploading...';
 
       var extension = audioBlob.type.includes('webm') ? 'webm' : 'mp4';
 
       var formData = new FormData();
       formData.append('check_in[check_in_type]', 'voice');
+      formData.append('check_in[title]', title);
       formData.append('check_in[media]', audioBlob, 'voice_note.' + extension);
 
       submitCheckIn(formData, {
@@ -877,6 +905,8 @@ export function initCheckIn() {
   }
 
   function resetTextForm() {
+    var titleInput = document.getElementById('text-title');
+    if (titleInput) titleInput.value = '';
     var textArea = document.getElementById('check-in-text');
     if (textArea) textArea.value = '';
     var btn = document.getElementById('text-submit-btn');
@@ -892,6 +922,8 @@ export function initCheckIn() {
   }
 
   function resetVoiceForm() {
+    var titleInput = document.getElementById('voice-title');
+    if (titleInput) titleInput.value = '';
     audioBlob = null;
     audioChunks = [];
     var preview = document.getElementById('voice-preview');
@@ -951,6 +983,9 @@ export function initCheckIn() {
     // Reset mode toggle to Upload
     document.getElementById('video-mode-upload')?.classList.add('active');
     document.getElementById('video-mode-camera')?.classList.remove('active');
+
+    var titleInput = document.getElementById('video-title');
+    if (titleInput) titleInput.value = '';
 
     var captionInput = document.getElementById('video-caption');
     if (captionInput) captionInput.value = '';

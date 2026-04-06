@@ -90,6 +90,10 @@ class User < ApplicationRecord
     )
   end
 
+  def purge_expired_check_ins
+    check_ins.where(created_at: ...user_subscriptions.retention_days.days.ago).destroy_all
+  end
+
   def active_for_authentication?
     super && !banned?
   end

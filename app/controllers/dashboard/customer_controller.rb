@@ -4,10 +4,17 @@ module Dashboard
   # Handles the customer dashboard view.
   class CustomerController < ApplicationController
     before_action :authenticate_user!
+    before_action :purge_expired_check_ins!, only: :show
 
     def show
       authorize! :show, :customer_dashboard
-      @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
+      @check_ins = current_user.check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
+      @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+    end
+
+    def dismiss_deletions
+      current_user.check_ins.where(flagged_for_deletion: true).destroy_all
+      redirect_to dashboard_customer_path
     end
 
     def update_reminders
@@ -47,6 +54,10 @@ module Dashboard
     end
 
     private
+
+    def purge_expired_check_ins!
+      current_user.purge_expired_check_ins
+    end
 
     def reminder_params
       params.expect(user: [:reminder_enabled, :reminder_time, :reminder_frequency, { reminder_days: [] }])

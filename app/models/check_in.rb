@@ -4,12 +4,14 @@
 #
 # Table name: check_ins
 #
-#  id            :bigint           not null, primary key
-#  caption       :text
-#  check_in_type :integer          default("text"), not null
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  user_id       :bigint           not null
+#  id                   :bigint           not null, primary key
+#  caption              :text
+#  check_in_type        :integer          default("text"), not null
+#  flagged_for_deletion :boolean          default(FALSE), not null
+#  title                :string           default(""), not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  user_id              :bigint           not null
 #
 # Indexes
 #
@@ -32,6 +34,7 @@ class CheckIn < ApplicationRecord
   scope :this_month, -> { where(created_at: Time.current.beginning_of_month..) }
 
   validates :check_in_type, presence: true
+  validates :title, presence: true
   validate :acceptable_media, if: -> { media.attached? }
 
   PHOTO_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze

@@ -4,12 +4,14 @@
 #
 # Table name: check_ins
 #
-#  id            :bigint           not null, primary key
-#  caption       :text
-#  check_in_type :integer          default("text"), not null
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  user_id       :bigint           not null
+#  id                   :bigint           not null, primary key
+#  caption              :text
+#  check_in_type        :integer          default("text"), not null
+#  flagged_for_deletion :boolean          default(FALSE), not null
+#  title                :string           default(""), not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  user_id              :bigint           not null
 #
 # Indexes
 #
@@ -84,6 +86,18 @@ RSpec.describe CheckIn do
       expect(check_in).to be_valid
     end
 
+    it 'is invalid without a title' do
+      check_in = build(:check_in, title: nil)
+      expect(check_in).not_to be_valid
+      expect(check_in.errors[:title]).to be_present
+    end
+
+    it 'is invalid with a blank title' do
+      check_in = build(:check_in, title: '')
+      expect(check_in).not_to be_valid
+      expect(check_in.errors[:title]).to be_present
+    end
+
     it 'is valid without a caption' do
       check_in = build(:check_in, :without_caption)
       expect(check_in).to be_valid
@@ -93,6 +107,11 @@ RSpec.describe CheckIn do
       check_in = build(:check_in)
       expect(check_in.media).not_to be_attached
       expect(check_in).to be_valid
+    end
+
+    it 'defaults flagged_for_deletion to false' do
+      check_in = build(:check_in)
+      expect(check_in.flagged_for_deletion).to be false
     end
   end
 
