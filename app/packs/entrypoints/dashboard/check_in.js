@@ -8,7 +8,6 @@ export function initCheckIn() {
   // ─── Shared camera state ─────────────────────────────────────────────────
 
   var activeCameraStream = null;
-  var hasCameraSupport = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   function stopCameraStream() {
     if (activeCameraStream) {
@@ -17,12 +16,6 @@ export function initCheckIn() {
     }
   }
 
-  // Hide camera mode buttons if browser doesn't support getUserMedia
-  if (!hasCameraSupport) {
-    document.querySelectorAll('[data-mode="camera"]').forEach(function (el) {
-      el.classList.add('d-none');
-    });
-  }
 
   // ─── Overlay open/close ──────────────────────────────────────────────────
 
