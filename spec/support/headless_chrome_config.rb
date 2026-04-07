@@ -12,6 +12,8 @@ Capybara.register_driver :headless_chrome do |app|
   chrome_options.add_argument('--window-size=1920,1080')
   chrome_options.add_argument('--disable-backgrounding-occluded-windows')
   chrome_options.add_argument('--guest')
+  chrome_options.add_argument('--use-fake-ui-for-media-stream')
+  chrome_options.add_argument('--use-fake-device-for-media-stream')
 
   chrome_options.add_preference(:download, directory_upgrade: true, prompt_for_download: false,
                                            default_directory: '/tmp')
