@@ -1,4 +1,4 @@
-document.addEventListener('change', function(e) {
+document.addEventListener('change', function() {
   const freqSelect = document.getElementById('freq-select');
   const customDays = document.getElementById('custom-days-input');
   const saveBtn = document.getElementById('save-btn');

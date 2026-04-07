@@ -797,7 +797,7 @@ export function initCheckIn() {
         recordBtn.classList.add('recording');
         voiceStatus.textContent = 'Recording...';
 
-      } catch (err) {
+      } catch {
         showError('voice-validation-error', 'Microphone access denied. Please allow microphone access and try again.');
       }
     });

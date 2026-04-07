@@ -55,7 +55,7 @@ gem 'simple_form'
 
 gem 'draper'
 
-gem 'shakapacker', '8.4.0'
+gem 'shakapacker', '>= 9.5.0'
 
 gem 'cancancan'
 gem 'devise'
