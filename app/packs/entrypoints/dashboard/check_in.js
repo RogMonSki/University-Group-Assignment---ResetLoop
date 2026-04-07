@@ -17,9 +17,9 @@ export function initCheckIn() {
     }
   }
 
-  // Hide camera mode toggles if browser doesn't support getUserMedia
+  // Hide camera mode buttons if browser doesn't support getUserMedia
   if (!hasCameraSupport) {
-    document.querySelectorAll('.check-in-source-toggle').forEach(function (el) {
+    document.querySelectorAll('[data-mode="camera"]').forEach(function (el) {
       el.classList.add('d-none');
     });
   }
