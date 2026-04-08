@@ -37,7 +37,10 @@ class Group < ApplicationRecord
   # Virtual attribute for form logic (solo vs group charter type)
   attr_accessor :charter_type
 
-  scope :charters, ->(user) { where(owner: user) }
+  scope :charters,      ->(user) { where(owner: user) }
+  scope :solo_charters, -> { where("name LIKE ?", "%'s Charter") }
+  scope :this_week,     -> { where(created_at: Time.current.beginning_of_week..) }
+  scope :this_month,    -> { where(created_at: Time.current.beginning_of_month..) }
 
   def solo_charter?
     name&.end_with?("'s Charter")

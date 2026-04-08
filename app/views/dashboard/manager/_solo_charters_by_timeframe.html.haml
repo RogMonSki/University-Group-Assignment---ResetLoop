@@ -1,0 +1,35 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-calendar-range.me-2
+      Solo Charters by Timeframe
+
+  .card-body
+    .row
+      .col-6
+        %h6.text-secondary.mb-3
+          %i.bi-calendar-week.me-1
+          This Week
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+          %small
+            %i.bi-journal-bookmark.me-1
+            Solo Charters
+          %span.fw-bold.small= @solo_charters_this_week
+
+        .d-flex.justify-content-between.align-items-center.py-2.mt-1
+          %small.fw-bold Total
+          %span.fw-bold= @solo_charters_this_week
+
+      .col-6
+        %h6.text-secondary.mb-3
+          %i.bi-calendar-month.me-1
+          This Month
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+          %small
+            %i.bi-journal-bookmark.me-1
+            Solo Charters
+          %span.fw-bold.small= @solo_charters_this_month
+
+        .d-flex.justify-content-between.align-items-center.py-2.mt-1
+          %small.fw-bold Total
+          %span.fw-bold= @solo_charters_this_month

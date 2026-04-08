@@ -1,0 +1,18 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-journal-bookmark.me-2
+      Total Solo Charters
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-journal-bookmark.display-4.d-block.mb-2
+      %p.mb-2 Solo Charters Created
+      %small.text-muted
+        Total number of solo charters created across all users.
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-12
+        %h6.mb-0= @solo_charter_total
+        %small.text-muted Total Solo Charters

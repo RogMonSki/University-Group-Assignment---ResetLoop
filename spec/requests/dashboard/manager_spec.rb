@@ -74,6 +74,14 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('Check-Ins by Timeframe')
       end
 
+      it 'contains charter metrics section' do
+        get dashboard_manager_path
+        expect(response.body).to include('bi-journal-bookmark')
+        expect(response.body).to include('Charter Metrics')
+        expect(response.body).to include('Total Solo Charters')
+        expect(response.body).to include('Solo Charters by Timeframe')
+      end
+
       context 'when viewing Check-In Statistics' do
         let(:customer) { create(:user, :customer) }
 
@@ -109,6 +117,32 @@ RSpec.describe 'Manager Dashboard' do
 
           expect(body).to include('This Month')
           expect(body).to include('check-in-month-row')
+        end
+      end
+
+      context 'when viewing Charter Statistics' do
+        let(:customer1) { create(:user, :customer) }
+        let(:customer2) { create(:user, :customer) }
+
+        before do
+          create(:group, :solo_charter, owner: customer1, created_at: Time.current)
+          create(:group, :solo_charter, owner: customer2, created_at: 2.months.ago)
+        end
+
+        it 'shows the total all-time solo charter count' do
+          get dashboard_manager_path
+          body = response.body
+          expect(body).to include('Total Solo Charters')
+          doc = Nokogiri::HTML(body)
+          charter_section = doc.css('.card').find { |card| card.text.include?('Total Solo Charters') }
+          expect(charter_section.text).to include('2')
+        end
+
+        it 'shows this week and this month columns' do
+          get dashboard_manager_path
+          body = response.body
+          expect(body).to include('This Week')
+          expect(body).to include('This Month')
         end
       end
 

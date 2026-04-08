@@ -81,3 +81,16 @@
 
       .col-12.col-lg-6.mb-4
         = render 'dashboard/manager/active_users'
+
+    -# Charter Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-journal-bookmark.me-2
+          Charter Metrics
+    .row
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/solo_charter_totals'
+
+      .col-12.col-lg-6.mb-4
+        = render 'dashboard/manager/solo_charters_by_timeframe'

@@ -20,6 +20,7 @@ module Dashboard
       load_registration_stats
       load_subscription_stats
       load_check_in_stats
+      load_charter_stats
     end
 
     private
@@ -55,6 +56,12 @@ module Dashboard
       @pricing_counts = PricingInterest.group(:plan).count
       @total_pricing_clicks = @pricing_counts.values.sum
       @pricing_clicks_today = PricingInterest.where(created_at: Time.zone.now.beginning_of_day..).count
+    end
+
+    def load_charter_stats
+      @solo_charter_total       = Group.solo_charters.count
+      @solo_charters_this_week  = Group.solo_charters.this_week.count
+      @solo_charters_this_month = Group.solo_charters.this_month.count
     end
 
     def load_check_in_stats
