@@ -213,7 +213,7 @@
         - @featured_reviews.each do |featured_review|
           .col-md-6.col-lg-4
             = render 'reviews/featured_review', review: featured_review
-          
+
         .container-sm.mt-5
           .d-flex.justify-content-center.align-items-center.gap-3
             = render 'components/modal',
@@ -380,5 +380,5 @@
           %i.bi-arrow-right.ms-2
       - else
         = link_to new_interests_path, class: 'btn btn-cta' do
-          Register your interest 
+          Register your interest
           %i.bi-arrow-right.ms-2

@@ -22,7 +22,7 @@ RSpec.describe 'Customer Dashboard' do
 
     it 'displays a page heading' do
       within('.customer-dashboard') do
-        expect(page).to have_css('h1')
+        expect(page).to have_css('h3')
       end
     end
 

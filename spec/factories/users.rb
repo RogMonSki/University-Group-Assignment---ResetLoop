@@ -16,6 +16,10 @@
 #  locked_at              :datetime
 #  name                   :string
 #  remember_created_at    :datetime
+#  reminder_days          :text
+#  reminder_enabled       :boolean          default(FALSE)
+#  reminder_frequency     :string
+#  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  role                   :integer          default("customer"), not null

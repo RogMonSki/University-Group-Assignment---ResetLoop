@@ -16,6 +16,10 @@
 #  locked_at              :datetime
 #  name                   :string
 #  remember_created_at    :datetime
+#  reminder_days          :text
+#  reminder_enabled       :boolean          default(FALSE)
+#  reminder_frequency     :string
+#  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  role                   :integer          default("customer"), not null
@@ -130,6 +134,29 @@ RSpec.describe User do
       end
     end
 
+    describe 'Reminder settings' do
+      let(:user) { create(:user) }
+
+      it 'has reminders disabled by default' do
+        expect(user.reminder_enabled).to be_falsey
+      end
+
+      it 'serializes and store reminder_days as an Array' do
+        user.reminder_days = %w[1 3 5]
+        user.save!
+
+        expect(user.reload.reminder_days).to eq(%w[1 3 5])
+        expect(user.reminder_days).to be_an(Array)
+      end
+
+      it 'saves reminder_frequency and reminder_time correctly' do
+        user.update!(reminder_frequency: 'daily', reminder_time: '09:00')
+
+        expect(user.reminder_frequency).to eq('daily')
+        expect(user.reminder_time.strftime('%H:%M')).to eq('09:00')
+      end
+    end
+
     describe 'paranoid mode' do
       it 'has paranoid mode enabled' do
         expect(Devise.paranoid).to be true
@@ -144,6 +171,42 @@ RSpec.describe User do
           expect(described_class.devise_modules).to include(mod)
         end
       end
+    end
+  end
+
+  describe '.active_customers' do
+    let(:customer) { create(:user, :customer) }
+    let(:manager) { create(:user, :manager) }
+    let(:admin) { create(:user, :admin) }
+
+    it 'returns customers with a check-in in the last 24 hours' do
+      create(:check_in, user: customer, created_at: 1.hour.ago)
+      expect(described_class.active_customers).to include(customer)
+    end
+
+    it 'excludes customers with no check-ins' do
+      expect(described_class.active_customers).not_to include(customer)
+    end
+
+    it 'excludes customers whose last check-in was more than 24 hours ago' do
+      create(:check_in, user: customer, created_at: 25.hours.ago)
+      expect(described_class.active_customers).not_to include(customer)
+    end
+
+    it 'excludes managers even if they have a recent check-in' do
+      create(:check_in, user: manager, created_at: 1.hour.ago)
+      expect(described_class.active_customers).not_to include(manager)
+    end
+
+    it 'excludes admins even if they have a recent check-in' do
+      create(:check_in, user: admin, created_at: 1.hour.ago)
+      expect(described_class.active_customers).not_to include(admin)
+    end
+
+    it 'does not return duplicates for users with multiple recent check-ins' do
+      create(:check_in, user: customer, created_at: 1.hour.ago)
+      create(:check_in, user: customer, created_at: 2.hours.ago)
+      expect(described_class.active_customers.where(id: customer.id).count).to eq(1)
     end
   end
 

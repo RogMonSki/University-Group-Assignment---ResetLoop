@@ -1,0 +1,171 @@
+.check-in-overlay#check-in-overlay
+  .check-in-container
+    .check-in-card
+      .check-in-header
+        %h4.mb-0
+          %i.bi-journal-check.me-2
+          Check In
+        %button.btn-close-check-in#check-in-close{ type: 'button', 'aria-label' => 'Close' }
+          %i.bi-x-lg
+
+      .check-in-type-selector
+        %p.text-muted.mb-3 How would you like to check in?
+        .d-flex.flex-wrap.gap-2.justify-content-center
+          %button.btn.check-in-type-btn.active{ type: 'button', 'data-type' => 'text' }
+            %i.bi-chat-text.me-2
+            Text
+          %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'photo' }
+            %i.bi-camera.me-2
+            Photo
+          %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'video' }
+            %i.bi-camera-video.me-2
+            Video
+          %button.btn.check-in-type-btn{ type: 'button', 'data-type' => 'voice' }
+            %i.bi-mic.me-2
+            Voice Note
+
+      .check-in-form-area
+        .check-in-form#check-in-form-text
+          %label.form-label.fw-semibold{ for: 'text-title' } Title
+          %input.form-control.mb-3#text-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
+          %label.form-label.fw-semibold{ for: 'check-in-text' } Description (optional)
+          %textarea.form-control#check-in-text{ rows: '5', placeholder: 'Write about your progress, how you are feeling, or anything you want to share...' }
+          .text-end.mt-3
+            %button.btn.btn-primary-amber#text-submit-btn{ type: 'button' }
+              %i.bi-send.me-2
+              Submit Check-In
+          #text-validation-error.alert.alert-danger.d-none.mt-2
+          .d-none#text-success-message
+            .alert.alert-success.d-flex.align-items-center.mt-2
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Check-in submitted successfully!
+
+        .check-in-form.d-none#check-in-form-photo
+          %label.form-label.fw-semibold{ for: 'photo-title' } Title
+          %input.form-control.mb-3#photo-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
+          %label.form-label.fw-semibold Photo
+          .check-in-source-toggle.mb-3
+            .btn-group.btn-group-sm.w-100{ role: 'group', 'aria-label' => 'Photo source' }
+              %button.btn.btn-outline-secondary.active#photo-mode-upload{ type: 'button', 'data-mode' => 'upload' }
+                %i.bi-cloud-arrow-up.me-1
+                Upload File
+              %button.btn.btn-outline-secondary#photo-mode-camera{ type: 'button', 'data-mode' => 'camera' }
+                %i.bi-camera.me-1
+                Take Photo
+          .check-in-upload-area#photo-upload-area
+            %i.bi-cloud-arrow-up.display-4.text-muted.mb-3
+            %p.text-muted.mb-2 Drag and drop your photo here, or click to browse
+            %p.text-muted.small Supports JPG, PNG (max 10MB)
+            %input.d-none#photo-input{ type: 'file', accept: 'image/*' }
+          .d-none#photo-camera-area
+            .check-in-camera-container
+              %video.check-in-camera-preview#photo-camera-preview{ autoplay: true, playsinline: true, muted: true }
+            .check-in-camera-controls.mt-3.text-center
+              %button.btn.check-in-capture-btn#photo-capture-btn{ type: 'button', title: 'Take photo' }
+                %i.bi-circle-fill
+              .mt-2
+                %button.btn.btn-sm.btn-outline-secondary#photo-flip-camera-btn{ type: 'button' }
+                  %i.bi-arrow-repeat.me-1
+                  Flip Camera
+            #photo-camera-error.alert.alert-warning.d-none.mt-2
+          .d-none#photo-preview-area
+            %img.rounded.mb-3.img-fluid#photo-preview{ alt: 'Photo preview', style: 'max-height: 300px; width: auto;' }
+            .d-flex.justify-content-between.align-items-center.mb-3
+              %p.text-muted.mb-0.small#photo-file-info
+              %button.btn.btn-sm.btn-outline-secondary#photo-change-btn{ type: 'button' }
+                %i.bi-arrow-repeat.me-1
+                Choose Different Photo
+          .mb-3.d-none#photo-caption-area
+            %label.form-label.fw-semibold{ for: 'photo-caption' } Caption (optional)
+            %input.form-control#photo-caption{ type: 'text', placeholder: 'Add a caption to your photo', maxlength: '500' }
+          #photo-validation-error.alert.alert-danger.d-none
+
+          .text-end.d-none#photo-submit-area
+            %button.btn.btn-primary-amber#photo-submit-btn{ type: 'button' }
+              %i.bi-send.me-2
+              Submit Check-In
+          .d-none#photo-success-message
+            .alert.alert-success.d-flex.align-items-center
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Photo check-in submitted successfully!
+
+        .check-in-form.d-none#check-in-form-video
+          %label.form-label.fw-semibold{ for: 'video-title' } Title
+          %input.form-control.mb-3#video-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
+          %label.form-label.fw-semibold Video
+          .check-in-source-toggle.mb-3
+            .btn-group.btn-group-sm.w-100{ role: 'group', 'aria-label' => 'Video source' }
+              %button.btn.btn-outline-secondary.active#video-mode-upload{ type: 'button', 'data-mode' => 'upload' }
+                %i.bi-cloud-arrow-up.me-1
+                Upload File
+              %button.btn.btn-outline-secondary#video-mode-camera{ type: 'button', 'data-mode' => 'camera' }
+                %i.bi-camera-video.me-1
+                Record Video
+          .check-in-upload-area#video-upload-area
+            %i.bi-cloud-arrow-up.display-4.text-muted.mb-3
+            %p.text-muted.mb-2 Drag and drop your video here, or click to browse
+            %p.text-muted.small Supports MP4, MOV, AVI (max 50MB, max 5 minutes)
+            %input.d-none#video-input{ type: 'file', accept: 'video/mp4,video/quicktime,video/x-msvideo,video/webm,.mp4,.mov,.avi,.webm' }
+          .d-none#video-camera-area
+            .check-in-camera-container
+              %video.check-in-camera-preview#video-camera-preview{ autoplay: true, playsinline: true, muted: true }
+            .check-in-camera-controls.mt-3
+              .d-flex.justify-content-center.align-items-center.gap-3
+                %button.btn.check-in-record-btn#video-camera-record-btn{ type: 'button', title: 'Start recording' }
+                  %i.bi-record-circle.fs-2
+                %span.badge.bg-dark.d-none#video-record-timer 00:00
+              .mt-2.text-center
+                %button.btn.btn-sm.btn-outline-secondary#video-flip-camera-btn{ type: 'button' }
+                  %i.bi-arrow-repeat.me-1
+                  Flip Camera
+                %p.text-muted.small.mt-1 Max 5 minutes
+            #video-camera-error.alert.alert-warning.d-none.mt-2
+
+          .d-none#video-preview-area
+            %video.rounded.mb-3#video-preview{ controls: true }
+            .d-flex.justify-content-between.align-items-center.mb-3
+              %p.text-muted.mb-0.small#video-file-info
+              %button.btn.btn-sm.btn-outline-secondary#video-change-btn{ type: 'button' }
+                %i.bi-arrow-repeat.me-1
+                Choose Different Video
+
+          .mb-3.d-none#video-caption-area
+            %label.form-label.fw-semibold{ for: 'video-caption' } Caption (optional)
+            %input.form-control#video-caption{ type: 'text', placeholder: 'Add a caption to your video...', maxlength: '500' }
+
+          #video-validation-error.alert.alert-danger.d-none
+
+          .text-end.d-none#video-submit-area
+            %button.btn.btn-primary-amber#video-submit-btn{ type: 'button' }
+              %i.bi-send.me-2
+              Submit Check-In
+
+          .d-none#video-success-message
+            .alert.alert-success.d-flex.align-items-center
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Video check-in submitted successfully!
+
+        .check-in-form.d-none#check-in-form-voice
+          %label.form-label.fw-semibold{ for: 'voice-title' } Title
+          %input.form-control.mb-3#voice-title{ type: 'text', placeholder: 'Give your check-in a title', maxlength: '255' }
+          %label.form-label.fw-semibold Record a voice note
+          .check-in-voice-area
+            %p.text-muted.mb-4 Hold the button below to record your voice note
+            .text-center
+              %button.btn.check-in-record-btn#voice-record-btn{ type: 'button' }
+                %i.bi-mic-fill.fs-2
+              %p.text-muted.mt-3#voice-status Press and hold to record
+            .d-none#voice-preview-area.mt-3
+              %audio#voice-preview{ controls: true }
+              .text-end.mt-3
+                %button.btn.btn-outline-secondary.btn-sm#voice-rerecord-btn{ type: 'button' }
+                  %i.bi-arrow-repeat.me-1
+                  Re-record
+                %button.btn.btn-primary-amber.ms-2#voice-submit-btn{ type: 'button' }
+                  %i.bi-send.me-2
+                  Submit Check-In
+          #voice-validation-error.alert.alert-danger.d-none.mt-2
+          .d-none#voice-success-message
+            .alert.alert-success.d-flex.align-items-center.mt-2
+              %i.bi-check-circle-fill.me-2.fs-4
+              %span Voice note submitted successfully!

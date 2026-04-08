@@ -3,6 +3,9 @@
 module Dashboard
   # Handles the manager dashboard with analytics and reporting.
   class ManagerController < ApplicationController
+    include SubscriptionStats
+    include RegistrationStats
+
     before_action :authenticate_user!
 
     def show
@@ -15,6 +18,8 @@ module Dashboard
       load_landing_geo_stats
       load_pricing_stats
       load_registration_stats
+      load_subscription_stats
+      load_check_in_stats
     end
 
     private
@@ -52,25 +57,14 @@ module Dashboard
       @pricing_clicks_today = PricingInterest.where(created_at: Time.zone.now.beginning_of_day..).count
     end
 
-    def load_registration_stats
-      @registration_stats = User
-                            .left_joins(:ahoy_visit)
-                            .group(country_coalesce, city_coalesce)
-                            .order(Arel.sql(registration_order_sql))
-                            .limit(15)
-                            .pluck(Arel.sql(country_coalesce), Arel.sql(city_coalesce), Arel.sql('COUNT(users.id)'))
-    end
-
-    def country_coalesce
-      "COALESCE(ahoy_visits.country, 'Unknown')"
-    end
-
-    def city_coalesce
-      "COALESCE(ahoy_visits.city, 'Unknown')"
-    end
-
-    def registration_order_sql
-      "COUNT(users.id) DESC, #{country_coalesce} ASC, #{city_coalesce} ASC"
+    def load_check_in_stats
+      @check_in_totals = CheckIn.group(:check_in_type).count
+      @check_in_total = CheckIn.count
+      @check_ins_this_week = CheckIn.this_week.group(:check_in_type).count
+      @check_ins_this_week_total = CheckIn.this_week.count
+      @check_ins_this_month = CheckIn.this_month.group(:check_in_type).count
+      @check_ins_this_month_total = CheckIn.this_month.count
+      @active_customers_count = User.active_customers.count
     end
   end
 end

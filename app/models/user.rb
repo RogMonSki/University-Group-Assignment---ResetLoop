@@ -16,6 +16,10 @@
 #  locked_at              :datetime
 #  name                   :string
 #  remember_created_at    :datetime
+#  reminder_days          :text
+#  reminder_enabled       :boolean          default(FALSE)
+#  reminder_frequency     :string
+#  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  role                   :integer          default("customer"), not null
@@ -45,6 +49,8 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable,
          :trackable, :lockable
 
+  serialize :reminder_days, coder: JSON
+
   belongs_to :ahoy_visit,
              class_name: 'Ahoy::Visit',
              optional: true
@@ -55,11 +61,25 @@ class User < ApplicationRecord
 
   has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
 
-  has_many :memberships, dependent: :destroy
-  has_many :groups, through: :memberships
-
   has_many :reviews, dependent: :destroy
+  has_many :check_ins, dependent: :destroy
+  has_one :user_subscriptions, dependent: :destroy
+  after_create :create_default_subscription
+
   enum :role, { customer: 0, manager: 1, admin: 2 }
+
+  scope :active_customers, lambda {
+    customer
+      .joins(:check_ins)
+      .where(check_ins: { created_at: 24.hours.ago.. })
+      .distinct
+  }
+
+  validates :reminder_time, presence: true, if: :reminder_enabled?
+
+  def reminder_status
+    reminder_enabled ? "On (at #{reminder_time.strftime('%H:%M')})" : 'Off'
+  end
 
   def privileged?
     manager? || admin?
@@ -75,6 +95,17 @@ class User < ApplicationRecord
 
   def has_group_charters? # rubocop:disable Naming/PredicatePrefix
     owned_groups.any? { |g| !g.solo_charter? }
+  end
+
+  def create_default_subscription
+    create_user_subscriptions(
+      plan_name: 0,
+      active: true
+    )
+  end
+
+  def purge_expired_check_ins
+    check_ins.where(created_at: ...user_subscriptions.retention_days.days.ago).destroy_all
   end
 
   def active_for_authentication?

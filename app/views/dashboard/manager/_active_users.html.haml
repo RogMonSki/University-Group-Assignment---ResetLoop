@@ -1,0 +1,27 @@
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-person-check.me-2
+      Active Users
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-clock-history.display-4.d-block.mb-2
+      %p.mb-2 Active Customers
+      %small.text-muted
+        Customers who have submitted a check-in in the last 24 hours.
+
+    .active-users-stats.mt-3
+      .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .active-users-label
+          %i.bi-person.me-2
+          Customers active
+        %span.fw-bold
+          = @active_customers_count
+          %span.text-muted.fw-normal.small in last 24h
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-12
+        %h6.mb-0{ data: { testid: 'active-customers-count' } }= @active_customers_count
+        %small.text-muted Active Customers (Last 24 Hours)

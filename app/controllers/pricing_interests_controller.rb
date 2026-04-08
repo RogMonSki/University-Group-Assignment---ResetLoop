@@ -19,20 +19,4 @@ class PricingInterestsController < ApplicationController
     # will need to change
     redirect_to root_path(anchor: 'pricing')
   end
-
-  # def report
-  #   @counts = PricingInterest.group(:plan).count
-
-  #   @daily_counts = PricingInterest
-  #       .group(:plan)
-  #       .group("created_at::date")
-  #       .order("created_at::date")
-  #       .count
-  # end
-
-  # def require_admin
-  #   unless current_user&.admin?
-  #     redirect_to root_path, alert: 'Access denied.'
-  #   end
-  # end
 end

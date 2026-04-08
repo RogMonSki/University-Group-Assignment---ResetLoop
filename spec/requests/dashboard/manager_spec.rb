@@ -60,6 +60,88 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('bi-currency-dollar')
       end
 
+      it 'contains subscription metrics section' do
+        get dashboard_manager_path
+        expect(response.body).to include('bi-people')
+        expect(response.body).to include('User Subscriptions')
+      end
+
+      it 'contains check-in metrics section' do
+        get dashboard_manager_path
+        expect(response.body).to include('bi-clipboard-check')
+        expect(response.body).to include('Check-In Metrics')
+        expect(response.body).to include('Total Check-Ins')
+        expect(response.body).to include('Check-Ins by Timeframe')
+      end
+
+      context 'when viewing Check-In Statistics' do
+        let(:customer) { create(:user, :customer) }
+
+        before do
+          create(:check_in, :text, user: customer, created_at: Time.current)
+          create(:check_in, :text, user: customer, created_at: Time.current)
+          create(:check_in, :video, user: customer, created_at: Time.current)
+          create(:check_in, :photo, user: customer, created_at: 2.months.ago)
+        end
+
+        it 'shows total check-in counts by type', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('check-in-stats')
+          expect(body).to include('Text')
+          expect(body).to include('Video')
+          expect(body).to include('Photo')
+          expect(body).to include('Voice')
+        end
+
+        it 'shows weekly check-in counts' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('This Week')
+          expect(body).to include('check-in-week-row')
+        end
+
+        it 'shows monthly check-in counts' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('This Month')
+          expect(body).to include('check-in-month-row')
+        end
+      end
+
+      context 'when viewing Active Users' do
+        let(:active_customer) { create(:user, :customer) }
+        let(:inactive_customer) { create(:user, :customer) }
+        let(:active_manager) { create(:user, :manager) }
+
+        before do
+          create(:check_in, user: active_customer, created_at: 1.hour.ago)
+          create(:check_in, user: inactive_customer, created_at: 25.hours.ago)
+          create(:check_in, user: active_manager, created_at: 1.hour.ago)
+        end
+
+        it 'shows the active users section' do
+          get dashboard_manager_path
+          expect(response.body).to include('Active Users')
+          expect(response.body).to include('active-users-stats')
+        end
+
+        it 'counts only customers with a check-in in the last 24 hours' do
+          get dashboard_manager_path
+          expect(response.body).to include('Active Customers (Last 24 Hours)')
+        end
+
+        it 'excludes customers with only old check-ins and managers with recent check-ins' do
+          get dashboard_manager_path
+          doc = Nokogiri::HTML(response.body)
+          count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
+          expect(count).to eq('1')
+        end
+      end
+
       context 'when viewing Landing Geo Analytics' do
         before do
           2.times do
@@ -115,6 +197,139 @@ RSpec.describe 'Manager Dashboard' do
           expect(body).to match(/Professional.*1/m)
 
           expect(body).to include('+2')
+        end
+      end
+
+      context 'when viewing Subscription Stats' do
+        before do
+          pro_user = create(:user)
+          pro_user.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          inactive_pro_user = create(:user)
+          inactive_pro_user.user_subscriptions.update!(plan_name: :professional, active: false)
+
+          enterprise_user = create(:user)
+          enterprise_user.user_subscriptions.update!(plan_name: :enterprise, active: true)
+
+          inactive_enterprise_user = create(:user)
+          inactive_enterprise_user.user_subscriptions.update!(plan_name: :enterprise, active: false)
+
+          create(:user) # another free user
+        end
+
+        it 'shows subscription counts by plan', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('User Subscriptions')
+          expect(body).to match(/FREE.*Free Tier/m)
+          expect(body).to match(/PROFESSIONAL.*Professional/m)
+          expect(body).to match(/ENTERPRISE.*Enterprise/m)
+        end
+
+        it 'shows active and inactive counts for paid plans', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          # Professional: 2 total, 1 active, 1 inactive -> (1/1)
+          expect(body).to match(%r{PROFESSIONAL.*\(1/1\)}m)
+          # Enterprise: 2 total, 1 active, 1 inactive -> (1/1)
+          expect(body).to match(%r{ENTERPRISE.*\(1/1\)}m)
+        end
+
+        it 'does not show active/inactive counts for free tier' do
+          get dashboard_manager_path
+          body = response.body
+
+          # Extract the free tier row (between FREE badge and the next tier badge)
+          free_section = body[/FREE.*?Free Tier.*?(?=PROFESSIONAL)/m]
+          expect(free_section).not_to match(%r{\(\d+/\d+\)})
+        end
+
+        context 'when filtering by date range' do
+          before do
+            UserSubscriptions.delete_all
+            User.delete_all
+
+            within_range_active = create(:user)
+            within_range_active.user_subscriptions.update!(
+              plan_name: :professional,
+              active: true,
+              started_at: 5.days.ago
+            )
+
+            within_range_inactive = create(:user)
+            within_range_inactive.user_subscriptions.update!(
+              plan_name: :professional,
+              active: false,
+              started_at: 6.days.ago
+            )
+
+            outside_range_active = create(:user)
+            outside_range_active.user_subscriptions.update!(
+              plan_name: :enterprise,
+              active: true,
+              started_at: 2.months.ago
+            )
+
+            outside_range_inactive = create(:user)
+            outside_range_inactive.user_subscriptions.update!(
+              plan_name: :enterprise,
+              active: false,
+              started_at: 3.months.ago
+            )
+          end
+
+          it 'filters active and inactive counts based on the selected dates' do
+            get dashboard_manager_path, params: {
+              start_date: 10.days.ago.to_date.to_s,
+              end_date: 2.days.ago.to_date.to_s
+            }
+
+            doc = Nokogiri::HTML(response.body)
+            stats_text = doc.at_css('.subscription-stats').text.squish
+
+            expect(stats_text).to include('PROFESSIONAL Professional 2 (1/1)')
+            expect(stats_text).to include('ENTERPRISE Enterprise 0 (0/0)')
+          end
+        end
+
+        context 'when dates are invalid' do
+          it 'falls back to the default range and returns success' do
+            get dashboard_manager_path, params: {
+              start_date: 'not-a-date',
+              end_date: 'also-not-a-date'
+            }
+
+            expect(response).to have_http_status(:success)
+            expect(response.body).to include('Incorrect date')
+
+            doc = Nokogiri::HTML(response.body)
+            start_value = doc.at_css('input[name="start_date"]')&.[]('value')
+            end_value = doc.at_css('input[name="end_date"]')&.[]('value')
+
+            expect(start_value).to eq(Time.zone.now.beginning_of_month.to_date.to_s)
+            expect(end_value).to eq(Time.zone.now.end_of_month.to_date.to_s)
+          end
+        end
+
+        context 'when start date is after end date' do
+          it 'normalizes the range' do
+            start_date = 2.days.ago.to_date
+            end_date = 10.days.ago.to_date
+
+            get dashboard_manager_path, params: {
+              start_date: start_date.to_s,
+              end_date: end_date.to_s
+            }
+
+            doc = Nokogiri::HTML(response.body)
+            start_value = doc.at_css('input[name="start_date"]')&.[]('value')
+            end_value = doc.at_css('input[name="end_date"]')&.[]('value')
+
+            expect(start_value).to eq(end_date.to_s)
+            expect(end_value).to eq(start_date.to_s)
+          end
         end
       end
 
