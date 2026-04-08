@@ -121,12 +121,12 @@ RSpec.describe 'Manager Dashboard' do
       end
 
       context 'when viewing Charter Statistics' do
-        let(:customer1) { create(:user, :customer) }
-        let(:customer2) { create(:user, :customer) }
+        let(:recent_charter_owner) { create(:user, :customer) }
+        let(:old_charter_owner)    { create(:user, :customer) }
 
         before do
-          create(:group, :solo_charter, owner: customer1, created_at: Time.current)
-          create(:group, :solo_charter, owner: customer2, created_at: 2.months.ago)
+          create(:group, :solo_charter, owner: recent_charter_owner, created_at: Time.current)
+          create(:group, :solo_charter, owner: old_charter_owner, created_at: 2.months.ago)
         end
 
         it 'shows the total all-time solo charter count' do

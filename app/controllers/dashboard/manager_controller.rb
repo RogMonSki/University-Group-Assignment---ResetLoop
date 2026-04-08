@@ -10,11 +10,7 @@ module Dashboard
 
     def show
       authorize! :show, :manager_dashboard
-      @feature_interests = feature_interest_stats
-      @feature_shares = feature_share_stats
-      @page_visits = PageVisit.analytics
-      @interests = Interest.order(created_at: :desc)
-
+      load_engagement_stats
       load_landing_geo_stats
       load_pricing_stats
       load_registration_stats
@@ -24,6 +20,13 @@ module Dashboard
     end
 
     private
+
+    def load_engagement_stats
+      @feature_interests = feature_interest_stats
+      @feature_shares = feature_share_stats
+      @page_visits = PageVisit.analytics
+      @interests = Interest.order(created_at: :desc)
+    end
 
     def feature_interest_stats
       FeatureEvent
