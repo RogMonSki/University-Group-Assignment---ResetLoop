@@ -10,6 +10,7 @@ import { openAdminReviewModal } from "./landing/reviews";
 import { featureTracking } from "./landing/features"
 import { initCheckIn } from "./dashboard/check_in"
 import { initAdminCheckIns } from "./dashboard/admin"
+import "chartkick/chart.js"
 
 Rails.start();
 
