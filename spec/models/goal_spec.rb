@@ -20,5 +20,14 @@
 require 'rails_helper'
 
 RSpec.describe Goal do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it "is valid with a title and an owner" do
+    user = create(:user)
+    goal = Goal.new(title: "Run 5k", owner: user)
+    expect(goal).to be_valid
+  end
+
+  it "is invalid without a title" do
+    goal = Goal.new(title: nil)
+    expect(goal).not_to be_valid
+  end
 end

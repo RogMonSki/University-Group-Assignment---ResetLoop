@@ -36,6 +36,8 @@ Rails.application.routes.draw do
       patch :update_name
       patch :update_email
       patch :update_password
+      get :edit_reminders
+      patch :update_reminders
     end
 
     resources :users, only: %i[new create edit update destroy] do

@@ -11,5 +11,10 @@ if ENV['MY_RUBY_HOME']&.include?('rvm')
   env 'GEM_PATH',
       ENV['_ORIGINAL_GEM_PATH'] || ENV['BUNDLE_ORIG_GEM_PATH'] || ENV.fetch('BUNDLER_ORIG_GEM_PATH', nil)
 end
+
+every 1.day, at: '12:01 am' do
+  runner "ScheduleDailyRemindersJob.perform_later"
+end
+
 #
 #####
