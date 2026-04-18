@@ -20,6 +20,7 @@ module Dashboard
       load_registration_stats
       load_subscription_stats
       load_check_in_stats
+      load_charter_stats
     end
 
     private
@@ -65,6 +66,13 @@ module Dashboard
       @check_ins_this_month = CheckIn.this_month.group(:check_in_type).count
       @check_ins_this_month_total = CheckIn.this_month.count
       @active_customers_count = User.active_customers.count
+    end
+    def load_charter_stats
+      @total_charters = Group.count
+      
+      # Utilizing the groupdate gem for easy timeframe aggregations
+      @charters_by_week = Group.group_by_week(:created_at).count
+      @charters_by_month = Group.group_by_month(:created_at).count
     end
   end
 end
