@@ -38,6 +38,7 @@ class Group < ApplicationRecord
   attr_accessor :charter_type
 
   scope :charters, ->(user) { where(owner: user) }
+  scope :solo_charters, -> { where("name LIKE ?", "%'s Charter") }
 
   def solo_charter?
     name&.end_with?("'s Charter")

@@ -21,7 +21,7 @@ Rails.application.routes.draw do
       post :checkout
       delete :dismiss_deletions
     end
-    resources :charters, only: %i[index new create show edit update] do
+    resources :charters do
       resources :goals, only: [:update], module: :charters
     end
     resources :check_ins, only: [:create] do

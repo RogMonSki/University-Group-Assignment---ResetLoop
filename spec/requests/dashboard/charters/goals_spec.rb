@@ -42,13 +42,14 @@ RSpec.describe 'Dashboard::Charters::Goals' do
         expect(response).to redirect_to(dashboard_charter_path(charter))
       end
 
-      it 'returns 404 for another user charter' do
+      it 'returns unauthorized for another user charter' do
         other_user = create(:user)
         other_charter = create(:group, :charter, owner: other_user)
         goal = other_charter.group_goals.first
 
         patch dashboard_charter_goal_path(other_charter, goal)
-        expect(response).to have_http_status(:not_found)
+        expect(response).to redirect_to(dashboard_customer_path)
+        expect(flash[:alert]).to eq('You are not authorized to modify this goal.')
       end
     end
   end

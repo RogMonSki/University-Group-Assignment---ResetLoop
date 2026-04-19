@@ -4,7 +4,7 @@ module Dashboard
   # Handles creation and management of personal charters (solo or group)
   class ChartersController < ApplicationController
     before_action :authenticate_user!
-    before_action :set_charter, only: %i[show edit update]
+    before_action :set_charter, only: %i[show edit update destroy]
 
     def index
       authorize! :show, :customer_dashboard
@@ -43,17 +43,29 @@ module Dashboard
     def update
       authorize! :show, :customer_dashboard
       if @charter.update(charter_params)
-        redirect_to dashboard_charter_path(@charter), notice: 'Charter updated successfully!'
+        redirect_path = current_user.admin? ? dashboard_admin_path : dashboard_charter_path(@charter)
+        redirect_to redirect_path, notice: 'Charter updated successfully!'
       else
         @charter.group_goals.build if @charter.group_goals.empty?
         render :edit, status: :unprocessable_content
       end
     end
 
+    def destroy
+      authorize! :manage, Group
+      
+      @charter.destroy
+      redirect_to dashboard_admin_path, notice: 'Charter deleted successfully.'
+    end
+
     private
 
     def set_charter
-      @charter = current_user.owned_groups.find(params[:id])
+      @charter = Group.find(params[:id])
+
+      unless @charter.owner == current_user || current_user.admin?
+        redirect_to dashboard_customer_path, alert: 'You are not authorized to access this charter.'
+      end
     end
 
     def build_charter

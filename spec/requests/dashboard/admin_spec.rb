@@ -37,6 +37,8 @@ RSpec.describe 'Admin Dashboard' do
 
     context 'when logged in as admin' do
       let(:admin) { create(:user, :admin) }
+      let(:admin) { create(:user, role: :admin) }
+      let(:customer) { create(:user, role: :customer, name: 'John Doe') }
 
       before { sign_in admin }
 
@@ -100,6 +102,17 @@ RSpec.describe 'Admin Dashboard' do
         get dashboard_admin_path, params: { date: 'not-a-date' }
         expect(response).to have_http_status(:success)
       end
+
+      it 'loads and displays personal charters' do
+      create(:group, name: "John Doe's Charter", owner: customer)
+      create(:group, name: 'Fitness Fanatics', owner: customer, user_count: 5)
+
+      get dashboard_admin_path
+
+      expect(response).to be_successful
+      expect(response.body).to include("John Doe&#39;s Charter")
+      expect(response.body).not_to include('Fitness Fanatics')
+    end
     end
   end
 

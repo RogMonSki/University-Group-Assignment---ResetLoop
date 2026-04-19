@@ -275,11 +275,12 @@ RSpec.describe 'Dashboard::Charters' do
       end
     end
 
-    it 'returns 404 for another user charter' do
+    it 'returns unauthorizedun for another user charter' do
       other_user = create(:user)
       other_charter = create(:group, owner: other_user)
       get dashboard_charter_path(other_charter)
-      expect(response).to have_http_status(:not_found)
+      expect(response).to redirect_to(dashboard_customer_path)
+      expect(flash[:alert]).to eq('You are not authorized to access this charter.')
     end
   end
 
@@ -300,49 +301,99 @@ RSpec.describe 'Dashboard::Charters' do
     end
   end
 
+describe 'DELETE /dashboard/charters/:id' do
+    let(:admin) { create(:user, role: :admin) }
+    let(:customer) { create(:user, role: :customer) }
+    let!(:charter) { create(:group, name: "Someone's Charter", owner: customer) }
+
+    context 'when logged in as an admin' do
+      before { sign_in admin }
+
+      it 'deletes the charter and redirects to admin dashboard' do
+        expect {
+          delete dashboard_charter_path(charter)
+        }.to change(Group, :count).by(-1)
+
+        expect(response).to redirect_to(dashboard_admin_path)
+        expect(flash[:notice]).to eq('Charter deleted successfully.')
+      end
+    end
+
+    context 'when logged in as a standard user trying to delete someone else\'s charter' do
+      let(:other_customer) { create(:user, role: :customer) }
+      
+      before { sign_in other_customer }
+
+      it 'blocks the deletion and redirects to customer dashboard' do
+        expect {
+          delete dashboard_charter_path(charter)
+        }.not_to change(Group, :count)
+
+        expect(response).to redirect_to(dashboard_customer_path)
+        expect(flash[:alert]).to eq('You are not authorized to access this charter.')
+      end
+    end
+  end
+
   describe 'PATCH /dashboard/charters/:id' do
+    let(:admin) { create(:user, role: :admin) }
     let(:customer) { create(:user, :customer) }
     let(:charter) { create(:group, :charter, owner: customer, goals_count: 2) }
 
-    before { sign_in customer }
+    context 'when logged in as the owner' do
+      before { sign_in customer }
 
-    it 'updates the charter name' do
-      patch dashboard_charter_path(charter), params: {
-        group: { name: 'Updated Name', group_goals_attributes: {} }
-      }
-      expect(charter.reload.name).to eq('Updated Name')
-    end
-
-    it 'redirects to show page on success' do
-      patch dashboard_charter_path(charter), params: {
-        group: { name: 'Updated Name', group_goals_attributes: {} }
-      }
-      expect(response).to redirect_to(dashboard_charter_path(charter))
-    end
-
-    it 'adds new goals' do
-      expect do
+      it 'updates the charter name' do
         patch dashboard_charter_path(charter), params: {
-          group: {
-            group_goals_attributes: {
-              '0' => { title: 'New Goal' }
+          group: { name: 'Updated Name', group_goals_attributes: {} }
+        }
+        expect(charter.reload.name).to eq('Updated Name')
+      end
+
+      it 'redirects to show page on success' do
+        patch dashboard_charter_path(charter), params: {
+          group: { name: 'Updated Name', group_goals_attributes: {} }
+        }
+        expect(response).to redirect_to(dashboard_charter_path(charter))
+      end
+
+      it 'adds new goals' do
+        expect do
+          patch dashboard_charter_path(charter), params: {
+            group: {
+              group_goals_attributes: {
+                '0' => { title: 'New Goal' }
+              }
             }
           }
-        }
-      end.to change { charter.group_goals.count }.by(1)
-    end
+        end.to change { charter.group_goals.count }.by(1)
+      end
 
-    it 'removes goals via _destroy' do
-      goal = charter.group_goals.first
-      expect do
-        patch dashboard_charter_path(charter), params: {
-          group: {
-            group_goals_attributes: {
-              '0' => { id: goal.id, _destroy: '1' }
+      it 'removes goals via _destroy' do
+        goal = charter.group_goals.first
+        expect do
+          patch dashboard_charter_path(charter), params: {
+            group: {
+              group_goals_attributes: {
+                '0' => { id: goal.id, _destroy: '1' }
+              }
             }
           }
+        end.to change { charter.group_goals.count }.by(-1)
+      end
+    end
+
+    context 'when logged in as an admin' do
+      before { sign_in admin }
+
+      it 'updates the charter and redirects to admin dashboard' do
+        patch dashboard_charter_path(charter), params: {
+          group: { name: 'Admin Updated Name' }
         }
-      end.to change { charter.group_goals.count }.by(-1)
+        
+        expect(charter.reload.name).to eq('Admin Updated Name')
+        expect(response).to redirect_to(dashboard_admin_path)
+      end
     end
   end
 end

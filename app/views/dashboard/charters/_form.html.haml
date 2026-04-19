@@ -41,12 +41,19 @@
           = f.text_field :name, class: 'form-control',
                          placeholder: 'e.g. Study Group, Fitness Team'
 
-      - if charter.persisted? && !charter.solo_charter?
-        -# Show charter name field for editing group charters
+      -# Show charter name field for editing group charters OR if an admin is editing
+      - if charter.persisted? && (!charter.solo_charter? || current_user.admin?)
         .mb-4
           = f.label :name, 'Charter Name', class: 'form-label'
           = f.text_field :name, class: 'form-control',
-                         placeholder: 'e.g. Study Group, Fitness Team'
+                           placeholder: 'e.g. Study Group, Fitness Team'
+          
+          -# Show a warning to admins if they are overriding an auto-generated name
+          - if current_user.admin? && charter.solo_charter?
+            .form-text.text-warning.mt-1
+              %i.bi-exclamation-triangle-fill.me-1
+              Admin Note: You are modifying an auto-generated personal charter name.
+
 
       %hr.my-4
 

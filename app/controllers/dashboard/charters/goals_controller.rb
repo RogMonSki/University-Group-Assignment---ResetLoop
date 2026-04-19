@@ -20,7 +20,12 @@ module Dashboard
       private
 
       def set_charter_and_goal
-        @charter = current_user.owned_groups.find(params[:charter_id])
+        @charter = Group.find(params[:charter_id])
+
+        unless @charter.owner == current_user || current_user.admin?
+          redirect_to dashboard_customer_path, alert: 'You are not authorized to modify this goal.'
+          return
+        end
         @goal = @charter.group_goals.find(params[:id])
       end
 
