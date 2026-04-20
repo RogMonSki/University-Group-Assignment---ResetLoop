@@ -24,18 +24,18 @@ require 'rails_helper'
 RSpec.describe Group do
   let(:user) { create(:user) }
 
-  it "is valid with a name and an owner" do
-    group = Group.new(name: "Fitness Club", owner: user)
+  it 'is valid with a name and an owner' do
+    group = described_class.new(name: 'Fitness Club', owner: user)
     expect(group).to be_valid
   end
 
-  it "is invalid without an owner" do
-    group = Group.new(name: "Fitness Club", owner: nil)
+  it 'is invalid without an owner' do
+    group = described_class.new(name: 'Fitness Club', owner: nil)
     expect(group).not_to be_valid
-    expect(group.errors[:owner]).to include("must exist")
+    expect(group.errors[:owner]).to include('must exist')
   end
 
-  it "increments user_count correctly" do
+  it 'increments user_count correctly' do
     group = create(:group, owner: user, user_count: 5)
     expect(group.user_count).to eq(5)
   end

@@ -13,7 +13,7 @@ if ENV['MY_RUBY_HOME']&.include?('rvm')
 end
 
 every 1.day, at: '12:01 am' do
-  runner "ScheduleDailyRemindersJob.perform_later"
+  runner 'ScheduleDailyRemindersJob.perform_later'
 end
 
 #

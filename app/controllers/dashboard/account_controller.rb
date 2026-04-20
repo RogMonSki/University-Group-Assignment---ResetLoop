@@ -44,15 +44,11 @@ module Dashboard
       authorize! :show, :account_settings
     end
 
-def update_reminders
+    def update_reminders
       authorize! :show, :account_settings
-      
-      if current_user.update(reminder_params)
-        # Strip blank values from the array before finishing (SimpleForm hidden fields workaround)
-        if params.dig(:user, :reminder_days)
-          current_user.update(reminder_days: params[:user][:reminder_days].reject(&:blank?))
-        end
 
+      if current_user.update(reminder_params)
+        strip_blank_reminder_days
         redirect_to dashboard_account_path, notice: 'Reminders were successfully updated.'
       else
         flash.now[:alert] = current_user.errors.full_messages.join(', ')
@@ -84,13 +80,20 @@ def update_reminders
       end
     end
 
+    def strip_blank_reminder_days
+      # Strip blank values from the array (SimpleForm hidden fields workaround)
+      return unless params.dig(:user, :reminder_days)
+
+      current_user.update(reminder_days: params[:user][:reminder_days].compact_blank)
+    end
+
     def mismatch_error(form, label)
       flash.now[:alert] = "#{label} and #{label.downcase} confirmation do not match."
       render form, status: :unprocessable_content
     end
 
     def reminder_params
-      params.require(:user).permit(:reminder_enabled, :reminder_time, reminder_days: [])
+      params.expect(user: [:reminder_enabled, :reminder_time, { reminder_days: [] }])
     end
   end
 end

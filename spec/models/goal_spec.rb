@@ -20,14 +20,14 @@
 require 'rails_helper'
 
 RSpec.describe Goal do
-  it "is valid with a title and an owner" do
+  it 'is valid with a title and an owner' do
     user = create(:user)
-    goal = Goal.new(title: "Run 5k", owner: user)
+    goal = described_class.new(title: 'Run 5k', owner: user)
     expect(goal).to be_valid
   end
 
-  it "is invalid without a title" do
-    goal = Goal.new(title: nil)
+  it 'is invalid without a title' do
+    goal = described_class.new(title: nil)
     expect(goal).not_to be_valid
   end
 end
