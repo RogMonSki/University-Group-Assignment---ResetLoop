@@ -53,7 +53,7 @@ module Dashboard
 
     def destroy
       authorize! :manage, Group
-      
+
       @charter.destroy
       redirect_to dashboard_admin_path, notice: 'Charter deleted successfully.'
     end
@@ -63,9 +63,9 @@ module Dashboard
     def set_charter
       @charter = Group.find(params[:id])
 
-      unless @charter.owner == current_user || current_user.admin?
-        redirect_to dashboard_customer_path, alert: 'You are not authorized to access this charter.'
-      end
+      return if @charter.owner == current_user || current_user.admin?
+
+      redirect_to dashboard_customer_path, alert: 'You are not authorized to access this charter.'
     end
 
     def build_charter

@@ -36,7 +36,6 @@ RSpec.describe 'Admin Dashboard' do
     end
 
     context 'when logged in as admin' do
-      let(:admin) { create(:user, :admin) }
       let(:admin) { create(:user, role: :admin) }
       let(:customer) { create(:user, role: :customer, name: 'John Doe') }
 

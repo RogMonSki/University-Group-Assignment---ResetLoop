@@ -301,7 +301,7 @@ RSpec.describe 'Dashboard::Charters' do
     end
   end
 
-describe 'DELETE /dashboard/charters/:id' do
+  describe 'DELETE /dashboard/charters/:id' do
     let(:admin) { create(:user, role: :admin) }
     let(:customer) { create(:user, role: :customer) }
     let!(:charter) { create(:group, name: "Someone's Charter", owner: customer) }
@@ -310,9 +310,9 @@ describe 'DELETE /dashboard/charters/:id' do
       before { sign_in admin }
 
       it 'deletes the charter and redirects to admin dashboard' do
-        expect {
+        expect do
           delete dashboard_charter_path(charter)
-        }.to change(Group, :count).by(-1)
+        end.to change(Group, :count).by(-1)
 
         expect(response).to redirect_to(dashboard_admin_path)
         expect(flash[:notice]).to eq('Charter deleted successfully.')
@@ -321,13 +321,13 @@ describe 'DELETE /dashboard/charters/:id' do
 
     context 'when logged in as a standard user trying to delete someone else\'s charter' do
       let(:other_customer) { create(:user, role: :customer) }
-      
+
       before { sign_in other_customer }
 
       it 'blocks the deletion and redirects to customer dashboard' do
-        expect {
+        expect do
           delete dashboard_charter_path(charter)
-        }.not_to change(Group, :count)
+        end.not_to change(Group, :count)
 
         expect(response).to redirect_to(dashboard_customer_path)
         expect(flash[:alert]).to eq('You are not authorized to access this charter.')
@@ -390,7 +390,7 @@ describe 'DELETE /dashboard/charters/:id' do
         patch dashboard_charter_path(charter), params: {
           group: { name: 'Admin Updated Name' }
         }
-        
+
         expect(charter.reload.name).to eq('Admin Updated Name')
         expect(response).to redirect_to(dashboard_admin_path)
       end

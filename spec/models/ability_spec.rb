@@ -1,10 +1,13 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 require 'cancan/matchers'
 
-RSpec.describe Ability, type: :model do
+RSpec.describe Ability do
   describe 'Admin abilities' do
-    let(:admin) { create(:user, role: :admin) }
     subject(:ability) { described_class.new(admin) }
+
+    let(:admin) { create(:user, role: :admin) }
 
     it 'can manage Groups (Charters)' do
       expect(ability).to be_able_to(:manage, Group)

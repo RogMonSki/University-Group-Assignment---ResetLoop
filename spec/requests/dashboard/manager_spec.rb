@@ -60,11 +60,6 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('Chartkick')
       end
 
-      it 'returns a successful response' do
-        get dashboard_manager_path
-        expect(response).to have_http_status(:success)
-      end
-
       it 'renders the manager dashboard' do
         get dashboard_manager_path
         expect(response.body).to include('manager-dashboard')
