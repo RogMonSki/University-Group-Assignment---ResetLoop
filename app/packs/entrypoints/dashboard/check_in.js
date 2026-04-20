@@ -8,20 +8,12 @@ export function initCheckIn() {
   // ─── Shared camera state ─────────────────────────────────────────────────
 
   var activeCameraStream = null;
-  var hasCameraSupport = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   function stopCameraStream() {
     if (activeCameraStream) {
       activeCameraStream.getTracks().forEach(function (track) { track.stop(); });
       activeCameraStream = null;
     }
-  }
-
-  // Hide camera mode toggles if browser doesn't support getUserMedia
-  if (!hasCameraSupport) {
-    document.querySelectorAll('.check-in-source-toggle').forEach(function (el) {
-      el.classList.add('d-none');
-    });
   }
 
   // ─── Overlay open/close ──────────────────────────────────────────────────

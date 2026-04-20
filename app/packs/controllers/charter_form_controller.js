@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-export default class extends Controller {
+export default class CharterFormController extends Controller {
   static targets = [
     "form",
     "groupNameField",
