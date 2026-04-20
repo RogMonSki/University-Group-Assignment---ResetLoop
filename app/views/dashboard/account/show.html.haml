@@ -51,7 +51,7 @@
               .me-3
                 %p.text-muted.mb-1 Current Plan
                 %h5.mb-0.text-capitalize
-                  = current_user.user_subscriptions.plan_name
+                  = current_user.user_subscriptions&.plan_name || 'No Active Plan'
               = link_to cancel_dashboard_customer_path, class: 'btn btn-outline-danger btn-sm' do
                 %i.bi-x-circle.me-1
                 Cancel Plan
@@ -61,9 +61,24 @@
                 .p-3.bg-light.rounded
                   %p.text-muted.mb-1 Billing Start
                   %span.fw-semibold
-                    = current_user.user_subscriptions.started_at.strftime('%Y-%m-%d')
+                    = current_user.user_subscriptions&.started_at&.strftime('%Y-%m-%d') || 'N/A'
               .col-md-6
                 .p-3.bg-light.rounded
                   %p.text-muted.mb-1 Billing Expiry
                   %span.fw-semibold
-                    = current_user.user_subscriptions.expires_at.strftime('%Y-%m-%d')
+                    = current_user.user_subscriptions&.expires_at&.strftime('%Y-%m-%d') || 'N/A'
+        -# Add this section to your app/views/dashboard/account/show.html.haml
+
+        .card.mt-4
+          .card-body
+            %h3.card-title Daily Reminders
+            %p
+              Status: 
+              %strong= current_user.reminder_status
+
+            - if current_user.reminder_enabled?
+              %p
+                Days: 
+                %strong= current_user.reminder_days&.reject(&:blank?)&.join(', ') || 'Everyday'
+
+            = link_to 'Edit Reminders', edit_reminders_dashboard_account_path, class: 'btn btn-sm btn-outline-primary'
