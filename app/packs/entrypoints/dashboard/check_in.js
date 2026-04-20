@@ -8,7 +8,6 @@ export function initCheckIn() {
   // ─── Shared camera state ─────────────────────────────────────────────────
 
   var activeCameraStream = null;
-  var hasCameraSupport = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   function stopCameraStream() {
     if (activeCameraStream) {
@@ -17,12 +16,6 @@ export function initCheckIn() {
     }
   }
 
-  // Hide camera mode toggles if browser doesn't support getUserMedia
-  if (!hasCameraSupport) {
-    document.querySelectorAll('.check-in-source-toggle').forEach(function (el) {
-      el.classList.add('d-none');
-    });
-  }
 
   // ─── Overlay open/close ──────────────────────────────────────────────────
 
@@ -797,7 +790,7 @@ export function initCheckIn() {
         recordBtn.classList.add('recording');
         voiceStatus.textContent = 'Recording...';
 
-      } catch (err) {
+      } catch {
         showError('voice-validation-error', 'Microphone access denied. Please allow microphone access and try again.');
       }
     });
