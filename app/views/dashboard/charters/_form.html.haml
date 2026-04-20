@@ -104,7 +104,8 @@
 
     .card-footer.d-flex.justify-content-between
       - if charter.persisted?
-        = link_to dashboard_charter_path(charter), class: 'btn btn-outline-amber' do
+        - cancel_path = current_user.admin? ? dashboard_admin_path : dashboard_charter_path(charter)
+        = link_to cancel_path, class: 'btn btn-outline-amber' do
           %i.bi-arrow-left.me-2
           Cancel
       - else
