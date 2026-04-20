@@ -34,8 +34,8 @@ RSpec.describe 'Manager Dashboard' do
         create(:group, :charter, created_at: 1.month.ago)
         create(:group, :charter, created_at: 1.week.ago)
         create(:group, :charter, created_at: Time.current)
-      end 
-      
+      end
+
       it 'returns a successful 200 response' do
         get dashboard_manager_path
         expect(response).to have_http_status(:success)
@@ -43,7 +43,7 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'calculates and displays the correct total charters count' do
         get dashboard_manager_path
-        
+
         expect(response.body).to include('Total Charters')
         expect(response.body).to include('4')
         expect(response.body).to include('Total charters created to date')
@@ -51,13 +51,13 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'renders the Chartkick placeholders for the timeframe charts' do
         get dashboard_manager_path
-        
+
         # Check for the UI elements
         expect(response.body).to include('Charters Created Over Time')
         expect(response.body).to include('Weekly')
         expect(response.body).to include('Monthly')
 
-        expect(response.body).to include('Chartkick') 
+        expect(response.body).to include('Chartkick')
       end
 
       it 'returns a successful response' do
@@ -280,7 +280,7 @@ RSpec.describe 'Manager Dashboard' do
         context 'when filtering by date range' do
           before do
             UserSubscriptions.delete_all
-            Group.destroy_all 
+            Group.destroy_all
             User.where.not(id: manager.id).destroy_all
 
             within_range_active = create(:user)

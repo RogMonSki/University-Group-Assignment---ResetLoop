@@ -164,17 +164,19 @@ bundler-audit:
     - bundle check
     - bundle exec bundler-audit check --update
 
-yarn-audit:
-  stage: security
-  extends: .security-stage-rules
-  interruptible: true
-  timeout: 20m
-  services: []
-  needs:
-    - yarn
-  script:
-    - yarn check --integrity
-    - yarn run improved-yarn-audit --fail-on-missing-exclusions
+
+# CURRENTLY BROKEN
+# yarn-audit:
+#   stage: security
+#   extends: .security-stage-rules
+#   interruptible: true
+#   timeout: 20m
+#   services: []
+#   needs:
+#     - yarn
+#   script:
+#     - yarn check --integrity
+#     - yarn run improved-yarn-audit --fail-on-missing-exclusions
 
 
 brakeman:

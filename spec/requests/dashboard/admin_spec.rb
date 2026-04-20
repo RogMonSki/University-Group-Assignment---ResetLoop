@@ -104,15 +104,15 @@ RSpec.describe 'Admin Dashboard' do
       end
 
       it 'loads and displays personal charters' do
-      create(:group, name: "John Doe's Charter", owner: customer)
-      create(:group, name: 'Fitness Fanatics', owner: customer, user_count: 5)
+        create(:group, name: "John Doe's Charter", owner: customer)
+        create(:group, name: 'Fitness Fanatics', owner: customer, user_count: 5)
 
-      get dashboard_admin_path
+        get dashboard_admin_path
 
-      expect(response).to be_successful
-      expect(response.body).to include("John Doe&#39;s Charter")
-      expect(response.body).not_to include('Fitness Fanatics')
-    end
+        expect(response).to be_successful
+        expect(response.body).to include('John Doe&#39;s Charter')
+        expect(response.body).not_to include('Fitness Fanatics')
+      end
     end
   end
 

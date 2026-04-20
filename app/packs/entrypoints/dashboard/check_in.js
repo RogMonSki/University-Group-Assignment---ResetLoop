@@ -8,7 +8,10 @@ export function initCheckIn() {
   // ─── Shared camera state ─────────────────────────────────────────────────
 
   var activeCameraStream = null;
+<<<<<<< HEAD
   var hasCameraSupport = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+=======
+>>>>>>> 3dd2021491a170f9c4fb3d243e4f1a43891a8f88
 
   function stopCameraStream() {
     if (activeCameraStream) {
@@ -17,12 +20,15 @@ export function initCheckIn() {
     }
   }
 
+<<<<<<< HEAD
   // Hide camera mode toggles if browser doesn't support getUserMedia
   if (!hasCameraSupport) {
     document.querySelectorAll('.check-in-source-toggle').forEach(function (el) {
       el.classList.add('d-none');
     });
   }
+=======
+>>>>>>> 3dd2021491a170f9c4fb3d243e4f1a43891a8f88
 
   // ─── Overlay open/close ──────────────────────────────────────────────────
 
@@ -797,7 +803,11 @@ export function initCheckIn() {
         recordBtn.classList.add('recording');
         voiceStatus.textContent = 'Recording...';
 
+<<<<<<< HEAD
       } catch (err) {
+=======
+      } catch {
+>>>>>>> 3dd2021491a170f9c4fb3d243e4f1a43891a8f88
         showError('voice-validation-error', 'Microphone access denied. Please allow microphone access and try again.');
       }
     });
