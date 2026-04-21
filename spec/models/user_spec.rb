@@ -5,7 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
-#  banned                 :boolean
+#  banned                 :boolean          default(FALSE), not null
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -233,6 +233,26 @@ RSpec.describe User do
         user = create(:user)
         expect(user.inactive_message).not_to eq(:banned)
       end
+    end
+  end
+
+  describe 'reminder validations' do
+    it 'requires reminder_time if reminders are enabled' do
+      user = described_class.new(reminder_enabled: true, reminder_time: nil)
+      expect(user).not_to be_valid
+      expect(user.errors[:reminder_time]).to include("can't be blank")
+    end
+  end
+
+  describe '#reminder_status' do
+    it 'returns Off when disabled' do
+      user = build(:user, reminder_enabled: false)
+      expect(user.reminder_status).to eq('Off')
+    end
+
+    it 'returns formatted time when enabled' do
+      user = build(:user, reminder_enabled: true, reminder_time: '2000-01-01 14:30:00')
+      expect(user.reminder_status).to eq('On (at 14:30)')
     end
   end
 end

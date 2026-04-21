@@ -15,18 +15,20 @@ Rails.application.routes.draw do
     resource :manager, only: [:show], controller: 'manager'
     resource :customer, only: [:show], controller: 'customer' do
       patch :update_reminders
-      get :plans # plan selection
-      get :checkout # checkout process
+      get :plans
+      get :checkout
       get :cancel, to: 'customer#cancel'
-      post :checkout # checkout submission
+      post :checkout
       delete :dismiss_deletions
+    end
+    resources :charters do
+      resources :goals, only: [:update], module: :charters
     end
     resources :check_ins, only: [:create] do
       member do
         patch :flag
       end
     end
-    resources :users, only: %i[new create edit update destroy]
     resource :account, only: %i[show edit], controller: 'account' do
       get :edit_name
       get :edit_email
@@ -34,6 +36,8 @@ Rails.application.routes.draw do
       patch :update_name
       patch :update_email
       patch :update_password
+      get :edit_reminders
+      patch :update_reminders
     end
 
     resources :users, only: %i[new create edit update destroy] do

@@ -5,7 +5,7 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
-#  banned                 :boolean
+#  banned                 :boolean          default(FALSE), not null
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -59,6 +59,8 @@ class User < ApplicationRecord
            class_name: 'Ahoy::Event',
            dependent: :nullify
 
+  has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
+
   has_many :reviews, dependent: :destroy
   has_many :check_ins, dependent: :destroy
   has_one :user_subscriptions, dependent: :destroy
@@ -83,6 +85,18 @@ class User < ApplicationRecord
     manager? || admin?
   end
 
+  def has_solo_charter? # rubocop:disable Naming/PredicatePrefix
+    owned_groups.any?(&:solo_charter?)
+  end
+
+  def solo_charter
+    owned_groups.find(&:solo_charter?)
+  end
+
+  def has_group_charters? # rubocop:disable Naming/PredicatePrefix
+    owned_groups.any? { |g| !g.solo_charter? }
+  end
+
   def create_default_subscription
     create_user_subscriptions(
       plan_name: 0,
@@ -91,7 +105,10 @@ class User < ApplicationRecord
   end
 
   def purge_expired_check_ins
-    check_ins.where(created_at: ...user_subscriptions.retention_days.days.ago).destroy_all
+    # return unless user_subscriptions&.retention_days
+    days_to_keep = user_subscriptions&.retention_days || 30
+    # check_ins.where(created_at: ...user_subscriptions.retention_days.days.ago).destroy_all
+    check_ins.where(created_at: ...days_to_keep.days.ago).destroy_all
   end
 
   def active_for_authentication?
