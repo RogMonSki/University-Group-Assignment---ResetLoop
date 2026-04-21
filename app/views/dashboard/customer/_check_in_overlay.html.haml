@@ -24,6 +24,29 @@
             %i.bi-mic.me-2
             Voice Note
 
+      - all_charters = current_user.owned_groups.includes(:group_goals)
+      - charters_with_incomplete_goals = all_charters.select { |c| c.group_goals.incomplete.any? }
+      - unless charters_with_incomplete_goals.empty?
+        .check-in-goal-section#check-in-goal-section
+          %p.check-in-goal-label
+            %i.bi-flag.me-1
+            Tag goals
+            %span.text-muted.fw-normal (optional, up to 3)
+          - charters_with_incomplete_goals.each do |charter|
+            .check-in-goal-charter-group
+              %span.check-in-goal-charter-name= charter.display_name
+              - charter.group_goals.incomplete.each do |goal|
+                .check-in-goal-item
+                  .form-check.mb-1
+                    %input.form-check-input.check-in-goal-checkbox{ type: 'checkbox', value: goal.id, id: "goal_#{goal.id}" }
+                    %label.form-check-label{ for: "goal_#{goal.id}" }= goal.title
+                  .check-in-complete-row.d-none{ id: "complete-row-#{goal.id}" }
+                    .form-check.ms-4
+                      %input.form-check-input.check-in-complete-checkbox{ type: 'checkbox', value: goal.id, id: "complete_#{goal.id}" }
+                      %label.form-check-label.check-in-complete-label{ for: "complete_#{goal.id}" }
+                        %i.bi-check-circle.me-1
+                        Mark as complete
+
       .check-in-form-area
         .check-in-form#check-in-form-text
           %label.form-label.fw-semibold{ for: 'text-title' } Title

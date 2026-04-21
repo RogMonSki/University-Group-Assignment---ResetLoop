@@ -175,6 +175,68 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
     end
 
+    context 'when tagging goals' do
+      let(:customer) { create(:user, :customer) }
+      let(:charter) { create(:group, owner: customer) }
+      let(:first_goal) { create(:goal, owner: charter) }
+      let(:second_goal) { create(:goal, owner: charter) }
+
+      before { sign_in customer }
+
+      it 'attaches tagged goals to the check-in' do
+        post dashboard_check_ins_path, params: {
+          check_in: { check_in_type: 'text', title: 'Tagging goals', goal_ids: [first_goal.id, second_goal.id] }
+        }
+        expect(response).to have_http_status(:created)
+        expect(CheckIn.last.goals).to contain_exactly(first_goal, second_goal)
+      end
+
+      it 'marks a tagged goal as complete when complete_goal_ids includes it' do
+        post dashboard_check_ins_path, params: {
+          check_in: {
+            check_in_type: 'text',
+            title: 'Completing a goal',
+            goal_ids: [first_goal.id],
+            complete_goal_ids: [first_goal.id]
+          }
+        }
+        expect(first_goal.reload.status).to be true
+      end
+
+      it 'does not mark a goal complete when not in complete_goal_ids' do
+        post dashboard_check_ins_path, params: {
+          check_in: { check_in_type: 'text', title: 'Tagged only', goal_ids: [first_goal.id] }
+        }
+        expect(first_goal.reload.status).to be false
+      end
+
+      it 'ignores goal_ids that belong to other users' do
+        other_group = create(:group)
+        other_goal = create(:goal, owner: other_group)
+        post dashboard_check_ins_path, params: {
+          check_in: { check_in_type: 'text', title: 'Injection attempt', goal_ids: [other_goal.id] }
+        }
+        expect(response).to have_http_status(:created)
+        expect(CheckIn.last.goals).to be_empty
+      end
+
+      it 'ignores already-complete goals in goal_ids' do
+        complete_goal = create(:goal, :completed, owner: charter)
+        post dashboard_check_ins_path, params: {
+          check_in: { check_in_type: 'text', title: 'Tagging complete goal', goal_ids: [complete_goal.id] }
+        }
+        expect(response).to have_http_status(:created)
+        expect(CheckIn.last.goals).to be_empty
+      end
+
+      it 'succeeds with no goal_ids provided' do
+        post dashboard_check_ins_path,
+             params: { check_in: { check_in_type: 'text', title: 'No goals' } }
+        expect(response).to have_http_status(:created)
+        expect(CheckIn.last.goals).to be_empty
+      end
+    end
+
     context 'when logged in as manager' do
       let(:manager) { create(:user, :manager) }
 
