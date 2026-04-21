@@ -1,0 +1,27 @@
+.card.shadow-sm
+  .card-header.bg-white.d-flex.justify-content-between.align-items-center
+    %h2.h5.mb-0 Personal Charters
+    %span.badge.bg-primary.rounded-pill= @personal_charters.count
+  .card-body.p-0
+    .table-responsive
+      %table.table.table-hover.mb-0
+        %thead.table-light
+          %tr
+            %th Name
+            %th Owner
+            %th Created
+            %th.text-end Actions
+        %tbody
+          - if @personal_charters.any?
+            - @personal_charters.each do |charter|
+              %tr
+                %td.align-middle= charter.name
+                %td.align-middle= charter.owner&.name || charter.owner&.email || 'Unknown'
+                %td.align-middle= charter.created_at.strftime('%b %d, %Y')
+                %td.text-end
+                  .btn-group
+                    = link_to 'Edit', edit_dashboard_charter_path(charter), class: 'btn btn-sm btn-outline-primary'
+                    = button_to 'Delete', dashboard_charter_path(charter), method: :delete, form: { class: 'd-inline-block' }, data: { turbo_confirm: "Are you sure you want to delete #{charter.name}?" }, class: 'btn btn-sm btn-outline-danger ms-1'
+          - else
+            %tr
+              %td.text-center.text-muted.py-4{colspan: 4} No personal charters found.

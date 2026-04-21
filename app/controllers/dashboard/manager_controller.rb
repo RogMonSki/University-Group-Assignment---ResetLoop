@@ -10,19 +10,23 @@ module Dashboard
 
     def show
       authorize! :show, :manager_dashboard
-      @feature_interests = feature_interest_stats
-      @feature_shares = feature_share_stats
-      @page_visits = PageVisit.analytics
-      @interests = Interest.order(created_at: :desc)
-
+      load_event_stats
       load_landing_geo_stats
       load_pricing_stats
       load_registration_stats
       load_subscription_stats
       load_check_in_stats
+      load_charter_stats
     end
 
     private
+
+    def load_event_stats
+      @feature_interests = feature_interest_stats
+      @feature_shares = feature_share_stats
+      @page_visits = PageVisit.analytics
+      @interests = Interest.order(created_at: :desc)
+    end
 
     def feature_interest_stats
       FeatureEvent
@@ -65,6 +69,14 @@ module Dashboard
       @check_ins_this_month = CheckIn.this_month.group(:check_in_type).count
       @check_ins_this_month_total = CheckIn.this_month.count
       @active_customers_count = User.active_customers.count
+    end
+
+    def load_charter_stats
+      @total_charters = Group.count
+
+      # Utilizing the groupdate gem for easy timeframe aggregations
+      @charters_by_week = Group.group_by_week(:created_at).count
+      @charters_by_month = Group.group_by_month(:created_at).count
     end
   end
 end

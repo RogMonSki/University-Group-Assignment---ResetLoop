@@ -16,7 +16,6 @@ export function initCheckIn() {
     }
   }
 
-
   // ─── Overlay open/close ──────────────────────────────────────────────────
 
   openBtn.addEventListener('click', function () {

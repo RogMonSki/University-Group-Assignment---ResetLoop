@@ -66,6 +66,21 @@
              total: @total_pricing_clicks,
              today: @pricing_clicks_today
 
+    -# Charter Metrics Section
+    .row.mb-4
+      .col-12
+        %h4.text-secondary
+          %i.bi-flag.me-2
+          Charter Metrics
+    .row
+      .col-12.col-lg-4.mb-4
+        = render 'dashboard/manager/charter_totals', total: @total_charters
+
+      .col-12.col-lg-8.mb-4
+        = render 'dashboard/manager/charters_over_time', 
+                 by_week: @charters_by_week, 
+                 by_month: @charters_by_month
+
     -# Check-In Metrics Section
     .row.mb-4
       .col-12

@@ -22,6 +22,7 @@ class Ability
     can :show, :admin_dashboard
     can :manage, User
     can :flag, CheckIn
+    can :manage, Group
   end
 
   def setup_customer_ability(_user)

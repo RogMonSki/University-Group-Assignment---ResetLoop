@@ -17,6 +17,8 @@ module Dashboard
       @featured_reviews = Review.where.not(priority: 0).order(priority: :asc)
 
       @interests = Interest.order(created_at: :desc)
+      # @personal_charters = Group.solo_charters.includes(:owner).order(created_at: :desc)
+      @personal_charters = Group.where(user_count: 1)
 
       load_check_ins
     end

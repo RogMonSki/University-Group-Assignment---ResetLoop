@@ -138,6 +138,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_26_163844) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "goals", force: :cascade do |t|
+    t.string "title"
+    t.text "description"
+    t.boolean "status", default: false
+    t.string "owner_type", null: false
+    t.bigint "owner_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id"], name: "index_goals_on_owner"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.string "name"
+    t.integer "user_count"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "owner_id"
+    t.index ["owner_id"], name: "index_groups_on_owner_id"
+  end
+
   create_table "interests", force: :cascade do |t|
     t.string "username"
     t.string "email"
@@ -236,7 +256,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_26_163844) do
     t.bigint "ahoy_visit_id"
     t.string "name"
     t.bigint "user_subscriptions_id"
-    t.boolean "banned"
+    t.boolean "banned", default: false, null: false
     t.boolean "reminder_enabled", default: false
     t.time "reminder_time", default: "2000-01-01 09:00:00"
     t.string "reminder_frequency"
@@ -248,6 +268,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_26_163844) do
   end
 
   add_foreign_key "check_ins", "users"
+  add_foreign_key "groups", "users", column: "owner_id"
   add_foreign_key "reviews", "users"
   add_foreign_key "user_subscriptions", "users"
   add_foreign_key "users", "ahoy_visits"

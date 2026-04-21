@@ -3,11 +3,6 @@
 .customer-dashboard
   = render 'dashboard/navigation'
   .container-fluid
-    .row.mb-4
-      .col-12
-        %h1.h2 Customer Dashboard
-        %p.text-muted Your personal dashboard
-
     .row
       .col-12
         .card
@@ -18,19 +13,30 @@
               This is your personal customer dashboard.
               New features and capabilities
 
-            .mt-4.d-flex.justify-content-center.gap-3
-              %button.btn.btn-primary-amber#check-in-btn{ type: 'button' }
-                %i.bi-journal-check.me-2
-                Check In
-              = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
-                %i.bi-gear.me-2
-                Account Settings
-
             .mt-4
-              - if current_user.user_subscriptions.free?
-                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber' do
+              .d-flex.justify-content-center.gap-3
+                - if @has_group_charters
+                  = link_to dashboard_charters_path, class: 'btn btn-primary-amber' do
+                    %i.bi-people.me-2
+                    View Group Charters
+                = link_to new_dashboard_charter_path, class: 'btn btn-primary-amber' do
+                  %i.bi-journal-plus.me-2
+                  Create Charter
+                %button.btn.btn-primary-amber#check-in-btn{ type: 'button' }
+                  %i.bi-journal-check.me-2
+                  Check In
+                = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
                   %i.bi-gear.me-2
-                  Upgrade plan
+                  Account Settings
+                - if current_user.user_subscriptions&.free?
+                  = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber' do
+                    %i.bi-arrow-up-circle.me-2
+                    Upgrade Plan
+
+              - if @solo_charter
+                .row.justify-content-center.my-4
+                  .col-md-8
+                    = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
 
     - if @check_ins.present?
       .row.justify-content-center.mt-4
@@ -64,18 +70,17 @@
                   - if check_in.voice? && check_in.media.attached?
                     %audio.w-100{ controls: true, preload: 'metadata' }
                       %source{ src: url_for(check_in.media), type: check_in.media.content_type }
-
                   - if check_in.photo? && check_in.media.attached?
                     %img.rounded.img-fluid.mt-2.check-in-photo{ src: url_for(check_in.media), alt: 'Check-in photo' }
 
-    .row.justify-content-center.mt-4 
+    .row.justify-content-center.mt-4
       .col-md-10
         .card.border-amber.shadow-sm
           .card-body
             %h4.card-title.mb-4
               %i.bi-alarm.me-2.text-primary
               Check-in Reminders
-            
+
             - if current_user.reminder_enabled
               .alert.alert-light.border.d-flex.justify-content-between.align-items-center.mb-4
                 .d-flex.align-items-center.gap-3
@@ -85,11 +90,11 @@
                   %div
                     %strong.fs-5= current_user.reminder_time&.strftime('%p %I:%M')
                     %span.text-muted.ms-2= current_user.reminder_frequency.to_s.humanize.titleize
-              
+
                 = button_to update_reminders_dashboard_customer_path(user: { reminder_enabled: false, reminder_frequency: '', reminder_time: nil }), method: :patch, class: 'btn btn-outline-danger btn-sm' do
                   %i.bi-trash
                   Delete
-              
+
               %hr.text-muted
 
             = form_with model: current_user, url: update_reminders_dashboard_customer_path, method: :patch do |f|
@@ -99,26 +104,21 @@
                 .col-md-5
                   = f.label :reminder_frequency, "Frequency", class: 'form-label text-muted small mb-1'
                   = f.select :reminder_frequency, [['Daily', 'daily'], ['Every 2 Days', 'every_2_days'], ['Weekly', 'weekly'], ['Monthly', 'monthly']], {}, class: 'form-select'
-                
-                .col-md-4        
+
+                .col-md-4
                   = f.label :reminder_time, "Time", class: 'form-label text-muted small mb-1'
                   = f.time_field :reminder_time, class: 'form-control', value: current_user.reminder_time&.strftime('%H:%M') || '09:00'
-                
+
                 .col-md-3
                   = f.submit "Save Preferences", class: 'btn btn-primary-amber w-100'
 
-        
+            .row.justify-content-center.mt-4
+              .col-md-8
+                .alert.alert-info.d-flex.align-items-center
+                  %i.bi-info-circle-fill.me-3.fs-4
+                  .alert-content
+                    %strong Coming Soon:
+                    %span.ms-1
+                      Usage analytics, support tickets, and more.
 
-    .row.justify-content-center.mt-4
-      .col-md-8
-        .alert.alert-info.d-flex.align-items-center
-          %i.bi-info-circle-fill.me-3.fs-4
-          .alert-content
-            %strong Coming Soon:
-            %span.ms-1
-              Usage analytics, support tickets, and more.
-
-- if @flagged_check_ins.any?
-  = render 'dashboard/customer/flagged_check_ins_modal'
-
-= render 'dashboard/customer/check_in_overlay'
+= render 'check_in_overlay'
