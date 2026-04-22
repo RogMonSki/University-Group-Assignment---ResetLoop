@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_26_163844) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_21_173033) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,6 +83,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_26_163844) do
     t.index ["user_id"], name: "index_ahoy_visits_on_user_id"
     t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
     t.index ["visitor_token", "started_at"], name: "index_ahoy_visits_on_visitor_token_and_started_at"
+  end
+
+  create_table "check_in_goals", force: :cascade do |t|
+    t.bigint "check_in_id", null: false
+    t.bigint "goal_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["check_in_id", "goal_id"], name: "index_check_in_goals_on_check_in_id_and_goal_id", unique: true
+    t.index ["check_in_id"], name: "index_check_in_goals_on_check_in_id"
+    t.index ["goal_id"], name: "index_check_in_goals_on_goal_id"
   end
 
   create_table "check_ins", force: :cascade do |t|
@@ -267,6 +277,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_26_163844) do
     t.index ["user_subscriptions_id"], name: "index_users_on_user_subscriptions_id"
   end
 
+  add_foreign_key "check_in_goals", "check_ins"
+  add_foreign_key "check_in_goals", "goals"
   add_foreign_key "check_ins", "users"
   add_foreign_key "groups", "users", column: "owner_id"
   add_foreign_key "reviews", "users"

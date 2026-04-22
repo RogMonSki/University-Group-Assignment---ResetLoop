@@ -72,6 +72,12 @@
                       %source{ src: url_for(check_in.media), type: check_in.media.content_type }
                   - if check_in.photo? && check_in.media.attached?
                     %img.rounded.img-fluid.mt-2.check-in-photo{ src: url_for(check_in.media), alt: 'Check-in photo' }
+                  - if check_in.goals.any?
+                    .check-in-tagged-goals.mt-2
+                      - check_in.goals.each do |goal|
+                        %span.badge.check-in-goal-tag.me-1
+                          %i.bi-flag-fill.me-1
+                          = goal.title
 
     .row.justify-content-center.mt-4
       .col-md-10

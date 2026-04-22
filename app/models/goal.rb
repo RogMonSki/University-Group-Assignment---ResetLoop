@@ -20,5 +20,10 @@
 class Goal < ApplicationRecord
   belongs_to :owner, polymorphic: true
 
+  has_many :check_in_goals, dependent: :destroy
+  has_many :check_ins, through: :check_in_goals
+
+  scope :incomplete, -> { where(status: false) }
+
   validates :title, presence: true
 end

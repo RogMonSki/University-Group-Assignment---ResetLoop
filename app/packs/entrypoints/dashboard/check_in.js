@@ -29,6 +29,7 @@ export function initCheckIn() {
     resetVideoForm();
     resetTextForm();
     resetVoiceForm();
+    resetGoalSelection();
   });
 
   overlay.addEventListener('click', function (e) {
@@ -39,6 +40,7 @@ export function initCheckIn() {
       resetVideoForm();
       resetTextForm();
       resetVoiceForm();
+      resetGoalSelection();
     }
   });
 
@@ -858,9 +860,76 @@ export function initCheckIn() {
     voiceRerecordBtn.addEventListener('click', resetVoiceForm);
   }
 
+  // ─── Goal selection ──────────────────────────────────────────────────────
+
+  var MAX_GOALS = 3;
+
+  function updateGoalCheckboxStates() {
+    var allGoalCheckboxes = document.querySelectorAll('.check-in-goal-checkbox');
+    var checkedCount = document.querySelectorAll('.check-in-goal-checkbox:checked').length;
+
+    allGoalCheckboxes.forEach(function (cb) {
+      if (!cb.checked) {
+        cb.disabled = checkedCount >= MAX_GOALS;
+      }
+    });
+  }
+
+  function resetGoalSelection() {
+    document.querySelectorAll('.check-in-goal-checkbox').forEach(function (cb) {
+      cb.checked = false;
+      cb.disabled = false;
+    });
+    document.querySelectorAll('.check-in-complete-checkbox').forEach(function (cb) {
+      cb.checked = false;
+    });
+    document.querySelectorAll('.check-in-complete-row').forEach(function (row) {
+      row.classList.add('d-none');
+    });
+  }
+
+  function getGoalData() {
+    var goalIds = [];
+    var completeGoalIds = [];
+
+    document.querySelectorAll('.check-in-goal-checkbox:checked').forEach(function (cb) {
+      goalIds.push(cb.value);
+    });
+
+    document.querySelectorAll('.check-in-complete-checkbox:checked').forEach(function (cb) {
+      completeGoalIds.push(cb.value);
+    });
+
+    return { goalIds: goalIds, completeGoalIds: completeGoalIds };
+  }
+
+  document.querySelectorAll('.check-in-goal-checkbox').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var completeRow = document.getElementById('complete-row-' + cb.value);
+      if (completeRow) {
+        if (cb.checked) {
+          completeRow.classList.remove('d-none');
+        } else {
+          completeRow.classList.add('d-none');
+          var completeCheckbox = document.getElementById('complete_' + cb.value);
+          if (completeCheckbox) completeCheckbox.checked = false;
+        }
+      }
+      updateGoalCheckboxStates();
+    });
+  });
+
   // ─── Shared helpers ───────────────────────────────────────────────────────
 
   function submitCheckIn(formData, callbacks) {
+    var goalData = getGoalData();
+    goalData.goalIds.forEach(function (id) {
+      formData.append('check_in[goal_ids][]', id);
+    });
+    goalData.completeGoalIds.forEach(function (id) {
+      formData.append('check_in[complete_goal_ids][]', id);
+    });
+
     fetch('/dashboard/check_ins', {
       method: 'POST',
       headers: { 'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content },

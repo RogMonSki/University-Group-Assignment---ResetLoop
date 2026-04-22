@@ -17,6 +17,7 @@ module Dashboard
       @check_in = current_user.check_ins.new(check_in_params)
 
       if @check_in.save
+        attach_goals
         render json: success_response, status: :created
       else
         render json: error_response, status: :unprocessable_content
@@ -24,6 +25,28 @@ module Dashboard
     end
 
     private
+
+    def attach_goals
+      return if goal_ids.empty?
+
+      accessible = accessible_goals.where(id: goal_ids)
+      @check_in.goals = accessible
+
+      complete_ids = (complete_goal_ids & accessible.pluck(:id).map(&:to_s))
+      accessible.where(id: complete_ids).find_each { |g| g.update!(status: true) } if complete_ids.any?
+    end
+
+    def accessible_goals
+      Goal.where(owner: current_user.owned_groups, status: false)
+    end
+
+    def goal_ids
+      Array(params.dig(:check_in, :goal_ids)).compact_blank
+    end
+
+    def complete_goal_ids
+      Array(params.dig(:check_in, :complete_goal_ids)).compact_blank
+    end
 
     def check_in_params
       params.expect(check_in: %i[check_in_type title caption media])
