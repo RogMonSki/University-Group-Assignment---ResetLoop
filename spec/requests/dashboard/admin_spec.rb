@@ -103,8 +103,8 @@ RSpec.describe 'Admin Dashboard' do
       end
 
       it 'loads and displays personal charters' do
-        create(:group, name: "John Doe's Charter", owner: customer)
-        create(:group, name: 'Fitness Fanatics', owner: customer, user_count: 5)
+        create(:charter, :solo, user: customer, name: "John Doe's Charter")
+        create(:charter, name: 'Fitness Fanatics')
 
         get dashboard_admin_path
 

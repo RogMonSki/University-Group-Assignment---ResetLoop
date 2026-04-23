@@ -1,0 +1,104 @@
+- content_for(:title, @group.name)
+- is_leader = @group.owner == current_user
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center
+          .d-flex.align-items-center.gap-2
+            = link_to dashboard_groups_path, class: 'btn btn-outline-amber btn-sm' do
+              %i.bi-arrow-left
+            %h1.h3.mb-0= @group.name
+            - if is_leader
+              %span.badge.bg-amber Leader
+            - else
+              %span.badge.bg-secondary Member
+
+    .row.justify-content-center
+      .col-lg-8
+
+        -# Charter Section
+        .card.mb-4
+          .card-header.d-flex.justify-content-between.align-items-center
+            %h5.mb-0
+              %i.bi-journal-text.me-2
+              Group Charter
+          .card-body
+            - if @group.charter
+              - charter = @group.charter
+              - completed = charter.goals.count(&:status?)
+              - total = charter.goals.size
+              - percentage = total.positive? ? (completed * 100.0 / total).round : 0
+
+              .d-flex.justify-content-between.align-items-center.mb-3
+                %h5.mb-0= charter.name
+                = link_to dashboard_group_group_charter_path(@group), class: 'btn btn-sm btn-primary-amber' do
+                  %i.bi-eye.me-1
+                  View Charter
+
+              - if total.positive?
+                .d-flex.justify-content-between.align-items-center.mb-2
+                  %small.text-muted #{completed}/#{total} goals completed
+                  %small.text-muted #{percentage}%
+                .progress{ style: 'height: 8px;' }
+                  .progress-bar.bg-success{ role: 'progressbar',
+                                             style: "width: #{percentage}%",
+                                             'aria-valuenow': percentage,
+                                             'aria-valuemin': 0,
+                                             'aria-valuemax': 100 }
+              - else
+                %small.text-muted No goals added yet.
+            - elsif is_leader
+              .text-center.py-3
+                %p.text-muted.mb-3 Your group doesn't have a charter yet. Create one to track shared goals.
+                = link_to new_dashboard_group_group_charter_path(@group), class: 'btn btn-primary-amber' do
+                  %i.bi-journal-plus.me-2
+                  Create Group Charter
+            - else
+              .text-center.py-3
+                %p.text-muted.mb-0 No charter created yet. The group leader will create one.
+
+        -# Members Section
+        .card.mb-4
+          .card-header.d-flex.justify-content-between.align-items-center
+            %h5.mb-0
+              %i.bi-people.me-2
+              Members
+              %span.badge.bg-secondary.ms-2= "#{@group.user_count} / #{@group.member_limit}"
+          .card-body
+            .list-group.list-group-flush
+              -# Owner row
+              .list-group-item.d-flex.justify-content-between.align-items-center
+                .d-flex.align-items-center.gap-2
+                  %i.bi-person-circle.fs-5.text-primary
+                  %span= @group.owner.name
+                %span.badge.bg-amber Leader
+
+              -# Member rows
+              - @group.members.each do |member|
+                .list-group-item.d-flex.justify-content-between.align-items-center
+                  .d-flex.align-items-center.gap-2
+                    %i.bi-person.fs-5.text-muted
+                    %span= member.name
+                  - if is_leader
+                    = button_to remove_member_dashboard_group_path(@group, user_id: member.id),
+                                method: :delete,
+                                class: 'btn btn-sm btn-outline-danger',
+                                data: { confirm: "Remove #{member.name} from the group?" } do
+                      %i.bi-x-lg
+
+        -# Invite Section (leader only)
+        - if is_leader
+          .card
+            .card-header
+              %h5.mb-0
+                %i.bi-link-45deg.me-2
+                Invite Members
+            .card-body
+              %p.text-muted Share this link to invite people to join your group.
+              = link_to invite_dashboard_group_path(@group), class: 'btn btn-outline-amber' do
+                %i.bi-share.me-2
+                View Invite Link

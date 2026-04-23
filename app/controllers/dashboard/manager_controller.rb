@@ -72,11 +72,11 @@ module Dashboard
     end
 
     def load_charter_stats
-      @total_charters = Group.count
+      @total_charters = Charter.count
 
       # Utilizing the groupdate gem for easy timeframe aggregations
-      @charters_by_week = Group.group_by_week(:created_at).count
-      @charters_by_month = Group.group_by_month(:created_at).count
+      @charters_by_week = Charter.group_by_week(:created_at).count
+      @charters_by_month = Charter.group_by_month(:created_at).count
     end
   end
 end

@@ -21,9 +21,23 @@ Rails.application.routes.draw do
       post :checkout
       delete :dismiss_deletions
     end
-    resources :charters do
+    resources :charters, only: %i[new create show edit update] do
       resources :goals, only: [:update], module: :charters
     end
+
+    resources :groups, only: %i[new create show index] do
+      member do
+        get :invite
+        patch :regenerate_invite
+        delete :remove_member
+      end
+      collection do
+        get 'join/:token', to: 'groups#join', as: :join
+      end
+      resource :charter, only: %i[new create show edit update],
+                         module: :groups, as: :group_charter
+    end
+
     resources :check_ins, only: [:create] do
       member do
         patch :flag
