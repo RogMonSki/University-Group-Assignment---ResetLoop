@@ -30,4 +30,23 @@ RSpec.describe Goal do
     goal = described_class.new(title: nil)
     expect(goal).not_to be_valid
   end
+
+  describe 'associations' do
+    it 'has many check_ins through check_in_goals' do
+      goal = create(:goal, :for_group)
+      check_in = create(:check_in, :text)
+      check_in.goals << goal
+      expect(goal.check_ins).to include(check_in)
+    end
+  end
+
+  describe '.incomplete scope' do
+    it 'returns only goals with status false' do
+      group = create(:group)
+      incomplete = create(:goal, owner: group, status: false)
+      complete = create(:goal, :completed, owner: group)
+      expect(described_class.incomplete).to include(incomplete)
+      expect(described_class.incomplete).not_to include(complete)
+    end
+  end
 end

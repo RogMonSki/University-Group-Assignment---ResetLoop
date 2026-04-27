@@ -42,6 +42,42 @@ RSpec.describe CheckIn do
       check_in = build(:check_in)
       expect(check_in).to respond_to(:media)
     end
+
+    it 'has many goals through check_in_goals' do
+      check_in = create(:check_in, :text)
+      goal = create(:goal, :for_group)
+      check_in.goals << goal
+      expect(check_in.goals).to include(goal)
+    end
+  end
+
+  describe 'goal tagging validations' do
+    let(:group) { create(:group) }
+    let(:check_in) { build(:check_in, :text) }
+
+    it 'is valid with up to 3 incomplete goals' do
+      goals = create_list(:goal, 3, owner: group)
+      check_in.goals = goals
+      expect(check_in).to be_valid
+    end
+
+    it 'is invalid with more than 3 goals' do
+      goals = create_list(:goal, 4, owner: group)
+      check_in.goals = goals
+      expect(check_in).not_to be_valid
+      expect(check_in.errors[:goals]).to be_present
+    end
+
+    it 'is invalid when tagging a complete goal' do
+      complete_goal = create(:goal, :completed, owner: group)
+      check_in.goals = [complete_goal]
+      expect(check_in).not_to be_valid
+      expect(check_in.errors[:goals]).to be_present
+    end
+
+    it 'is valid with no tagged goals' do
+      expect(check_in).to be_valid
+    end
   end
 
   describe 'enums' do

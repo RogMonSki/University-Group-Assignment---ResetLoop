@@ -288,3 +288,58 @@ $orange-600: #ea580c;
   min-width: 60px;
   text-align: center;
 }
+
+// Goal tagging section
+.check-in-goal-section {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid $gray-200;
+  border-bottom: 1px solid $gray-200;
+  margin-bottom: 0.75rem;
+}
+
+.check-in-goal-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: $gray-900;
+}
+
+.check-in-goal-charter-group {
+  margin-bottom: 0.5rem;
+}
+
+.check-in-goal-charter-name {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: $amber-700;
+  margin-bottom: 0.25rem;
+}
+
+.check-in-goal-item {
+  margin-bottom: 0.25rem;
+}
+
+.check-in-complete-row {
+  margin-top: 0.15rem;
+}
+
+.check-in-complete-label {
+  font-size: 0.8rem;
+  color: $amber-600;
+  font-weight: 500;
+}
+
+// Tagged goals on check-in feed items
+.check-in-tagged-goals {
+  margin-top: 0.375rem;
+}
+
+.check-in-goal-tag {
+  background-color: $amber-100;
+  color: $amber-700;
+  font-weight: 500;
+  font-size: 0.75rem;
+}
