@@ -266,7 +266,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_21_173033) do
     t.bigint "ahoy_visit_id"
     t.string "name"
     t.bigint "user_subscriptions_id"
-    t.boolean "banned", default: false, null: false
+    t.boolean "banned"
     t.boolean "reminder_enabled", default: false
     t.time "reminder_time", default: "2000-01-01 09:00:00"
     t.string "reminder_frequency"
