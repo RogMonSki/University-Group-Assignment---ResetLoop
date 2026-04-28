@@ -1,0 +1,84 @@
+# frozen_string_literal: true
+
+module Dashboard
+  module Groups
+    # Handles the single charter that belongs to a group.
+    class ChartersController < ApplicationController
+      before_action :authenticate_user!
+      before_action :set_group
+      before_action :set_charter, only: %i[show edit update]
+      before_action :require_group_leader!, only: %i[new create edit update]
+
+      def show
+        authorize! :show, :customer_dashboard
+      end
+
+      def new
+        authorize! :show, :customer_dashboard
+        if @group.charter.present?
+          redirect_to dashboard_group_group_charter_path(@group),
+                      alert: 'This group already has a charter.'
+          return
+        end
+        @charter = @group.build_charter(solo: false)
+        @charter.goals.build
+      end
+
+      def edit
+        authorize! :show, :customer_dashboard
+        @charter.goals.build if @charter.goals.empty?
+      end
+
+      def create
+        authorize! :show, :customer_dashboard
+        @charter = @group.build_charter(charter_params.merge(solo: false))
+
+        if @charter.save
+          redirect_to dashboard_group_group_charter_path(@group),
+                      notice: 'Group charter created successfully!'
+        else
+          @charter.goals.build if @charter.goals.empty?
+          render :new, status: :unprocessable_content
+        end
+      end
+
+      def update
+        authorize! :show, :customer_dashboard
+        if @charter.update(charter_params)
+          redirect_to dashboard_group_group_charter_path(@group),
+                      notice: 'Charter updated successfully!'
+        else
+          @charter.goals.build if @charter.goals.empty?
+          render :edit, status: :unprocessable_content
+        end
+      end
+
+      private
+
+      def set_group
+        @group = Group.find(params[:group_id])
+        return if @group.member?(current_user) || current_user.admin?
+
+        redirect_to dashboard_customer_path, alert: 'You are not a member of this group.'
+      end
+
+      def set_charter
+        @charter = @group.charter
+        redirect_to dashboard_group_path(@group), alert: 'No charter exists for this group.' unless @charter
+      end
+
+      def require_group_leader!
+        return if @group.owner == current_user || current_user.admin?
+
+        redirect_to dashboard_group_path(@group), alert: 'Only the group leader can manage the charter.'
+      end
+
+      def charter_params
+        params.expect(
+          charter: [:name,
+                    { goals_attributes: [%i[id title description _destroy]] }]
+        )
+      end
+    end
+  end
+end

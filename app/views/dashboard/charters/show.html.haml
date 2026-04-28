@@ -1,7 +1,7 @@
-- content_for(:title, @charter.display_name)
+- content_for(:title, @charter.name)
 
-- completed = @charter.group_goals.count(&:status?)
-- total = @charter.group_goals.size
+- completed = @charter.goals.count(&:status?)
+- total = @charter.goals.size
 - percentage = total.positive? ? (completed * 100.0 / total).round : 0
 
 .customer-dashboard
@@ -12,17 +12,10 @@
       .col-12
         .d-flex.justify-content-between.align-items-center
           .d-flex.align-items-center.gap-2
-            - if @charter.solo_charter?
-              = link_to dashboard_customer_path, class: 'btn btn-outline-amber btn-sm' do
-                %i.bi-arrow-left
-            - else
-              = link_to dashboard_charters_path, class: 'btn btn-outline-amber btn-sm' do
-                %i.bi-arrow-left
-            %h1.h3.mb-0= @charter.display_name
-            - if @charter.solo_charter?
-              %span.badge.bg-secondary Solo
-            - else
-              %span.badge.bg-primary Group
+            = link_to dashboard_customer_path, class: 'btn btn-outline-amber btn-sm' do
+              %i.bi-arrow-left
+            %h1.h3.mb-0= @charter.name
+            %span.badge.bg-secondary Solo
           = link_to edit_dashboard_charter_path(@charter), class: 'btn btn-primary-amber' do
             %i.bi-pencil.me-2
             Edit Charter
@@ -49,8 +42,8 @@
               %i.bi-bullseye.me-2
               Goals
           .card-body
-            - if @charter.group_goals.any?
-              - @charter.group_goals.each do |goal|
+            - if @charter.goals.any?
+              - @charter.goals.each do |goal|
                 = render 'goal_item', goal: goal, charter: @charter
             - else
               .text-center.py-4

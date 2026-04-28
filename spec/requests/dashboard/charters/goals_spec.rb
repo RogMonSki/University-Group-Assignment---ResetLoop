@@ -6,12 +6,12 @@ RSpec.describe 'Dashboard::Charters::Goals' do
   include Devise::Test::IntegrationHelpers
 
   let(:customer) { create(:user, :customer) }
-  let(:charter) { create(:group, :charter, owner: customer, goals_count: 2) }
+  let(:charter) { create(:charter, :solo, :with_goals, user: customer, goals_count: 2) }
 
   describe 'PATCH /dashboard/charters/:charter_id/goals/:id' do
     context 'when not logged in' do
       it 'redirects to login page' do
-        goal = charter.group_goals.first
+        goal = charter.goals.first
         patch dashboard_charter_goal_path(charter, goal)
         expect(response).to redirect_to(new_user_session_path)
       end
@@ -21,7 +21,7 @@ RSpec.describe 'Dashboard::Charters::Goals' do
       before { sign_in customer }
 
       it 'toggles goal status from false to true' do
-        goal = charter.group_goals.first
+        goal = charter.goals.first
         expect(goal.status).to be false
 
         patch dashboard_charter_goal_path(charter, goal)
@@ -29,7 +29,7 @@ RSpec.describe 'Dashboard::Charters::Goals' do
       end
 
       it 'toggles goal status from true to false' do
-        goal = charter.group_goals.first
+        goal = charter.goals.first
         goal.update!(status: true)
 
         patch dashboard_charter_goal_path(charter, goal)
@@ -37,15 +37,15 @@ RSpec.describe 'Dashboard::Charters::Goals' do
       end
 
       it 'redirects to charter show page for HTML requests' do
-        goal = charter.group_goals.first
+        goal = charter.goals.first
         patch dashboard_charter_goal_path(charter, goal)
         expect(response).to redirect_to(dashboard_charter_path(charter))
       end
 
       it 'returns unauthorized for another user charter' do
         other_user = create(:user)
-        other_charter = create(:group, :charter, owner: other_user)
-        goal = other_charter.group_goals.first
+        other_charter = create(:charter, :solo, :with_goals, user: other_user, goals_count: 1)
+        goal = other_charter.goals.first
 
         patch dashboard_charter_goal_path(other_charter, goal)
         expect(response).to redirect_to(dashboard_customer_path)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_21_173033) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_23_152623) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,6 +83,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_21_173033) do
     t.index ["user_id"], name: "index_ahoy_visits_on_user_id"
     t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
     t.index ["visitor_token", "started_at"], name: "index_ahoy_visits_on_visitor_token_and_started_at"
+  end
+
+  create_table "charters", force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "solo", default: false, null: false
+    t.bigint "user_id"
+    t.bigint "group_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id"], name: "index_charters_on_group_id"
+    t.index ["user_id"], name: "index_charters_on_user_id"
   end
 
   create_table "check_in_goals", force: :cascade do |t|
@@ -159,12 +170,24 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_21_173033) do
     t.index ["owner_type", "owner_id"], name: "index_goals_on_owner"
   end
 
-  create_table "groups", force: :cascade do |t|
-    t.string "name"
-    t.integer "user_count"
+  create_table "group_memberships", force: :cascade do |t|
+    t.bigint "group_id", null: false
+    t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "owner_id"
+    t.index ["group_id", "user_id"], name: "index_group_memberships_on_group_id_and_user_id", unique: true
+    t.index ["group_id"], name: "index_group_memberships_on_group_id"
+    t.index ["user_id"], name: "index_group_memberships_on_user_id"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "owner_id", null: false
+    t.integer "user_count", default: 1, null: false
+    t.string "invite_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invite_token"], name: "index_groups_on_invite_token", unique: true
     t.index ["owner_id"], name: "index_groups_on_owner_id"
   end
 
@@ -277,9 +300,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_21_173033) do
     t.index ["user_subscriptions_id"], name: "index_users_on_user_subscriptions_id"
   end
 
+  add_foreign_key "charters", "groups"
+  add_foreign_key "charters", "users"
   add_foreign_key "check_in_goals", "check_ins"
   add_foreign_key "check_in_goals", "goals"
   add_foreign_key "check_ins", "users"
+  add_foreign_key "group_memberships", "groups"
+  add_foreign_key "group_memberships", "users"
   add_foreign_key "groups", "users", column: "owner_id"
   add_foreign_key "reviews", "users"
   add_foreign_key "user_subscriptions", "users"

@@ -177,7 +177,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when tagging goals' do
       let(:customer) { create(:user, :customer) }
-      let(:charter) { create(:group, owner: customer) }
+      let(:charter) { create(:charter, :solo, user: customer) }
       let(:first_goal) { create(:goal, owner: charter) }
       let(:second_goal) { create(:goal, owner: charter) }
 
@@ -211,8 +211,8 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'ignores goal_ids that belong to other users' do
-        other_group = create(:group)
-        other_goal = create(:goal, owner: other_group)
+        other_charter = create(:charter)
+        other_goal = create(:goal, owner: other_charter)
         post dashboard_check_ins_path, params: {
           check_in: { check_in_type: 'text', title: 'Injection attempt', goal_ids: [other_goal.id] }
         }

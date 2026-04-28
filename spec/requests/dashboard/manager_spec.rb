@@ -30,10 +30,10 @@ RSpec.describe 'Manager Dashboard' do
       before do
         sign_in manager
 
-        create(:group, :charter, created_at: 2.months.ago)
-        create(:group, :charter, created_at: 1.month.ago)
-        create(:group, :charter, created_at: 1.week.ago)
-        create(:group, :charter, created_at: Time.current)
+        create(:charter, created_at: 2.months.ago)
+        create(:charter, created_at: 1.month.ago)
+        create(:charter, created_at: 1.week.ago)
+        create(:charter, created_at: Time.current)
       end
 
       it 'returns a successful 200 response' do

@@ -17,12 +17,7 @@ class Ability
     setup_manager_ability(user)
 
     # admins can access the admin dashboard
-    return unless user.admin?
-
-    can :show, :admin_dashboard
-    can :manage, User
-    can :flag, CheckIn
-    can :manage, Group
+    setup_admin_ability(user)
   end
 
   def setup_customer_ability(_user)
@@ -36,5 +31,15 @@ class Ability
 
   def setup_manager_ability(user)
     can :show, :manager_dashboard if user.manager? || user.admin?
+  end
+
+  def setup_admin_ability(user)
+    return unless user.admin?
+
+    can :show, :admin_dashboard
+    can :manage, User
+    can :flag, CheckIn
+    can :manage, Charter
+    can :manage, Group
   end
 end

@@ -1,0 +1,51 @@
+- content_for(:title, @charter.name)
+- is_leader = @group.owner == current_user
+- completed = @charter.goals.count(&:status?)
+- total = @charter.goals.size
+- percentage = total.positive? ? (completed * 100.0 / total).round : 0
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center
+          .d-flex.align-items-center.gap-2
+            = link_to dashboard_group_path(@group), class: 'btn btn-outline-amber btn-sm' do
+              %i.bi-arrow-left
+            %h1.h3.mb-0= @charter.name
+            %span.badge.bg-primary Group Charter
+          - if is_leader
+            = link_to edit_dashboard_group_group_charter_path(@group), class: 'btn btn-primary-amber' do
+              %i.bi-pencil.me-2
+              Edit Charter
+
+    .row.justify-content-center
+      .col-lg-8
+        -# Progress Section
+        .card.mb-4
+          .card-body
+            .d-flex.justify-content-between.align-items-center.mb-2
+              %h6.mb-0 Progress
+              %span.text-muted #{completed}/#{total} goals completed
+            .progress{ style: 'height: 10px;' }
+              .progress-bar.bg-success{ role: 'progressbar',
+                                         style: "width: #{percentage}%",
+                                         'aria-valuenow': percentage,
+                                         'aria-valuemin': 0,
+                                         'aria-valuemax': 100 }
+
+        -# Goals Section
+        .card
+          .card-header
+            %h5.mb-0
+              %i.bi-bullseye.me-2
+              Goals
+          .card-body
+            - if @charter.goals.any?
+              - @charter.goals.each do |goal|
+                = render 'dashboard/charters/goal_item', goal: goal, charter: @charter
+            - else
+              .text-center.py-4
+                %p.text-muted.mb-0 No goals added yet.

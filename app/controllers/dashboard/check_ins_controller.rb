@@ -37,7 +37,10 @@ module Dashboard
     end
 
     def accessible_goals
-      Goal.where(owner: current_user.owned_groups, status: false)
+      charter_ids = current_user.all_charters.map(&:id)
+      return Goal.none if charter_ids.empty?
+
+      Goal.where(owner_type: 'Charter', owner_id: charter_ids, status: false)
     end
 
     def goal_ids

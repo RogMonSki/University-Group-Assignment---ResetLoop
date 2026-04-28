@@ -1,5 +1,5 @@
-- completed = solo_charter.group_goals.count(&:status?)
-- total = solo_charter.group_goals.size
+- completed = solo_charter.goals.count(&:status?)
+- total = solo_charter.goals.size
 - percentage = total.positive? ? (completed * 100.0 / total).round : 0
 
 .card.mb-4
@@ -7,7 +7,7 @@
     .d-flex.justify-content-between.align-items-center.mb-3
       %h5.mb-0
         %i.bi-journal-text.me-2
-        = solo_charter.display_name
+        = solo_charter.name
       = link_to dashboard_charter_path(solo_charter), class: 'btn btn-sm btn-primary-amber' do
         %i.bi-eye.me-1
         View Details

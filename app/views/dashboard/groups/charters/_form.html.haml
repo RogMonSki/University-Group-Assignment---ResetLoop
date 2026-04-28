@@ -1,0 +1,67 @@
+.card{ data: { controller: 'charter-form' } }
+  = form_with model: [@group, charter],
+              url: (charter.persisted? ? dashboard_group_group_charter_path(@group) : dashboard_group_group_charter_path(@group)),
+              local: true,
+              method: (charter.persisted? ? :patch : :post),
+              data: { 'charter-form-target': 'form' } do |f|
+    .card-header
+      %h5.mb-0
+        %i.bi-journal-text.me-2
+        Group Charter Details
+
+    .card-body
+      .mb-4
+        = f.label :name, 'Charter Name', class: 'form-label'
+        = f.text_field :name, class: 'form-control',
+                       placeholder: 'e.g. Q2 Fitness Goals, Study Plan'
+
+      %hr.my-4
+
+      .mb-3.d-flex.justify-content-between.align-items-center
+        %h6.mb-0
+          %i.bi-bullseye.me-2
+          Goals
+          %span.badge.bg-secondary.ms-2{ data: { 'charter-form-target': 'goalCount' } }
+            = charter.goals.reject(&:marked_for_destruction?).size
+          %small.text-muted.ms-2 (max 20)
+
+      #goals-container{ data: { 'charter-form-target': 'goalsContainer' } }
+        = f.fields_for :goals do |goal_form|
+          = render 'dashboard/charters/goal_fields', f: goal_form
+
+      .mb-4
+        %button.btn.btn-outline-amber.btn-sm{ type: 'button',
+                                               data: { action: 'click->charter-form#addGoal',
+                                                      'charter-form-target': 'addButton' } }
+          %i.bi-plus-circle.me-2
+          Add Goal
+
+      %template{ data: { 'charter-form-target': 'goalTemplate' } }
+        .goal-fields.card.mb-3.border{ data: { 'charter-form-target': 'goalField' } }
+          .card-body
+            .row.g-3
+              .col-md-6
+                %label.form-label Goal Title
+                %input.form-control{ type: 'text',
+                                     name: 'charter[goals_attributes][NEW_INDEX][title]',
+                                     placeholder: 'e.g. Run 5k, Complete chapter',
+                                     required: true }
+              .col-md-6
+                %label.form-label Description (optional)
+                %input.form-control{ type: 'text',
+                                     name: 'charter[goals_attributes][NEW_INDEX][description]',
+                                     placeholder: 'Add details...' }
+            .row.mt-2
+              .col-12.text-end
+                %button.btn.btn-link.btn-sm.text-danger.remove-goal{ type: 'button',
+                                                                      data: { action: 'click->charter-form#removeGoal' } }
+                  %i.bi-trash.me-1
+                  Remove
+
+    .card-footer.d-flex.justify-content-between
+      = link_to dashboard_group_path(@group), class: 'btn btn-outline-amber' do
+        %i.bi-arrow-left.me-2
+        Cancel
+      %button.btn.btn-primary-amber{ type: 'submit' }
+        %i.bi-check-circle.me-2
+        = charter.persisted? ? 'Update Charter' : 'Create Charter'

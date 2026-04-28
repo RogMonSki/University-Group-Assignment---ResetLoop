@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+# == Schema Information
+#
+# Table name: charters
+#
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  solo       :boolean          default(FALSE), not null
+#  user_id    :bigint
+#  group_id   :bigint
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+# Indexes
+#
+#  index_charters_on_user_id   (user_id)
+#  index_charters_on_group_id  (group_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#  fk_rails_...  (group_id => groups.id)
+#
+class Charter < ApplicationRecord
+  MAX_GOALS = 20
+
+  belongs_to :user, optional: true
+  belongs_to :group, optional: true
+
+  has_many :goals, as: :owner, dependent: :destroy
+
+  accepts_nested_attributes_for :goals,
+                                allow_destroy: true,
+                                reject_if: :all_blank
+
+  attr_accessor :charter_type
+
+  validates :name, presence: true
+  validate :exactly_one_owner
+  validate :goals_count_within_limit
+  validate :solo_charter_uniqueness, on: :create
+  validate :group_charter_uniqueness, on: :create
+
+  scope :solo, -> { where(solo: true) }
+  scope :group_charters, -> { where(solo: false) }
+
+  private
+
+  def exactly_one_owner
+    return if user_id.present? ^ group_id.present?
+
+    errors.add(:base, 'A charter must belong to exactly one owner (user or group).')
+  end
+
+  def goals_count_within_limit
+    return unless goals.size > MAX_GOALS
+
+    errors.add(:goals, "cannot exceed #{MAX_GOALS} goals per charter")
+  end
+
+  def solo_charter_uniqueness
+    return unless solo? && user_id.present?
+    return unless Charter.exists?(user_id: user_id, solo: true)
+
+    errors.add(:base, 'You already have a solo charter. Only one solo charter is allowed.')
+  end
+
+  def group_charter_uniqueness
+    return unless !solo? && group_id.present?
+    return unless Charter.exists?(group_id: group_id)
+
+    errors.add(:base, 'This group already has a charter.')
+  end
+end
