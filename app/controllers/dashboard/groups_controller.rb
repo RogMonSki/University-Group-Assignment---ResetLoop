@@ -4,7 +4,7 @@ module Dashboard
   # Manages groups: creation, dashboard, invite links, and member management.
   class GroupsController < ApplicationController
     before_action :authenticate_user!
-    before_action :set_group, only: %i[show invite regenerate_invite remove_member]
+    before_action :set_group, only: %i[show invite regenerate_invite remove_member destroy]
     before_action :require_group_leader!, only: %i[invite regenerate_invite remove_member]
 
     def index
@@ -62,6 +62,12 @@ module Dashboard
       end
 
       handle_join(group)
+    end
+
+    def destroy
+      authorize! :destroy, @group
+      @group.destroy
+      redirect_to dashboard_admin_path, notice: 'Group was successfully deleted.'
     end
 
     private

@@ -87,6 +87,38 @@ RSpec.describe 'Admin Dashboard', :js do
     end
   end
 
+  describe 'groups section' do
+    it 'displays a groups card with table' do
+      within('.admin-dashboard') do
+        expect(page).to have_css('.bi-people-fill')
+        expect(page).to have_css('table')
+      end
+    end
+
+    context 'with existing groups' do
+      before do
+        create(:group, name: 'Alpha Squad', owner: admin)
+        create(:group, name: 'Beta Crew', owner: admin)
+        visit dashboard_admin_path
+      end
+
+      it 'displays all groups' do
+        expect(page).to have_content('Alpha Squad')
+        expect(page).to have_content('Beta Crew')
+      end
+
+      it 'shows the correct group count' do
+        expect(page).to have_css('.badge.bg-primary.rounded-pill', text: '2')
+      end
+
+      it 'displays delete buttons for each group' do
+        within('.card', text: 'Groups') do
+          expect(page).to have_button('Delete', count: 2)
+        end
+      end
+    end
+  end
+
   describe 'with multiple users' do
     let!(:customer) { create(:user, :customer) }
     let!(:manager) { create(:user, :manager) }

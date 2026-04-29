@@ -27,6 +27,7 @@ module Dashboard
       @featured_reviews = Review.where.not(priority: 0).order(priority: :asc)
       @interests = Interest.order(created_at: :desc)
       @personal_charters = Charter.where(solo: true).includes(:user).order(created_at: :desc)
+      @groups = Group.includes(:owner).order(created_at: :desc)
     end
 
     def load_check_ins

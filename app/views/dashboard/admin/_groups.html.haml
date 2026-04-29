@@ -1,0 +1,30 @@
+.card.shadow-sm
+  .card-header.bg-white.d-flex.justify-content-between.align-items-center
+    %h2.h5.mb-0
+      %i.bi-people-fill.me-2
+      Groups
+    %span.badge.bg-primary.rounded-pill= @groups.count
+  .card-body.p-0
+    .table-responsive
+      %table.table.table-hover.mb-0
+        %thead.table-light
+          %tr
+            %th Name
+            %th Leader
+            %th Members
+            %th.text-end Actions
+        %tbody
+          - if @groups.any?
+            - @groups.each do |group|
+              %tr
+                %td.align-middle= group.name
+                %td.align-middle= group.owner&.name || group.owner&.email || 'Unknown'
+                %td.align-middle= group.user_count
+                %td.text-end
+                  = button_to 'Delete', dashboard_group_path(group), method: :delete,
+                      form: { class: 'd-inline-block' },
+                      data: { turbo_confirm: "Are you sure you want to delete #{group.name}?" },
+                      class: 'btn btn-sm btn-outline-danger'
+          - else
+            %tr
+              %td.text-center.text-muted.py-4{colspan: 4} No groups found.

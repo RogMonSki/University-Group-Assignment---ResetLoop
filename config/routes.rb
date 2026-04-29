@@ -25,7 +25,7 @@ Rails.application.routes.draw do
       resources :goals, only: [:update], module: :charters
     end
 
-    resources :groups, only: %i[new create show index] do
+    resources :groups, only: %i[new create show index destroy] do
       member do
         get :invite
         patch :regenerate_invite

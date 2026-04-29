@@ -68,6 +68,91 @@ RSpec.describe 'Dashboard::Groups' do
     end
   end
 
+  describe 'DELETE /dashboard/groups/:id' do
+    let!(:group) { create(:group, owner: customer) }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        delete dashboard_group_path(group)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it 'does not delete the group' do
+        expect do
+          delete dashboard_group_path(group)
+        end.not_to change(Group, :count)
+      end
+    end
+
+    context 'when logged in as customer' do
+      before { sign_in customer }
+
+      it 'denies access and redirects to root' do
+        delete dashboard_group_path(group)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not delete the group' do
+        expect do
+          delete dashboard_group_path(group)
+        end.not_to change(Group, :count)
+      end
+    end
+
+    context 'when logged in as manager' do
+      let(:manager) { create(:user, :manager) }
+
+      before { sign_in manager }
+
+      it 'denies access and redirects to customer dashboard' do
+        delete dashboard_group_path(group)
+        expect(response).to redirect_to(dashboard_customer_path)
+      end
+
+      it 'does not delete the group' do
+        expect do
+          delete dashboard_group_path(group)
+        end.not_to change(Group, :count)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'deletes the group' do
+        expect do
+          delete dashboard_group_path(group)
+        end.to change(Group, :count).by(-1)
+      end
+
+      it 'redirects to admin dashboard' do
+        delete dashboard_group_path(group)
+        expect(response).to redirect_to(dashboard_admin_path)
+      end
+
+      it 'sets a flash notice on success' do
+        delete dashboard_group_path(group)
+        expect(flash[:notice]).to be_present
+      end
+
+      it 'cascade-deletes associated memberships' do
+        create(:group_membership, group: group, user: create(:user))
+        expect do
+          delete dashboard_group_path(group)
+        end.to change(GroupMembership, :count).by(-1)
+      end
+
+      it 'cascade-deletes associated charter' do
+        create(:charter, group: group, solo: false)
+        expect do
+          delete dashboard_group_path(group)
+        end.to change(Charter, :count).by(-1)
+      end
+    end
+  end
+
   describe 'GET /dashboard/groups/join/:token' do
     let(:group) { create(:group, owner: customer) }
     let(:joiner) { create(:user, :customer) }
