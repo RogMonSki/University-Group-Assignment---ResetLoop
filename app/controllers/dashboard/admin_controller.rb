@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module Dashboard
-  # Handles the admin dashboard view and interest journey tracking.
   class AdminController < ApplicationController
     before_action :authenticate_user!
 
@@ -20,13 +19,16 @@ module Dashboard
 
     def load_dashboard_data
       @users = User.all
-      # TODO: Load registrations when model is implemented
       @pending_faqs = Faq.where(visible: false).order(:id)
       @visible_faqs = Faq.where(visible: true).order(:id)
       @reviews = Review.where(priority: 0).order(created_at: :desc)
       @featured_reviews = Review.where.not(priority: 0).order(priority: :asc)
       @interests = Interest.order(created_at: :desc)
       @personal_charters = Charter.where(solo: true).includes(:user).order(created_at: :desc)
+      load_groups
+    end
+
+    def load_groups
       @groups = Group.includes(:owner).order(created_at: :desc)
     end
 

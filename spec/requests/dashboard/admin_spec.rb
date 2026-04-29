@@ -115,11 +115,11 @@ RSpec.describe 'Admin Dashboard' do
 
       it 'contains the groups section' do
         get dashboard_admin_path
-        expect(response.body).to include('bi-people-fill')
+        expect(response.body).to include('Groups')
       end
 
       it 'loads and displays groups' do
-        group = create(:group, name: 'Admin Test Group', owner: customer)
+        create(:group, name: 'Admin Test Group', owner: customer)
 
         get dashboard_admin_path
 
