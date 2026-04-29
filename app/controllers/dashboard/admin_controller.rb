@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Dashboard
+  # Handles the admin dashboard view and interest journey tracking.
   class AdminController < ApplicationController
     before_action :authenticate_user!
 
