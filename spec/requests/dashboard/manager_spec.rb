@@ -100,6 +100,50 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('Check-Ins by Timeframe')
       end
 
+      context 'when viewing Group Metrics' do
+        before do
+          owner_a = create(:user, :customer)
+          owner_b = create(:user, :customer)
+
+          create(:group, owner: owner_a, user_count: 1)
+          create(:group, owner: owner_a, user_count: 3)
+          create(:group, owner: owner_b, user_count: 7)
+          create(:group, owner: owner_b, user_count: 15)
+        end
+
+        it 'shows the total groups card', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          # 4 groups from outer charter creations + 4 created here = 8 total
+          # 4 unique owners from charter groups + 2 created here = 6 unique owners
+          expect(body).to include('Total Groups')
+          expect(body).to include('8')
+          expect(body).to include('6 unique owners')
+        end
+
+        it 'shows the groups over time section' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('Groups Created Over Time')
+          expect(body).to include('Weekly')
+          expect(body).to include('Monthly')
+          expect(body).to include('Chartkick')
+        end
+
+        it 'shows the groups by size breakdown', :aggregate_failures do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('Groups by Size')
+          expect(body).to include('Solo (1 member)')
+          expect(body).to include('Small (2–5 members)')
+          expect(body).to include('Medium (6–10 members)')
+          expect(body).to include('Large (11+ members)')
+        end
+      end
+
       context 'when viewing Check-In Statistics' do
         let(:customer) { create(:user, :customer) }
 
