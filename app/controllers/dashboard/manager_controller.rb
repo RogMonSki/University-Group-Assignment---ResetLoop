@@ -80,7 +80,11 @@ module Dashboard
       @groups_by_week = Group.group_by_week(:created_at).count
       @groups_by_month = Group.group_by_month(:created_at).count
 
-      @groups_by_size = {
+      @groups_by_size = group_size_distribution
+    end
+
+    def group_size_distribution
+      {
         solo: Group.where(user_count: 1).count,
         small: Group.where(user_count: 2..5).count,
         medium: Group.where(user_count: 6..10).count,
