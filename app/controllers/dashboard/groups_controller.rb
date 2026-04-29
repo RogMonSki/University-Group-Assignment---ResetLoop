@@ -3,8 +3,10 @@
 module Dashboard
   # Manages groups: creation, dashboard, invite links, and member management.
   class GroupsController < ApplicationController
+    include GroupWarnings
+
     before_action :authenticate_user!
-    before_action :set_group, only: %i[show invite regenerate_invite remove_member destroy]
+    before_action :set_group, only: %i[show invite regenerate_invite remove_member destroy warn_member]
     before_action :require_group_leader!, only: %i[invite regenerate_invite remove_member]
 
     def index
@@ -68,6 +70,17 @@ module Dashboard
       authorize! :destroy, @group
       @group.destroy
       redirect_to dashboard_admin_path, notice: 'Group was successfully deleted.'
+    end
+
+    def warn_member
+      authorize! :manage, @group
+      user = User.find(params[:user_id])
+
+      if user == @group.owner
+        warn_leader(@group)
+      else
+        warn_regular_member(@group, user)
+      end
     end
 
     private

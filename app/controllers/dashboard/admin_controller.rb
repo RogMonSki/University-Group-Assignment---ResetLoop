@@ -30,7 +30,7 @@ module Dashboard
     end
 
     def load_groups
-      @groups = Group.includes(:owner).order(created_at: :desc)
+      @groups = Group.includes(:owner, :group_memberships, :members).order(created_at: :desc)
     end
 
     def load_check_ins

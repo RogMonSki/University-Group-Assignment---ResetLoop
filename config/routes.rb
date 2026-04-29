@@ -30,6 +30,7 @@ Rails.application.routes.draw do
         get :invite
         patch :regenerate_invite
         delete :remove_member
+        post :warn_member
       end
       collection do
         get 'join/:token', to: 'groups#join', as: :join

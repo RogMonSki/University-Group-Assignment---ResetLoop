@@ -4,13 +4,14 @@
 #
 # Table name: groups
 #
-#  id           :bigint           not null, primary key
-#  invite_token :string
-#  name         :string           not null
-#  user_count   :integer          default(1), not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  owner_id     :bigint           not null
+#  id                    :bigint           not null, primary key
+#  invite_token          :string
+#  leader_warnings_count :integer          default(0), not null
+#  name                  :string           not null
+#  user_count            :integer          default(1), not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  owner_id              :bigint           not null
 #
 # Indexes
 #

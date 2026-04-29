@@ -116,6 +116,17 @@ RSpec.describe 'Admin Dashboard', :js do
           expect(page).to have_button('Delete', count: 2)
         end
       end
+
+      it 'displays View Members buttons for each group' do
+        within('.card', text: 'Groups') do
+          expect(page).to have_button('View Members', count: 2)
+        end
+      end
+
+      it 'opens the members modal when View Members is clicked' do
+        click_button('View Members', match: :first)
+        expect(page).to have_css('#group-members-modal.show')
+      end
     end
   end
 

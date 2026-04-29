@@ -135,6 +135,19 @@ RSpec.describe 'Admin Dashboard' do
 
         expect(response.body).not_to include('Deleted Group')
       end
+
+      it 'renders the group members modal markup' do
+        get dashboard_admin_path
+        expect(response.body).to include('group-members-modal')
+      end
+
+      it 'renders View Members buttons for groups' do
+        create(:group, name: 'Test Group', owner: customer)
+
+        get dashboard_admin_path
+
+        expect(response.body).to include('View Members')
+      end
     end
   end
 

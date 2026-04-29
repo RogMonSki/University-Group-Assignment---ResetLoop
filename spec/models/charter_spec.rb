@@ -1,5 +1,27 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: charters
+#
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  solo       :boolean          default(FALSE), not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  group_id   :bigint
+#  user_id    :bigint
+#
+# Indexes
+#
+#  index_charters_on_group_id  (group_id)
+#  index_charters_on_user_id   (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (group_id => groups.id)
+#  fk_rails_...  (user_id => users.id)
+#
 require 'rails_helper'
 
 RSpec.describe Charter do
