@@ -3,7 +3,6 @@ import { Controller } from "@hotwired/stimulus"
 export default class CharterFormController extends Controller {
   static targets = [
     "form",
-    "groupNameField",
     "goalsContainer",
     "goalField",
     "goalTemplate",
@@ -20,17 +19,6 @@ export default class CharterFormController extends Controller {
     this.goalIndex = this.goalFieldTargets.length
     this.updateGoalCount()
     this.updateAddButtonState()
-  }
-
-  toggleCharterType(event) {
-    const isGroup = event.target.value === 'group'
-    this.groupNameFieldTarget.style.display = isGroup ? '' : 'none'
-
-    // Clear group name if switching to solo
-    if (!isGroup) {
-      const nameInput = this.groupNameFieldTarget.querySelector('input')
-      if (nameInput) nameInput.value = ''
-    }
   }
 
   addGoal(event) {

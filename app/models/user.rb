@@ -60,6 +60,13 @@ class User < ApplicationRecord
            dependent: :nullify
 
   has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
+  has_one :solo_charter, -> { where(solo: true) },
+          class_name: 'Charter',
+          foreign_key: 'user_id',
+          dependent: :destroy,
+          inverse_of: :user
+  has_many :group_memberships, dependent: :destroy
+  has_many :joined_groups, through: :group_memberships, source: :group
 
   has_many :reviews, dependent: :destroy
   has_many :check_ins, dependent: :destroy
@@ -86,15 +93,15 @@ class User < ApplicationRecord
   end
 
   def has_solo_charter? # rubocop:disable Naming/PredicatePrefix
-    owned_groups.any?(&:solo_charter?)
+    solo_charter.present?
   end
 
-  def solo_charter
-    owned_groups.find(&:solo_charter?)
+  def all_groups
+    (owned_groups.to_a + joined_groups.to_a).uniq
   end
 
-  def has_group_charters? # rubocop:disable Naming/PredicatePrefix
-    owned_groups.any? { |g| !g.solo_charter? }
+  def all_charters
+    ([solo_charter] + all_groups.map(&:charter)).compact
   end
 
   def create_default_subscription

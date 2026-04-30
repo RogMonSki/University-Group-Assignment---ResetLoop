@@ -6,54 +6,18 @@
         Charter Details
 
     .card-body
-      - unless charter.persisted?
-        -# Charter Type Selection (only shown on create)
-        .mb-4
-          %label.form-label.fw-semibold Charter Type
-          .btn-group.d-flex{ role: 'group' }
-            = f.radio_button :charter_type, 'solo',
-                             class: 'btn-check',
-                             id: 'charter_type_solo',
-                             checked: !@has_solo_charter,
-                             disabled: @has_solo_charter,
-                             data: { action: 'change->charter-form#toggleCharterType' }
-            %label.btn.btn-outline-amber{ for: 'charter_type_solo' }
-              %i.bi-person.me-2
-              Solo Charter
-
-            = f.radio_button :charter_type, 'group',
-                             class: 'btn-check',
-                             id: 'charter_type_group',
-                             checked: @has_solo_charter,
-                             data: { action: 'change->charter-form#toggleCharterType' }
-            %label.btn.btn-outline-amber{ for: 'charter_type_group' }
-              %i.bi-people.me-2
-              Group Charter
-
-          - if @has_solo_charter
-            .alert.alert-warning.mt-2.d-flex.align-items-center
-              %i.bi-exclamation-triangle.me-2
-              You already have a solo charter. You can create additional group charters.
-
-        -# Group Name (conditional - hidden for solo, shown for group)
-        .mb-4{ data: { 'charter-form-target': 'groupNameField' }, style: @has_solo_charter ? '' : 'display: none;' }
-          = f.label :name, 'Charter Name', class: 'form-label'
-          = f.text_field :name, class: 'form-control',
-                         placeholder: 'e.g. Study Group, Fitness Team'
-
-      -# Show charter name field for editing group charters OR if an admin is editing
-      - if charter.persisted? && (!charter.solo_charter? || current_user.admin?)
+      -# Show charter name field for editing (admin only for solo charters)
+      - if charter.persisted? && (!charter.solo? || current_user.admin?)
         .mb-4
           = f.label :name, 'Charter Name', class: 'form-label'
           = f.text_field :name, class: 'form-control',
                            placeholder: 'e.g. Study Group, Fitness Team'
-          
+
           -# Show a warning to admins if they are overriding an auto-generated name
-          - if current_user.admin? && charter.solo_charter?
+          - if current_user.admin? && charter.solo?
             .form-text.text-warning.mt-1
               %i.bi-exclamation-triangle-fill.me-1
               Admin Note: You are modifying an auto-generated personal charter name.
-
 
       %hr.my-4
 
@@ -63,12 +27,12 @@
           %i.bi-bullseye.me-2
           Goals
           %span.badge.bg-secondary.ms-2{ data: { 'charter-form-target': 'goalCount' } }
-            = charter.group_goals.reject(&:marked_for_destruction?).size
+            = charter.goals.reject(&:marked_for_destruction?).size
           %small.text-muted.ms-2 (max 20)
 
       -# Goals Container
       #goals-container{ data: { 'charter-form-target': 'goalsContainer' } }
-        = f.fields_for :group_goals do |goal_form|
+        = f.fields_for :goals do |goal_form|
           = render 'goal_fields', f: goal_form
 
       -# Add Goal Button
@@ -87,13 +51,13 @@
               .col-md-6
                 %label.form-label Goal Title
                 %input.form-control{ type: 'text',
-                                     name: 'group[group_goals_attributes][NEW_INDEX][title]',
+                                     name: 'charter[goals_attributes][NEW_INDEX][title]',
                                      placeholder: 'e.g. Complete project milestone',
                                      required: true }
               .col-md-6
                 %label.form-label Description (optional)
                 %input.form-control{ type: 'text',
-                                     name: 'group[group_goals_attributes][NEW_INDEX][description]',
+                                     name: 'charter[goals_attributes][NEW_INDEX][description]',
                                      placeholder: 'Add details...' }
             .row.mt-2
               .col-12.text-end

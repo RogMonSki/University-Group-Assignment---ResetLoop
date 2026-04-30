@@ -15,6 +15,7 @@ module Dashboard
       load_pricing_stats
       load_registration_stats
       load_subscription_stats
+      load_group_stats
       load_check_in_stats
       load_charter_stats
     end
@@ -71,12 +72,32 @@ module Dashboard
       @active_customers_count = User.active_customers.count
     end
 
+    def load_group_stats
+      @total_groups = Group.count
+      @avg_group_size = Group.average(:user_count)&.round(1) || 0.0
+      @unique_group_owners = Group.select(:owner_id).distinct.count
+
+      @groups_by_week = Group.group_by_week(:created_at).count
+      @groups_by_month = Group.group_by_month(:created_at).count
+
+      @groups_by_size = group_size_distribution
+    end
+
+    def group_size_distribution
+      {
+        solo: Group.where(user_count: 1).count,
+        small: Group.where(user_count: 2..5).count,
+        medium: Group.where(user_count: 6..10).count,
+        large: Group.where('user_count > ?', 10).count
+      }
+    end
+
     def load_charter_stats
-      @total_charters = Group.count
+      @total_charters = Charter.count
 
       # Utilizing the groupdate gem for easy timeframe aggregations
-      @charters_by_week = Group.group_by_week(:created_at).count
-      @charters_by_month = Group.group_by_month(:created_at).count
+      @charters_by_week = Charter.group_by_week(:created_at).count
+      @charters_by_month = Charter.group_by_month(:created_at).count
     end
   end
 end

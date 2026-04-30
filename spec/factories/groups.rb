@@ -4,16 +4,19 @@
 #
 # Table name: groups
 #
-#  id         :bigint           not null, primary key
-#  name       :string
-#  user_count :integer
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  owner_id   :bigint
+#  id                    :bigint           not null, primary key
+#  invite_token          :string
+#  leader_warnings_count :integer          default(0), not null
+#  name                  :string           not null
+#  user_count            :integer          default(1), not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  owner_id              :bigint           not null
 #
 # Indexes
 #
-#  index_groups_on_owner_id  (owner_id)
+#  index_groups_on_invite_token  (invite_token) UNIQUE
+#  index_groups_on_owner_id      (owner_id)
 #
 # Foreign Keys
 #
@@ -22,27 +25,30 @@
 FactoryBot.define do
   factory :group do
     sequence(:name) { |n| "Group #{n}" }
-    user_count { 1 }
     association :owner, factory: :user
 
-    trait :charter do
+    trait :with_charter do
+      after(:create) do |group|
+        create(:charter, group: group, solo: false)
+      end
+    end
+
+    trait :with_members do
       transient do
-        goals_count { 1 }
+        members_count { 2 }
       end
 
       after(:create) do |group, evaluator|
-        create_list(:goal, evaluator.goals_count, owner: group)
+        evaluator.members_count.times do
+          user = create(:user)
+          create(:group_membership, group: group, user: user)
+        end
       end
     end
+  end
 
-    trait :solo_charter do
-      name { "#{owner.name}'s Charter" }
-    end
-
-    trait :max_goals do
-      after(:create) do |group|
-        create_list(:goal, Group::MAX_GOALS, owner: group)
-      end
-    end
+  factory :group_membership do
+    association :group
+    association :user
   end
 end

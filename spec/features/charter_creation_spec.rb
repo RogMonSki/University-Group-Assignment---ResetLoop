@@ -2,32 +2,42 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Charter Creation', :js do
+RSpec.describe 'Charter and Group Creation', :js do
   let(:customer) { create(:user, :customer, name: 'Test User') }
 
-  before do
-    login_as(customer, scope: :user)
-  end
+  before { login_as(customer, scope: :user) }
 
-  describe 'accessing charter creation from dashboard' do
-    it 'displays Create Charter button on customer dashboard' do
+  describe 'customer dashboard buttons' do
+    it 'shows Create Charter button when user has no solo charter' do
       visit dashboard_customer_path
       expect(page).to have_link('Create Charter')
     end
 
-    it 'navigates to charter form when clicking Create Charter' do
+    it 'does not show Create Charter when solo charter exists' do
+      create(:charter, :solo, user: customer)
       visit dashboard_customer_path
-      click_link 'Create Charter'
-      expect(page).to have_content('Create Your Charter')
+      expect(page).not_to have_link('Create Charter')
+    end
+
+    it 'shows Create Group button when user has no groups' do
+      visit dashboard_customer_path
+      expect(page).to have_link('Create Group')
+    end
+
+    it 'shows My Groups button when user belongs to a group' do
+      create(:group, owner: customer)
+      visit dashboard_customer_path
+      expect(page).to have_link('My Groups')
+      expect(page).not_to have_link('Create Group')
     end
   end
 
-  describe 'charter form elements' do
+  describe 'creating a solo charter' do
     before { visit new_dashboard_charter_path }
 
-    it 'displays charter type selection' do
-      expect(page).to have_content('Solo Charter')
-      expect(page).to have_content('Group Charter')
+    it 'shows no charter type selector' do
+      expect(page).not_to have_content('Solo Charter')
+      expect(page).not_to have_content('Group Charter')
     end
 
     it 'starts with at least one goal field' do
@@ -37,27 +47,74 @@ RSpec.describe 'Charter Creation', :js do
     it 'displays Add Goal button' do
       expect(page).to have_button('Add Goal')
     end
+
+    it 'successfully creates a solo charter with goals' do
+      within(first('.goal-fields')) do
+        fill_in 'Goal Title', with: 'Learn Ruby on Rails'
+        fill_in 'Description (optional)', with: 'Complete tutorials'
+      end
+
+      click_button 'Create Charter'
+
+      expect(page).to have_content('Charter created successfully')
+      expect(Charter.last.name).to eq("Test User's Charter")
+      expect(Charter.last.solo).to be true
+    end
   end
 
-  describe 'charter type toggle', :js do
-    before { visit new_dashboard_charter_path }
+  describe 'creating a group' do
+    before { visit new_dashboard_group_path }
 
-    it 'hides group name field by default (solo selected)' do
-      # Solo is checked by default, so group name should be hidden
-      expect(page).to have_css('[data-charter-form-target="groupNameField"]', visible: :hidden)
+    it 'shows group name field' do
+      expect(page).to have_field('Group Name')
     end
 
-    it 'shows group name field when Group Charter is selected' do
-      choose 'Group Charter'
-      expect(page).to have_css('[data-charter-form-target="groupNameField"]', visible: :visible)
+    it 'successfully creates a group' do
+      fill_in 'Group Name', with: 'Study Squad'
+      click_button 'Create Group'
+
+      expect(page).to have_content('Group created successfully')
+      expect(Group.last.name).to eq('Study Squad')
+      expect(Group.last.owner).to eq(customer)
     end
 
-    it 'hides group name field when switching back to Solo Charter' do
-      choose 'Group Charter'
-      expect(page).to have_css('[data-charter-form-target="groupNameField"]', visible: :visible)
+    it 'shows the group dashboard after creation' do
+      fill_in 'Group Name', with: 'My Team'
+      click_button 'Create Group'
 
-      choose 'Solo Charter'
-      expect(page).to have_css('[data-charter-form-target="groupNameField"]', visible: :hidden)
+      expect(page).to have_content('My Team')
+      expect(page).to have_link('Create Group Charter')
+    end
+  end
+
+  describe 'creating a group charter' do
+    let!(:group) { create(:group, owner: customer) }
+
+    before { visit dashboard_group_path(group) }
+
+    it 'shows Create Group Charter button for the leader' do
+      expect(page).to have_link('Create Group Charter')
+    end
+
+    it 'navigates to group charter creation' do
+      click_link 'Create Group Charter'
+      expect(page).to have_content('Create Group Charter')
+    end
+
+    it 'successfully creates a group charter' do
+      click_link 'Create Group Charter'
+      fill_in 'Charter Name', with: 'Q2 Goals'
+
+      within(first('.goal-fields')) do
+        fill_in 'Goal Title', with: 'Team goal 1'
+      end
+
+      click_button 'Create Charter'
+
+      expect(page).to have_content('Group charter created successfully')
+      expect(Charter.last.name).to eq('Q2 Goals')
+      expect(Charter.last.solo).to be false
+      expect(Charter.last.group).to eq(group)
     end
   end
 
@@ -85,129 +142,44 @@ RSpec.describe 'Charter Creation', :js do
 
       expect(all('.goal-fields').count).to eq(1)
     end
+  end
 
-    it 'does not show Remove button on first goal' do
-      within(first('.goal-fields')) do
-        expect(page).not_to have_button('Remove')
-      end
+  describe 'invite link flow' do
+    let!(:group) { create(:group, owner: customer) }
+    let(:other_user) { create(:user, :customer, name: 'Joining User') }
+
+    it 'joins a group via invite link when already logged in' do
+      login_as(other_user, scope: :user)
+      visit join_dashboard_groups_path(token: group.invite_token)
+
+      expect(page).to have_content("You have joined #{group.name}")
+      expect(group.reload.members).to include(other_user)
+    end
+
+    it 'shows the group dashboard after joining' do
+      login_as(other_user, scope: :user)
+      visit join_dashboard_groups_path(token: group.invite_token)
+
+      expect(page).to have_content(group.name)
+    end
+
+    it 'shows alert for invalid invite token' do
+      visit join_dashboard_groups_path(token: 'invalid-token')
+      expect(page).to have_content('Invalid or expired invite link')
     end
   end
 
-  describe 'creating a solo charter', :js do
-    before { visit new_dashboard_charter_path }
-
-    it 'successfully creates a solo charter with goals' do
-      choose 'Solo Charter'
-
-      within(first('.goal-fields')) do
-        fill_in 'Goal Title', with: 'Learn Ruby on Rails'
-        fill_in 'Description (optional)', with: 'Complete tutorials'
-      end
-
-      click_button 'Add Goal'
-
-      # For dynamically added fields, use CSS selector instead of label
-      within(all('.goal-fields').last) do
-        find('input[name*="[title]"]').set('Build a side project')
-      end
-
-      click_button 'Create Charter'
-
-      expect(page).to have_content('Charter created successfully')
-      expect(Group.last.group_goals.count).to eq(2)
-      expect(Group.last.name).to eq("Test User's Charter")
-    end
-  end
-
-  describe 'creating a group charter', :js do
-    before { visit new_dashboard_charter_path }
-
-    it 'successfully creates a group charter with name and goals' do
-      choose 'Group Charter'
-
-      # Wait for the field to become visible
-      expect(page).to have_css('[data-charter-form-target="groupNameField"]', visible: :visible)
-
-      # Use CSS selector for better reliability
-      find('[data-charter-form-target="groupNameField"] input').set('Study Group Charter')
-
-      within(first('.goal-fields')) do
-        fill_in 'Goal Title', with: 'Weekly study sessions'
-      end
-
-      click_button 'Create Charter'
-
-      expect(page).to have_content('Charter created successfully')
-      charter = Group.last
-      expect(charter.name).to eq('Study Group Charter')
-    end
-  end
-
-  describe 'solo charter limit', :js do
-    before do
-      create(:group, :solo_charter, :charter, owner: customer)
-    end
-
-    it 'shows warning when user already has a solo charter' do
-      visit new_dashboard_charter_path
-      expect(page).to have_content('You already have a solo charter')
-    end
-
-    it 'disables solo charter radio button' do
-      visit new_dashboard_charter_path
-      expect(page).to have_field('charter_type_solo', disabled: true)
-    end
-
-    it 'pre-selects group charter type' do
-      visit new_dashboard_charter_path
-      expect(page).to have_checked_field('charter_type_group')
-    end
-
-    it 'still allows creating a group charter' do
-      visit new_dashboard_charter_path
-
-      find('[data-charter-form-target="groupNameField"] input').set('New Group')
-
-      within(first('.goal-fields')) do
-        fill_in 'Goal Title', with: 'Group goal'
-      end
-
-      click_button 'Create Charter'
-      expect(page).to have_content('Charter created successfully')
-    end
-  end
-
-  describe 'dashboard charter display' do
-    it 'shows solo charter card on dashboard when one exists' do
-      charter = create(:group, :solo_charter, :charter, owner: customer, goals_count: 3)
+  describe 'solo charter on dashboard' do
+    it 'shows solo charter card when one exists' do
+      charter = create(:charter, :solo, :with_goals, user: customer, goals_count: 3)
       visit dashboard_customer_path
-      expect(page).to have_content(charter.display_name)
+      expect(page).to have_content(charter.name)
       expect(page).to have_link('View Details')
     end
 
     it 'does not show solo charter card when none exists' do
       visit dashboard_customer_path
-      expect(page).not_to have_content('View Details')
-    end
-
-    it 'shows View Group Charters button when group charters exist' do
-      create(:group, owner: customer, name: 'Study Group')
-      visit dashboard_customer_path
-      expect(page).to have_link('View Group Charters')
-    end
-
-    it 'does not show View Group Charters button when no group charters exist' do
-      visit dashboard_customer_path
-      expect(page).not_to have_link('View Group Charters')
-    end
-  end
-
-  describe 'form navigation' do
-    before { visit new_dashboard_charter_path }
-
-    it 'can cancel and return to customer dashboard' do
-      click_link 'Cancel'
-      expect(page).to have_current_path(dashboard_customer_path)
+      expect(page).not_to have_link('View Details')
     end
   end
 end

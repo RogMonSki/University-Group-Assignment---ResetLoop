@@ -13,20 +13,37 @@ module Dashboard
 
         respond_to do |format|
           format.turbo_stream { render_turbo_stream }
-          format.html { redirect_to dashboard_charter_path(@charter) }
+          format.html { redirect_to redirect_path_for_charter }
         end
       end
 
       private
 
       def set_charter_and_goal
-        @charter = Group.find(params[:charter_id])
+        @charter = Charter.find(params[:charter_id])
 
-        unless @charter.owner == current_user || current_user.admin?
+        unless authorized_for_charter?
           redirect_to dashboard_customer_path, alert: 'You are not authorized to modify this goal.'
           return
         end
-        @goal = @charter.group_goals.find(params[:id])
+
+        @goal = @charter.goals.find(params[:id])
+      end
+
+      def authorized_for_charter?
+        return true if current_user.admin?
+        return true if @charter.solo? && @charter.user == current_user
+        return true if !@charter.solo? && @charter.group&.member?(current_user)
+
+        false
+      end
+
+      def redirect_path_for_charter
+        if @charter.solo?
+          dashboard_charter_path(@charter)
+        else
+          dashboard_group_group_charter_path(@charter.group)
+        end
       end
 
       def render_turbo_stream

@@ -16,7 +16,7 @@
             - @personal_charters.each do |charter|
               %tr
                 %td.align-middle= charter.name
-                %td.align-middle= charter.owner&.name || charter.owner&.email || 'Unknown'
+                %td.align-middle= charter.user&.name || charter.user&.email || 'Unknown'
                 %td.align-middle= charter.created_at.strftime('%b %d, %Y')
                 %td.text-end
                   .btn-group

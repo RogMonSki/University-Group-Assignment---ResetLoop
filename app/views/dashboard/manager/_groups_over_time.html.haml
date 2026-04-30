@@ -1,0 +1,18 @@
+.card.h-100.shadow-sm
+  .card-body
+    %h5.card-title.text-muted.mb-3 Groups Created Over Time
+
+    -# Bootstrap Tabs for toggling timeframes
+    %ul.nav.nav-tabs#groupTimeTabs{ role: "tablist" }
+      %li.nav-item{ role: "presentation" }
+        %button#group-weekly-tab.nav-link.active{ "data-bs-toggle" => "tab", "data-bs-target" => "#group-weekly", type: "button", role: "tab" } Weekly
+      %li.nav-item{ role: "presentation" }
+        %button#group-monthly-tab.nav-link{ "data-bs-toggle" => "tab", "data-bs-target" => "#group-monthly", type: "button", role: "tab" } Monthly
+
+    -# Chartkick rendering within tab panes
+    .tab-content.pt-3
+      #group-weekly.tab-pane.fade.show.active{ role: "tabpanel" }
+        = line_chart by_week, xtitle: "Week", ytitle: "Groups", empty: "No data available"
+
+      #group-monthly.tab-pane.fade{ role: "tabpanel" }
+        = line_chart by_month, xtitle: "Month", ytitle: "Groups", empty: "No data available"

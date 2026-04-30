@@ -23,8 +23,8 @@ FactoryBot.define do
     description { 'Goal description' }
     status { false }
 
-    trait :for_group do
-      association :owner, factory: :group
+    trait :for_charter do
+      association :owner, factory: :charter
     end
 
     trait :completed do

@@ -9,7 +9,7 @@ import { addReviewModalListener } from "./landing/reviews";
 import { openAdminReviewModal } from "./landing/reviews";
 import { featureTracking } from "./landing/features"
 import { initCheckIn } from "./dashboard/check_in"
-import { initAdminCheckIns } from "./dashboard/admin"
+import { initAdminCheckIns, initAdminGroups } from "./dashboard/admin"
 import "chartkick/chart.js"
 
 Rails.start();
@@ -29,6 +29,7 @@ document.addEventListener("turbo:load", () => {
   openAdminReviewModal();
   initCheckIn();
   initAdminCheckIns();
+  initAdminGroups();
 
   const flaggedModal = document.getElementById('flagged-check-ins-modal');
   if (flaggedModal) new Modal(flaggedModal).show();

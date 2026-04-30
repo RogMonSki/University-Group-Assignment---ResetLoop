@@ -9,7 +9,7 @@ module Dashboard
     def show
       authorize! :show, :customer_dashboard
       @solo_charter = current_user.solo_charter
-      @has_group_charters = current_user.has_group_charters?
+      @user_groups = current_user.all_groups
       @check_ins = current_user.check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
       @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
     end
