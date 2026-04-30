@@ -1,0 +1,56 @@
+.card.shadow-sm
+  .card-header.bg-white.d-flex.justify-content-between.align-items-center
+    %h2.h5.mb-0
+      %i.bi-people-fill.me-2
+      Groups
+    %span.badge.bg-primary.rounded-pill= @groups.count
+  .card-body.p-0
+    .table-responsive
+      %table.table.table-hover.mb-0
+        %thead.table-light
+          %tr
+            %th Name
+            %th Leader
+            %th Members
+            %th.text-end Actions
+        %tbody
+          - if @groups.any?
+            - @groups.each do |group|
+              - members_data = group.group_memberships.map do |m|
+                - { id: m.user_id, name: m.user.name.presence || m.user.email, warnings_count: m.warnings_count }
+              - leader_data = { id: group.owner_id, name: group.owner&.name.presence || group.owner&.email || 'Unknown', warnings_count: group.leader_warnings_count, is_leader: true }
+              %tr
+                %td.align-middle= group.name
+                %td.align-middle= group.owner&.name.presence || group.owner&.email || 'Unknown'
+                %td.align-middle= group.user_count
+                %td.text-end
+                  %button.btn.btn-sm.btn-outline-secondary.me-1{ type: 'button',
+                    data: { bs_toggle: 'modal', bs_target: '#group-members-modal',
+                            group_id: group.id,
+                            group_name: group.name,
+                            warn_url: warn_member_dashboard_group_path(group),
+                            leader: leader_data.to_json,
+                            members: members_data.to_json } }
+                    %i.bi.bi-people.me-1
+                    View Members
+                  = button_to 'Delete', dashboard_group_path(group), method: :delete,
+                      form: { class: 'd-inline-block' },
+                      data: { turbo_confirm: "Are you sure you want to delete #{group.name}?" },
+                      class: 'btn btn-sm btn-outline-danger'
+          - else
+            %tr
+              %td.text-center.text-muted.py-4{colspan: 4} No groups found.
+
+.modal.fade#group-members-modal{ tabindex: '-1', aria_labelledby: 'group-members-modal-label', aria_hidden: 'true' }
+  .modal-dialog.modal-dialog-centered.modal-lg
+    .modal-content
+      .modal-header
+        %h5.modal-title#group-members-modal-label
+          %i.bi.bi-people.me-2
+          Members of
+          %span#modal-group-name
+        %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria_label: 'Close' }
+      .modal-body
+        .list-group#modal-members-list
+      .modal-footer
+        %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } } Close

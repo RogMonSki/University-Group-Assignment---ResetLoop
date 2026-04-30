@@ -127,6 +127,36 @@ RSpec.describe 'Manager Dashboard', :js do
     end
   end
 
+  describe 'group metrics section' do
+    before do
+      owner = create(:user, :customer)
+      create(:group, owner: owner, user_count: 1)
+      create(:group, owner: owner, user_count: 5)
+
+      visit dashboard_manager_path
+    end
+
+    it 'displays the group metrics section with icon' do
+      within('.manager-dashboard') do
+        expect(page).to have_css('.bi-people-fill')
+      end
+    end
+
+    it 'displays the total groups card' do
+      within('.manager-dashboard') do
+        expect(page).to have_content('Total Groups')
+        expect(page).to have_content('2')
+      end
+    end
+
+    it 'displays the groups by size card' do
+      within('.manager-dashboard') do
+        expect(page).to have_content('Groups by Size')
+        expect(page).to have_css('.group-size-row', minimum: 1)
+      end
+    end
+  end
+
   describe 'check-in metrics section' do
     before do
       customer = create(:user, :customer)

@@ -112,6 +112,42 @@ RSpec.describe 'Admin Dashboard' do
         expect(response.body).to include('John Doe&#39;s Charter')
         expect(response.body).not_to include('Fitness Fanatics')
       end
+
+      it 'contains the groups section' do
+        get dashboard_admin_path
+        expect(response.body).to include('Groups')
+      end
+
+      it 'loads and displays groups' do
+        create(:group, name: 'Admin Test Group', owner: customer)
+
+        get dashboard_admin_path
+
+        expect(response).to be_successful
+        expect(response.body).to include('Admin Test Group')
+      end
+
+      it 'does not show deleted groups' do
+        group = create(:group, name: 'Deleted Group', owner: customer)
+        group.destroy
+
+        get dashboard_admin_path
+
+        expect(response.body).not_to include('Deleted Group')
+      end
+
+      it 'renders the group members modal markup' do
+        get dashboard_admin_path
+        expect(response.body).to include('group-members-modal')
+      end
+
+      it 'renders View Members buttons for groups' do
+        create(:group, name: 'Test Group', owner: customer)
+
+        get dashboard_admin_path
+
+        expect(response.body).to include('View Members')
+      end
     end
   end
 

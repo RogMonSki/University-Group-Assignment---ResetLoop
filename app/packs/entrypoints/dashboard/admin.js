@@ -61,3 +61,89 @@ export function initAdminCheckIns() {
     }
   });
 }
+
+export function initAdminGroups() {
+  const modal = document.getElementById('group-members-modal');
+  if (!modal) return;
+
+  modal.addEventListener('show.bs.modal', (event) => {
+    const btn = event.relatedTarget;
+    if (!btn) return;
+
+    const groupName = btn.dataset.groupName;
+    const warnUrl = btn.dataset.warnUrl;
+    const leader = JSON.parse(btn.dataset.leader || '{}');
+    const members = JSON.parse(btn.dataset.members || '[]');
+    const warningsThreshold = 1;
+
+    modal.querySelector('#modal-group-name').textContent = groupName || 'Group';
+
+    const list = modal.querySelector('#modal-members-list');
+    list.replaceChildren();
+
+    function buildMemberRow(member, isLeader) {
+      const item = document.createElement('div');
+      item.className = 'list-group-item d-flex justify-content-between align-items-center';
+
+      const info = document.createElement('div');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'fw-bold';
+      nameSpan.textContent = member.name || 'Unknown';
+      info.appendChild(nameSpan);
+
+      if (isLeader) {
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-primary ms-2';
+        badge.textContent = 'Leader';
+        info.appendChild(badge);
+      }
+
+      const warningsSmall = document.createElement('small');
+      warningsSmall.className = 'text-muted d-block';
+      warningsSmall.textContent = `Warnings: ${member.warnings_count || 0}`;
+      info.appendChild(warningsSmall);
+
+      item.appendChild(info);
+
+      if ((member.warnings_count || 0) < warningsThreshold) {
+        const warnBtn = document.createElement('button');
+        warnBtn.className = 'btn btn-sm btn-outline-warning';
+        warnBtn.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i> Warn';
+        warnBtn.addEventListener('click', () => {
+          if (!confirm(`Are you sure you want to warn ${member.name}?`)) return;
+
+          fetch(warnUrl, {
+            method: 'POST',
+            headers: {
+              'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
+              'Content-Type': 'application/json',
+              'Accept': 'text/html'
+            },
+            body: JSON.stringify({ user_id: member.id })
+          })
+            .then((response) => {
+              if (response.redirected || response.ok) {
+                location.reload();
+              } else {
+                alert('Failed to issue warning. Please try again.');
+              }
+            })
+            .catch((error) => {
+              console.error('Warning failed:', error);
+              alert('Failed to issue warning. Please try again.');
+            });
+        });
+        item.appendChild(warnBtn);
+      }
+
+      return item;
+    }
+
+    list.appendChild(buildMemberRow(leader, true));
+
+    members.forEach((member) => {
+      list.appendChild(buildMemberRow(member, false));
+    });
+  });
+}

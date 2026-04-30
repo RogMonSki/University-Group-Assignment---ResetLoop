@@ -1,0 +1,34 @@
+- size_icons = { solo: 'bi-person', small: 'bi-people', medium: 'bi-people-fill', large: 'bi-building' }
+- size_labels = { solo: 'Solo (1 member)', small: 'Small (2–5 members)', medium: 'Medium (6–10 members)', large: 'Large (11+ members)' }
+
+.card.h-100
+  .card-header
+    %h5.mb-0
+      %i.bi-diagram-3.me-2
+      Groups by Size
+
+  .card-body
+    .text-center.text-muted.py-4
+      %i.bi-bar-chart-line.display-4.d-block.mb-2
+      %p.mb-2 Group Size Distribution
+      %small.text-muted
+        Breakdown of groups by member count.
+
+    .group-size-stats.mt-3
+      - size_labels.each do |key, label|
+        - count = groups_by_size[key] || 0
+        - icon = size_icons[key] || 'bi-check-circle'
+
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom.group-size-row
+          .group-size-type
+            %i.me-2{ class: icon }
+            = label
+          %span.fw-bold
+            = count
+            %span.text-muted.fw-normal.small groups
+
+  .card-footer.bg-transparent
+    .row.text-center
+      .col-12
+        %h6.mb-0= groups_by_size.values.sum
+        %small.text-muted Total Groups

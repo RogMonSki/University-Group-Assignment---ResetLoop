@@ -4,13 +4,14 @@
 #
 # Table name: groups
 #
-#  id           :bigint           not null, primary key
-#  invite_token :string
-#  name         :string           not null
-#  user_count   :integer          default(1), not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  owner_id     :bigint           not null
+#  id                    :bigint           not null, primary key
+#  invite_token          :string
+#  leader_warnings_count :integer          default(0), not null
+#  name                  :string           not null
+#  user_count            :integer          default(1), not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  owner_id              :bigint           not null
 #
 # Indexes
 #
@@ -98,6 +99,73 @@ RSpec.describe Group do
       old_token = group.invite_token
       group.regenerate_invite_token!
       expect(group.reload.invite_token).not_to eq(old_token)
+    end
+  end
+
+  describe 'WARNINGS_BEFORE_REMOVAL' do
+    it 'equals 1' do
+      expect(described_class::WARNINGS_BEFORE_REMOVAL).to eq(1)
+    end
+  end
+
+  describe '#warnings_count_for' do
+    let(:group) { create(:group, owner: user) }
+
+    it 'returns leader_warnings_count for the owner' do
+      group.update_column(:leader_warnings_count, 3)
+      expect(group.warnings_count_for(user)).to eq(3)
+    end
+
+    it 'returns membership warnings_count for a regular member' do
+      member = create(:user)
+      create(:group_membership, group: group, user: member, warnings_count: 2)
+      expect(group.warnings_count_for(member)).to eq(2)
+    end
+
+    it 'returns 0 for a non-member' do
+      outsider = create(:user)
+      expect(group.warnings_count_for(outsider)).to eq(0)
+    end
+  end
+
+  describe '#transfer_ownership!' do
+    let(:group) { create(:group, owner: user) }
+
+    it 'transfers ownership to the longest-tenured member' do
+      new_owner = create(:user)
+      create(:group_membership, group: group, user: new_owner, created_at: 1.day.ago)
+
+      group.transfer_ownership!
+
+      expect(group.reload.owner).to eq(new_owner)
+    end
+
+    it 'destroys the new owner\'s group_membership' do
+      new_owner = create(:user)
+      create(:group_membership, group: group, user: new_owner, created_at: 1.day.ago)
+
+      expect do
+        group.transfer_ownership!
+      end.to change(GroupMembership, :count).by(-1)
+
+      expect(GroupMembership.exists?(group: group, user: new_owner)).to be false
+    end
+
+    it 'does nothing when no members exist' do
+      expect do
+        group.transfer_ownership!
+      end.not_to change(group, :owner_id)
+    end
+
+    it 'chooses the earliest member when multiple exist' do
+      second_owner = create(:user)
+      third_owner = create(:user)
+      create(:group_membership, group: group, user: second_owner, created_at: 2.days.ago)
+      create(:group_membership, group: group, user: third_owner, created_at: 1.day.ago)
+
+      group.transfer_ownership!
+
+      expect(group.reload.owner).to eq(second_owner)
     end
   end
 end
