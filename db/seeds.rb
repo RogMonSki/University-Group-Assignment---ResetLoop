@@ -9,9 +9,9 @@
 #   Character.create(name: "Luke", movie: movies.first)
 
 Rails.logger.debug 'Clearing old data...'
-Review.delete_all
-Faq.delete_all
-User.delete_all
+Review.destroy_all
+Faq.destroy_all
+User.destroy_all
 Rails.logger.debug 'Old data cleared.'
 
 # Sample users for each role
