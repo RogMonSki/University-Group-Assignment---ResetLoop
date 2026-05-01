@@ -13,7 +13,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe PageVisit do
+RSpec.describe Analytics::PageVisit do
   let(:user) { create(:user, :customer) }
 
   describe 'associations' do

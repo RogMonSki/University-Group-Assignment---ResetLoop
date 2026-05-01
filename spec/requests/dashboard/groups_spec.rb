@@ -10,7 +10,7 @@ RSpec.describe 'Dashboard::Groups' do
   describe 'GET /dashboard/groups/new' do
     context 'when not logged in' do
       it 'redirects to login' do
-        get new_dashboard_group_path
+        get new_dashboard_customer_group_path
         expect(response).to redirect_to(new_user_session_path)
       end
     end
@@ -19,7 +19,7 @@ RSpec.describe 'Dashboard::Groups' do
       before { sign_in customer }
 
       it 'returns success' do
-        get new_dashboard_group_path
+        get new_dashboard_customer_group_path
         expect(response).to have_http_status(:success)
       end
     end
@@ -30,22 +30,22 @@ RSpec.describe 'Dashboard::Groups' do
 
     it 'creates a group with valid params' do
       expect do
-        post dashboard_groups_path, params: { group: { name: 'Study Squad' } }
-      end.to change(Group, :count).by(1)
+        post dashboard_customer_groups_path, params: { group: { name: 'Study Squad' } }
+      end.to change(Core::Group, :count).by(1)
     end
 
     it 'sets the current user as owner' do
-      post dashboard_groups_path, params: { group: { name: 'My Group' } }
-      expect(Group.last.owner).to eq(customer)
+      post dashboard_customer_groups_path, params: { group: { name: 'My Group' } }
+      expect(Core::Group.last.owner).to eq(customer)
     end
 
     it 'redirects to group dashboard on success' do
-      post dashboard_groups_path, params: { group: { name: 'My Group' } }
-      expect(response).to redirect_to(dashboard_group_path(Group.last))
+      post dashboard_customer_groups_path, params: { group: { name: 'My Group' } }
+      expect(response).to redirect_to(dashboard_customer_group_path(Core::Group.last))
     end
 
     it 'renders new with errors for invalid params' do
-      post dashboard_groups_path, params: { group: { name: '' } }
+      post dashboard_customer_groups_path, params: { group: { name: '' } }
       expect(response).to have_http_status(:unprocessable_content)
     end
   end
@@ -56,14 +56,14 @@ RSpec.describe 'Dashboard::Groups' do
     before { sign_in customer }
 
     it 'returns success for group member' do
-      get dashboard_group_path(group)
+      get dashboard_customer_group_path(group)
       expect(response).to have_http_status(:success)
     end
 
     it 'redirects non-members' do
       outsider = create(:user, :customer)
       sign_in outsider
-      get dashboard_group_path(group)
+      get dashboard_customer_group_path(group)
       expect(response).to redirect_to(dashboard_customer_path)
     end
   end
@@ -73,14 +73,14 @@ RSpec.describe 'Dashboard::Groups' do
 
     context 'when not logged in' do
       it 'redirects to login page' do
-        delete dashboard_group_path(group)
+        delete dashboard_customer_group_path(group)
         expect(response).to redirect_to(new_user_session_path)
       end
 
       it 'does not delete the group' do
         expect do
-          delete dashboard_group_path(group)
-        end.not_to change(Group, :count)
+          delete dashboard_customer_group_path(group)
+        end.not_to change(Core::Group, :count)
       end
     end
 
@@ -88,14 +88,14 @@ RSpec.describe 'Dashboard::Groups' do
       before { sign_in customer }
 
       it 'denies access and redirects to root' do
-        delete dashboard_group_path(group)
+        delete dashboard_customer_group_path(group)
         expect(response).to redirect_to(root_path)
       end
 
       it 'does not delete the group' do
         expect do
-          delete dashboard_group_path(group)
-        end.not_to change(Group, :count)
+          delete dashboard_customer_group_path(group)
+        end.not_to change(Core::Group, :count)
       end
     end
 
@@ -105,14 +105,14 @@ RSpec.describe 'Dashboard::Groups' do
       before { sign_in manager }
 
       it 'denies access and redirects to customer dashboard' do
-        delete dashboard_group_path(group)
+        delete dashboard_customer_group_path(group)
         expect(response).to redirect_to(dashboard_customer_path)
       end
 
       it 'does not delete the group' do
         expect do
-          delete dashboard_group_path(group)
-        end.not_to change(Group, :count)
+          delete dashboard_customer_group_path(group)
+        end.not_to change(Core::Group, :count)
       end
     end
 
@@ -123,31 +123,31 @@ RSpec.describe 'Dashboard::Groups' do
 
       it 'deletes the group' do
         expect do
-          delete dashboard_group_path(group)
-        end.to change(Group, :count).by(-1)
+          delete dashboard_customer_group_path(group)
+        end.to change(Core::Group, :count).by(-1)
       end
 
       it 'redirects to admin dashboard' do
-        delete dashboard_group_path(group)
+        delete dashboard_customer_group_path(group)
         expect(response).to redirect_to(dashboard_admin_path)
       end
 
       it 'sets a flash notice on success' do
-        delete dashboard_group_path(group)
+        delete dashboard_customer_group_path(group)
         expect(flash[:notice]).to be_present
       end
 
       it 'cascade-deletes associated memberships' do
         create(:group_membership, group: group, user: create(:user))
         expect do
-          delete dashboard_group_path(group)
-        end.to change(GroupMembership, :count).by(-1)
+          delete dashboard_customer_group_path(group)
+        end.to change(Core::GroupMembership, :count).by(-1)
       end
 
       it 'cascade-deletes associated charter' do
         create(:charter, group: group, solo: false)
         expect do
-          delete dashboard_group_path(group)
+          delete dashboard_customer_group_path(group)
         end.to change(Charter, :count).by(-1)
       end
     end
@@ -161,13 +161,13 @@ RSpec.describe 'Dashboard::Groups' do
       before { create(:group_membership, group: group, user: member) }
 
       it 'redirects to login page' do
-        post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+        post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         expect(response).to redirect_to(new_user_session_path)
       end
 
       it 'does not change warnings count' do
         expect do
-          post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         end.not_to(change { group.group_memberships.find_by(user: member)&.warnings_count })
       end
     end
@@ -179,13 +179,13 @@ RSpec.describe 'Dashboard::Groups' do
       end
 
       it 'denies access and redirects to root' do
-        post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+        post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         expect(response).to redirect_to(root_path)
       end
 
       it 'does not change warnings count' do
         expect do
-          post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         end.not_to(change { group.group_memberships.find_by(user: member)&.warnings_count })
       end
     end
@@ -199,13 +199,13 @@ RSpec.describe 'Dashboard::Groups' do
       end
 
       it 'denies access and redirects to customer dashboard' do
-        post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+        post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         expect(response).to redirect_to(dashboard_customer_path)
       end
 
       it 'does not change warnings count' do
         expect do
-          post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         end.not_to(change { group.group_memberships.find_by(user: member)&.warnings_count })
       end
     end
@@ -220,17 +220,17 @@ RSpec.describe 'Dashboard::Groups' do
 
         it 'removes the member when warnings reach threshold' do
           expect do
-            post warn_member_dashboard_group_path(group), params: { user_id: member.id }
-          end.to change(GroupMembership, :count).by(-1)
+            post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+          end.to change(Core::GroupMembership, :count).by(-1)
         end
 
         it 'redirects to admin dashboard' do
-          post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
           expect(response).to redirect_to(dashboard_admin_path)
         end
 
         it 'sets a flash notice' do
-          post warn_member_dashboard_group_path(group), params: { user_id: member.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
           expect(flash[:notice]).to be_present
         end
       end
@@ -240,12 +240,12 @@ RSpec.describe 'Dashboard::Groups' do
 
         it 'increments leader_warnings_count' do
           expect do
-            post warn_member_dashboard_group_path(group), params: { user_id: customer.id }
+            post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
           end.to change { group.reload.leader_warnings_count }.by(1)
         end
 
         it 'redirects to admin dashboard' do
-          post warn_member_dashboard_group_path(group), params: { user_id: customer.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
           expect(response).to redirect_to(dashboard_admin_path)
         end
 
@@ -257,12 +257,12 @@ RSpec.describe 'Dashboard::Groups' do
           end
 
           it 'transfers ownership to another member' do
-            post warn_member_dashboard_group_path(group), params: { user_id: customer.id }
+            post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
             expect(group.reload.owner).to eq(new_owner)
           end
 
           it 'sets a flash notice about transfer' do
-            post warn_member_dashboard_group_path(group), params: { user_id: customer.id }
+            post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
             expect(flash[:notice]).to include('Ownership transferred')
           end
         end
@@ -272,12 +272,12 @@ RSpec.describe 'Dashboard::Groups' do
 
           it 'destroys the group' do
             expect do
-              post warn_member_dashboard_group_path(solo_group), params: { user_id: customer.id }
-            end.to change(Group, :count).by(-1)
+              post warn_member_dashboard_customer_group_path(solo_group), params: { user_id: customer.id }
+            end.to change(Core::Group, :count).by(-1)
           end
 
           it 'sets a flash notice about deletion' do
-            post warn_member_dashboard_group_path(solo_group), params: { user_id: customer.id }
+            post warn_member_dashboard_customer_group_path(solo_group), params: { user_id: customer.id }
             expect(flash[:notice]).to include('deleted')
           end
         end
@@ -286,7 +286,7 @@ RSpec.describe 'Dashboard::Groups' do
       context 'when warning a non-member' do
         it 'returns an alert flash' do
           outsider = create(:user, :customer)
-          post warn_member_dashboard_group_path(group), params: { user_id: outsider.id }
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: outsider.id }
           expect(flash[:alert]).to include('Member not found')
         end
       end
@@ -301,28 +301,28 @@ RSpec.describe 'Dashboard::Groups' do
       before { sign_in joiner }
 
       it 'joins the group and redirects to group dashboard' do
-        get join_dashboard_groups_path(token: group.invite_token)
-        expect(response).to redirect_to(dashboard_group_path(group))
+        get join_dashboard_customer_groups_path(token: group.invite_token)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
         expect(group.members.reload).to include(joiner)
       end
 
       it 'shows an alert for invalid token' do
-        get join_dashboard_groups_path(token: 'bad-token')
+        get join_dashboard_customer_groups_path(token: 'bad-token')
         expect(response).to redirect_to(dashboard_customer_path)
         expect(flash[:alert]).to include('Invalid or expired')
       end
 
       it 'handles already-a-member gracefully' do
         create(:group_membership, group: group, user: joiner)
-        get join_dashboard_groups_path(token: group.invite_token)
-        expect(response).to redirect_to(dashboard_group_path(group))
+        get join_dashboard_customer_groups_path(token: group.invite_token)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
         expect(flash[:notice]).to include('already a member')
       end
     end
 
     context 'when not logged in' do
       it 'redirects to login' do
-        get join_dashboard_groups_path(token: group.invite_token)
+        get join_dashboard_customer_groups_path(token: group.invite_token)
         expect(response).to redirect_to(new_user_session_path)
       end
     end

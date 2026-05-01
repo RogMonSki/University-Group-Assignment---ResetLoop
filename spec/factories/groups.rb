@@ -23,7 +23,7 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 FactoryBot.define do
-  factory :group do
+  factory :group, class: 'Core::Group' do
     sequence(:name) { |n| "Group #{n}" }
     association :owner, factory: :user
 
@@ -47,7 +47,7 @@ FactoryBot.define do
     end
   end
 
-  factory :group_membership do
+  factory :group_membership, class: 'Core::GroupMembership' do
     association :group
     association :user
   end

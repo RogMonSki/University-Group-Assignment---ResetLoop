@@ -246,7 +246,7 @@ RSpec.describe 'Manager Dashboard' do
 
       context 'when viewing Pricing Interests' do
         before do
-          PricingInterest.delete_all
+          Analytics::PricingInterest.delete_all
 
           today = Time.current
           yesterday = 1.day.ago
@@ -319,7 +319,7 @@ RSpec.describe 'Manager Dashboard' do
         context 'when filtering by date range' do
           before do
             UserSubscriptions.delete_all
-            Group.destroy_all
+            Core::Group.destroy_all
             User.where.not(id: manager.id).destroy_all
 
             within_range_active = create(:user)

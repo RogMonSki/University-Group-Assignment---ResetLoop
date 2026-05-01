@@ -12,7 +12,7 @@
 #  visible  :boolean          default(TRUE)
 #
 FactoryBot.define do
-  factory :faq do
+  factory :faq, class: 'Content::Faq' do
     email { 'test@example.com' }
     question { 'Sample question?' }
     answer { '' }

@@ -13,7 +13,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Faq do
+RSpec.describe Content::Faq do
   describe 'validations' do
     it 'is valid with email and question' do
       faq = described_class.new(email: 'test@example.com', question: 'How does this work?')

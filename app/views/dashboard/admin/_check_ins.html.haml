@@ -46,7 +46,7 @@
                               media_type: (check_in.check_in_type if check_in.media.attached?).to_s } }
                       %i.bi.bi-eye.me-1
                       View
-                    = button_to flag_dashboard_check_in_path(check_in), method: :patch,
+                    = button_to flag_dashboard_customer_check_in_path(check_in), method: :patch,
                         class: "btn btn-sm #{check_in.flagged_for_deletion ? 'btn-outline-warning' : 'btn-outline-danger'}",
                         form: { style: 'display:inline' } do
                       - if check_in.flagged_for_deletion

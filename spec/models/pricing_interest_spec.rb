@@ -19,7 +19,7 @@
 
 require 'rails_helper'
 
-RSpec.describe PricingInterest do
+RSpec.describe Analytics::PricingInterest do
   describe 'validations' do
     it 'is valid with a supported plan' do
       interest = build(:pricing_interest, plan: 'free')

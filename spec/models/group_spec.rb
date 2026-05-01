@@ -24,7 +24,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Group do
+RSpec.describe Core::Group do
   let(:user) { create(:user) }
 
   it 'is valid with a name and an owner' do
@@ -146,9 +146,9 @@ RSpec.describe Group do
 
       expect do
         group.transfer_ownership!
-      end.to change(GroupMembership, :count).by(-1)
+      end.to change(Core::GroupMembership, :count).by(-1)
 
-      expect(GroupMembership.exists?(group: group, user: new_owner)).to be false
+      expect(Core::GroupMembership.exists?(group: group, user: new_owner)).to be false
     end
 
     it 'does nothing when no members exist' do

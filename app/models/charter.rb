@@ -26,7 +26,7 @@ class Charter < ApplicationRecord
   MAX_GOALS = 20
 
   belongs_to :user, optional: true
-  belongs_to :group, optional: true
+  belongs_to :group, class_name: 'Core::Group', optional: true
 
   has_many :goals, as: :owner, dependent: :destroy
 

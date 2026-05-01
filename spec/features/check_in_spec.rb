@@ -574,7 +574,7 @@ RSpec.describe 'Check In' do
         fd.append('check_in[title]', 'Voice test title');
         fd.append('check_in[media]', window._voiceBlob, 'voice_note.webm');
         var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/check_ins', {
+        fetch('/dashboard/customer/check_ins', {
           method: 'POST',
           headers: { 'X-CSRF-Token': token ? token.content : '' },
           body: fd
@@ -767,7 +767,7 @@ RSpec.describe 'Check In' do
           fd.append('check_in[caption]', captionEl.value.trim());
         }
         var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/check_ins', {
+        fetch('/dashboard/customer/check_ins', {
           method: 'POST',
           headers: { 'X-CSRF-Token': token ? token.content : '' },
           body: fd
@@ -946,7 +946,7 @@ RSpec.describe 'Check In' do
           fd.append('check_in[caption]', captionEl.value.trim());
         }
         var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/check_ins', {
+        fetch('/dashboard/customer/check_ins', {
           method: 'POST',
           headers: { 'X-CSRF-Token': token ? token.content : '' },
           body: fd

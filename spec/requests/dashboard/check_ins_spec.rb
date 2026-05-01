@@ -5,10 +5,10 @@ require 'rails_helper'
 RSpec.describe 'Dashboard::CheckIns' do
   include Devise::Test::IntegrationHelpers
 
-  describe 'POST /dashboard/check_ins' do
+  describe 'POST /dashboard/customer/check_ins' do
     context 'when not logged in' do
       it 'redirects to login page' do
-        post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text', title: 'My Title' } }
+        post dashboard_customer_check_ins_path, params: { check_in: { check_in_type: 'text', title: 'My Title' } }
         expect(response).to redirect_to(new_user_session_path)
       end
     end
@@ -20,19 +20,19 @@ RSpec.describe 'Dashboard::CheckIns' do
 
       it 'creates a check-in with valid params' do
         expect do
-          post dashboard_check_ins_path,
+          post dashboard_customer_check_ins_path,
                params: { check_in: { check_in_type: 'text', title: 'My Title', caption: 'Hello world' } }
         end.to change(CheckIn, :count).by(1)
       end
 
       it 'returns a created status' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'My Title', caption: 'Hello world' } }
         expect(response).to have_http_status(:created)
       end
 
       it 'returns JSON with success true' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'My Title', caption: 'Hello world' } }
         json = response.parsed_body
         expect(json['success']).to be true
@@ -40,7 +40,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'returns the check-in data in JSON response' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'video', title: 'Video Title', caption: 'My video' } }
         json = response.parsed_body
         check_in = json['check_in']
@@ -52,25 +52,25 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'associates the check-in with the current user' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'My Title', caption: 'Mine' } }
         expect(CheckIn.last.user).to eq(customer)
       end
 
       it 'creates a check-in without a caption' do
         expect do
-          post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text', title: 'My Title' } }
+          post dashboard_customer_check_ins_path, params: { check_in: { check_in_type: 'text', title: 'My Title' } }
         end.to change(CheckIn, :count).by(1)
       end
 
       it 'does not create a check-in without a title' do
         expect do
-          post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text' } }
+          post dashboard_customer_check_ins_path, params: { check_in: { check_in_type: 'text' } }
         end.not_to change(CheckIn, :count)
       end
 
       it 'returns unprocessable when title is missing' do
-        post dashboard_check_ins_path, params: { check_in: { check_in_type: 'text' } }
+        post dashboard_customer_check_ins_path, params: { check_in: { check_in_type: 'text' } }
         expect(response).to have_http_status(:unprocessable_content)
         json = response.parsed_body
         expect(json['success']).to be false
@@ -82,7 +82,7 @@ RSpec.describe 'Dashboard::CheckIns' do
           Rails.root.join('spec/factories/files/sample_video.mp4'),
           'video/mp4'
         )
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: { check_in_type: 'video', title: 'My Video', caption: 'Video check-in', media: video_file }
         }
         expect(response).to have_http_status(:created)
@@ -91,7 +91,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'returns media_url as nil when no media attached' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'My Title', caption: 'No media' } }
         json = response.parsed_body
         expect(json['check_in']['media_url']).to be_nil
@@ -121,12 +121,12 @@ RSpec.describe 'Dashboard::CheckIns' do
 
       it 'creates a new photo check-in' do
         expect do
-          post dashboard_check_ins_path, params: valid_photo_params
+          post dashboard_customer_check_ins_path, params: valid_photo_params
         end.to change(CheckIn, :count).by(1)
       end
 
       context 'when the request is complete' do
-        before { post dashboard_check_ins_path, params: valid_photo_params }
+        before { post dashboard_customer_check_ins_path, params: valid_photo_params }
 
         it 'returns a successful status' do
           expect(response).to have_http_status(:created)
@@ -153,7 +153,7 @@ RSpec.describe 'Dashboard::CheckIns' do
           Rails.root.join('spec/factories/files/invalid_file.txt'),
           'text/plain'
         )
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: { check_in_type: 'video', title: 'My Video', media: invalid_file }
         }
         expect(response).to have_http_status(:unprocessable_content)
@@ -168,7 +168,7 @@ RSpec.describe 'Dashboard::CheckIns' do
           'text/plain'
         )
         expect do
-          post dashboard_check_ins_path, params: {
+          post dashboard_customer_check_ins_path, params: {
             check_in: { check_in_type: 'video', title: 'My Video', media: invalid_file }
           }
         end.not_to change(CheckIn, :count)
@@ -184,7 +184,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       before { sign_in customer }
 
       it 'attaches tagged goals to the check-in' do
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: { check_in_type: 'text', title: 'Tagging goals', goal_ids: [first_goal.id, second_goal.id] }
         }
         expect(response).to have_http_status(:created)
@@ -192,7 +192,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'marks a tagged goal as complete when complete_goal_ids includes it' do
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: {
             check_in_type: 'text',
             title: 'Completing a goal',
@@ -204,7 +204,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'does not mark a goal complete when not in complete_goal_ids' do
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: { check_in_type: 'text', title: 'Tagged only', goal_ids: [first_goal.id] }
         }
         expect(first_goal.reload.status).to be false
@@ -213,7 +213,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       it 'ignores goal_ids that belong to other users' do
         other_charter = create(:charter)
         other_goal = create(:goal, owner: other_charter)
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: { check_in_type: 'text', title: 'Injection attempt', goal_ids: [other_goal.id] }
         }
         expect(response).to have_http_status(:created)
@@ -222,7 +222,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
       it 'ignores already-complete goals in goal_ids' do
         complete_goal = create(:goal, :completed, owner: charter)
-        post dashboard_check_ins_path, params: {
+        post dashboard_customer_check_ins_path, params: {
           check_in: { check_in_type: 'text', title: 'Tagging complete goal', goal_ids: [complete_goal.id] }
         }
         expect(response).to have_http_status(:created)
@@ -230,7 +230,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
 
       it 'succeeds with no goal_ids provided' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'No goals' } }
         expect(response).to have_http_status(:created)
         expect(CheckIn.last.goals).to be_empty
@@ -243,7 +243,7 @@ RSpec.describe 'Dashboard::CheckIns' do
       before { sign_in manager }
 
       it 'allows managers to create check-ins' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'Manager Title', caption: 'Manager check-in' } }
         expect(response).to have_http_status(:created)
       end
@@ -255,20 +255,20 @@ RSpec.describe 'Dashboard::CheckIns' do
       before { sign_in admin }
 
       it 'allows admins to create check-ins' do
-        post dashboard_check_ins_path,
+        post dashboard_customer_check_ins_path,
              params: { check_in: { check_in_type: 'text', title: 'Admin Title', caption: 'Admin check-in' } }
         expect(response).to have_http_status(:created)
       end
     end
   end
 
-  describe 'PATCH /dashboard/check_ins/:id/flag' do
+  describe 'PATCH /dashboard/customer/check_ins/:id/flag' do
     let(:customer) { create(:user, :customer) }
     let(:check_in) { create(:check_in, user: customer) }
 
     context 'when not logged in' do
       it 'redirects to login page' do
-        patch flag_dashboard_check_in_path(check_in)
+        patch flag_dashboard_customer_check_in_path(check_in)
         expect(response).to redirect_to(new_user_session_path)
       end
     end
@@ -279,18 +279,18 @@ RSpec.describe 'Dashboard::CheckIns' do
       before { sign_in admin }
 
       it 'flags an unflagged check-in for deletion' do
-        patch flag_dashboard_check_in_path(check_in)
+        patch flag_dashboard_customer_check_in_path(check_in)
         expect(check_in.reload.flagged_for_deletion).to be true
       end
 
       it 'restores a flagged check-in' do
         check_in.update!(flagged_for_deletion: true)
-        patch flag_dashboard_check_in_path(check_in)
+        patch flag_dashboard_customer_check_in_path(check_in)
         expect(check_in.reload.flagged_for_deletion).to be false
       end
 
       it 'redirects after flagging' do
-        patch flag_dashboard_check_in_path(check_in)
+        patch flag_dashboard_customer_check_in_path(check_in)
         expect(response).to have_http_status(:redirect)
       end
     end
@@ -299,13 +299,13 @@ RSpec.describe 'Dashboard::CheckIns' do
       before { sign_in customer }
 
       it 'redirects to root with an access denied notice' do
-        patch flag_dashboard_check_in_path(check_in)
+        patch flag_dashboard_customer_check_in_path(check_in)
         expect(response).to redirect_to(root_path)
       end
 
       it 'does not change the flagged_for_deletion status' do
         expect do
-          patch flag_dashboard_check_in_path(check_in)
+          patch flag_dashboard_customer_check_in_path(check_in)
         end.not_to(change { check_in.reload.flagged_for_deletion })
       end
     end

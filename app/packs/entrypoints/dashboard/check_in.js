@@ -930,7 +930,7 @@ export function initCheckIn() {
       formData.append('check_in[complete_goal_ids][]', id);
     });
 
-    fetch('/dashboard/check_ins', {
+    fetch('/dashboard/customer/check_ins', {
       method: 'POST',
       headers: { 'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content },
       body: formData

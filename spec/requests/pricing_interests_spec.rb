@@ -7,11 +7,11 @@ RSpec.describe 'PricingInterests' do
     it 'creates a pricing interest and redirects for a valid plan' do
       expect do
         post pricing_interest_path('free')
-      end.to change(PricingInterest, :count).by(1)
+      end.to change(Analytics::PricingInterest, :count).by(1)
 
       expect(response).to redirect_to(root_path(anchor: 'pricing'))
 
-      interest = PricingInterest.last
+      interest = Analytics::PricingInterest.last
       expect(interest.plan).to eq('free')
     end
 
@@ -20,7 +20,7 @@ RSpec.describe 'PricingInterests' do
 
       post pricing_interest_path('professional'), headers: headers
 
-      interest = PricingInterest.last
+      interest = Analytics::PricingInterest.last
       expect(interest.user_agent).to eq('RSpec Browser')
       expect(interest.ip_address).to be_present
     end
@@ -28,7 +28,7 @@ RSpec.describe 'PricingInterests' do
     it 'does NOT create a record for an unknown plan but still redirects' do
       expect do
         post pricing_interest_path('gold')
-      end.not_to change(PricingInterest, :count)
+      end.not_to change(Analytics::PricingInterest, :count)
 
       expect(response).to redirect_to(root_path(anchor: 'pricing'))
     end

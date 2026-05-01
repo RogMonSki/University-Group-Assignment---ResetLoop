@@ -26,7 +26,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Review do
+RSpec.describe Content::Review do
   let(:user) { create(:user, :customer) }
 
   describe 'associations' do

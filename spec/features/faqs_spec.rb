@@ -69,7 +69,7 @@ RSpec.feature 'Public FAQ Submission', :js do
 
     expect(page).to have_css('.alert')
 
-    faq = Faq.last
+    faq = Content::Faq.last
     expect(faq.email).to eq('user@example.com')
     expect(faq.question).to eq('How does the reset mechanic work?')
     expect(faq.visible).to be(false)

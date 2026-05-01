@@ -12,10 +12,10 @@ RSpec.feature 'Feature Sharing' do
   end
 
   before do
-    FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
-    FeatureEvent.create!(feature_name: 'Reset Mechanic', event_type: 'hover', duration: 1200)
-    FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
-    FeatureEvent.create!(feature_name: 'Reset Mechanic', event_type: 'share', platform: 'LinkedIn')
+    Analytics::FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
+    Analytics::FeatureEvent.create!(feature_name: 'Reset Mechanic', event_type: 'hover', duration: 1200)
+    Analytics::FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
+    Analytics::FeatureEvent.create!(feature_name: 'Reset Mechanic', event_type: 'share', platform: 'LinkedIn')
   end
 
   scenario 'User can see all features on the Features page' do

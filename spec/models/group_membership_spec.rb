@@ -24,11 +24,11 @@
 #
 require 'rails_helper'
 
-RSpec.describe GroupMembership do
+RSpec.describe Core::GroupMembership do
   let(:leader) { create(:user) }
   let(:group) { create(:group, owner: leader) }
 
-  describe 'GroupMembership' do
+  describe 'Core::GroupMembership' do
     it 'increments user_count when a member joins' do
       expect do
         member = create(:user)

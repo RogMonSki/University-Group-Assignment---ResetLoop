@@ -1,0 +1,39 @@
+- content_for(:title, "Invite to #{@group.name}")
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.align-items-center.gap-2
+          = link_to dashboard_customer_group_path(@group), class: 'btn btn-outline-amber btn-sm' do
+            %i.bi-arrow-left
+          %h1.h3.mb-0 Invite Members
+
+    .row.justify-content-center
+      .col-lg-8
+        .card
+          .card-body
+            %h5.mb-3 Share invite link
+
+            %p.text-muted
+              Anyone with this link can join
+              %strong= @group.name
+              (up to #{@group.member_limit} members total).
+
+            .input-group.mb-4
+              %input.form-control#invite-url{ type: 'text', readonly: true, value: @invite_url }
+              %button.btn.btn-outline-amber{ type: 'button',
+                                             onclick: "navigator.clipboard.writeText('#{@invite_url}').then(() => this.textContent = 'Copied!')" }
+                Copy
+
+            .alert.alert-warning.d-flex.align-items-center
+              %i.bi-exclamation-triangle.me-2
+              Anyone with this link can join. Regenerate the link to invalidate the current one.
+
+            = button_to regenerate_invite_dashboard_customer_group_path(@group), method: :patch,
+                        class: 'btn btn-outline-danger btn-sm',
+                        data: { confirm: 'This will invalidate the current invite link. Are you sure?' } do
+              %i.bi-arrow-repeat.me-1
+              Regenerate Link

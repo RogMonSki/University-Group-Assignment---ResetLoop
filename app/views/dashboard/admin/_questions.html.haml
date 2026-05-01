@@ -29,37 +29,7 @@
         / Pending FAQs Tab
         #pending-faqs.tab-pane.fade.show.active
           - if @pending_faqs.any?
-            - @pending_faqs.each do |faq|
-              .card.mb-3(id="faq_#{faq.id}")
-                .card-body
-                  .row
-                    .col-12.mb-3
-                      .d-flex.justify-content-between.align-items-start
-                        %div
-                          %small.text-muted
-                            %i.bi-envelope.me-1
-                            = faq.email
-                        .btn-group.btn-group-sm
-                          = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-success', title: 'Publish', data: { turbo: false } do
-                            %i.bi-eye.me-1
-                            Publish
-                          = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Are you sure?' } do
-                            %i.bi-trash
-                  
-                  = form_with model: faq, local: true do |f|
-                    .row
-                      .col-12.mb-3
-                        = f.label :question, class: 'form-label fw-bold'
-                        = f.text_area :question, class: 'form-control', rows: 2
-
-                      .col-12.mb-3
-                        = f.label :answer, class: 'form-label fw-bold'
-                        %small.text-muted (This will be displayed publicly)
-                        = f.text_area :answer, class: 'form-control', rows: 4, placeholder: 'Write your answer here...'
-
-                      .col-12
-                        .d-flex.justify-content-end
-                          = f.submit 'Save Changes', class: 'btn btn-primary-amber btn-sm'
+            = render partial: 'dashboard/admin/faq_card', collection: @pending_faqs, as: :faq
           - else
             .text-center.text-muted.py-4
               %i.bi-check-circle.display-4.d-block.mb-2
@@ -68,39 +38,7 @@
         / Published FAQs Tab
         #published-faqs.tab-pane.fade
           - if @visible_faqs.any?
-            - @visible_faqs.each do |faq|
-              .card.mb-3(id="faq_#{faq.id}")
-                .card-body
-                  .row
-                    .col-12.mb-3
-                      .d-flex.justify-content-between.align-items-start
-                        %div
-                          %small.text-muted
-                            %i.bi-envelope.me-1
-                            = faq.email
-                            %span.mx-2 •
-                            %i.bi-mouse-fill.me-1
-                            #{faq.clicks || 0} clicks
-                        .btn-group.btn-group-sm
-                          = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-warning', title: 'Unpublish', data: { turbo: false } do
-                            %i.bi-eye-slash.me-1
-                            Unpublish
-                          = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Are you sure?' } do
-                            %i.bi-trash
-                  
-                  = form_with model: faq, local: true do |f|
-                    .row
-                      .col-12.mb-3
-                        = f.label :question, class: 'form-label fw-bold'
-                        = f.text_area :question, class: 'form-control', rows: 2
-
-                      .col-12.mb-3
-                        = f.label :answer, class: 'form-label fw-bold'
-                        = f.text_area :answer, class: 'form-control', rows: 4, placeholder: 'Write your answer here...'
-
-                      .col-12
-                        .d-flex.justify-content-end
-                          = f.submit 'Save Changes', class: 'btn btn-primary-amber btn-sm'
+            = render partial: 'dashboard/admin/faq_card', collection: @visible_faqs, as: :faq
           - else
             .text-center.text-muted.py-4
               %i.bi-question-circle.display-4.d-block.mb-2

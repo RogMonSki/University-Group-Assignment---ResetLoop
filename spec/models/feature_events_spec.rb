@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe FeatureEvent do
+RSpec.describe Analytics::FeatureEvent do
   describe 'validations' do
     it 'requires feature_name' do
       event = described_class.new(event_type: 'hover')
@@ -29,7 +29,7 @@ RSpec.describe FeatureEvent do
   end
 end
 
-RSpec.describe FeatureEventsController, type: :request do
+RSpec.describe Analytics::FeatureEventsController, type: :request do
   describe 'POST /feature_events' do
     it 'creates a hover event', :aggregate_failures do
       expect do
@@ -38,9 +38,9 @@ RSpec.describe FeatureEventsController, type: :request do
           event_type: 'hover',
           duration: 1500
         }
-      end.to change(FeatureEvent, :count).by(1)
+      end.to change(Analytics::FeatureEvent, :count).by(1)
 
-      event = FeatureEvent.last
+      event = Analytics::FeatureEvent.last
       expect(event.feature_name).to eq('Lightning Fast')
       expect(event.event_type).to eq('hover')
       expect(event.duration).to eq(1500)
@@ -55,9 +55,9 @@ RSpec.describe FeatureEventsController, type: :request do
           event_type: 'share',
           platform: 'Share on X'
         }
-      end.to change(FeatureEvent, :count).by(1)
+      end.to change(Analytics::FeatureEvent, :count).by(1)
 
-      event = FeatureEvent.last
+      event = Analytics::FeatureEvent.last
       expect(event.feature_name).to eq('Lightning Fast')
       expect(event.event_type).to eq('share')
       expect(event.platform).to eq('Share on X')

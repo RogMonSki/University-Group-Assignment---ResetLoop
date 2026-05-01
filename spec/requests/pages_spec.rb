@@ -59,7 +59,7 @@ RSpec.describe 'Pages' do
 
     it 'renders created reviews in the testimonials section' do
       3.times do |i|
-        Review.create!(
+        Content::Review.create!(
           user: reviewer,
           name: "Reviewer #{i}",
           review_title: "Review Title #{i}",

@@ -40,6 +40,6 @@ class Ability
     can :manage, User
     can :flag, CheckIn
     can :manage, Charter
-    can :manage, Group
+    can :manage, Core::Group
   end
 end

@@ -15,7 +15,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Interest do
+RSpec.describe Content::Interest do
   describe 'attributes' do
     it 'can be created with valid attributes' do
       interest = described_class.new(

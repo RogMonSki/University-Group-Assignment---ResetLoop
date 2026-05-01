@@ -1,0 +1,384 @@
+.landing-page
+  / Hero Section
+  %section.hero-section.text-center
+    .container
+      .hero-badge
+        %i.bi-lightning-charge-fill.badge-icon
+        Beta now open
+      %h1.hero-title
+        Habits that stick, without guilt.
+        %br
+        %span.highlight with ResetLoop
+      %p.hero-subtitle
+        A social habit app that turns guilt into action with low-friction check-ins, micro-groups, and a smart reset mechanic.
+      .hero-cta
+        - if user_signed_in? && current_user.customer?
+          = link_to new_interests_path, class: 'btn btn-primary-amber' do
+            Start For Free
+            %i.bi-arrow-right.ms-2
+        - elsif user_signed_in?
+          = link_to dashboard_path, class: 'btn btn-primary-amber' do
+            Go to Dashboard
+            %i.bi-arrow-right.ms-2
+        - else
+          = link_to new_interests_path, class: 'btn btn-primary-amber' do
+            Register Your Interest
+            %i.bi-arrow-right.ms-2
+
+
+  / Features Section
+  %section#features.features-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-grid-fill
+          Features
+        %h2.section-title Habits made achievable, not overwhelming.
+        %p.section-subtitle
+          ResetLoop replaces invasive data tracking with low-friction social confirmation. Our Reset Mechanic reframes "failure" as a fresh start, turning your guilt into a clear, structured plan to get back on track.
+
+      .row.g-4
+        / Feature 1: Lightning Fast
+        .col-md-6.col-lg-4
+          .feature-card{ data: { feature: "Lightning Fast" } }
+            .feature-icon
+              %i.bi-lightning-charge
+            %h3.feature-title Lightning Fast
+            %p.feature-description
+              Social contract check-ins + reset mechanics turn guilt into self-awareness and action. Adds an emotional layer other data-heavy apps lack.
+            .feature-share
+              %span.share-text Share:
+              = link_to "https://twitter.com/intent/tweet?text=Lightning Fast - Experience blazing-fast performance with ResetLoop Project!&url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "Lightning Fast - Twitter" } do
+                %i.bi-twitter-x
+              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "Lightning Fast - LinkedIn" } do
+                %i.bi-linkedin
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Lightning Fast - Experience blazing-fast performance with ResetLoop Project! Learn more: #{request.original_url}%23features",
+                class: 'share-icon', title: 'Share via Email',
+                data: { event_category: "Feature Share", event_action: "click", event_label: "Lightning Fast - Email" } do
+                %i.bi-envelope-fill
+
+        / Feature 2: Low-Friction Proof Mechanic
+        .col-md-6.col-lg-4
+          .feature-card{ data: { feature: "Low-Friction Proof Mechanic" } }
+            .feature-icon
+              %i.bi-shield-check
+            %h3.feature-title Low-Friction Proof Mechanic
+            %p.feature-description
+              5-second daily check-ins with photos, voice notes, or simple confirmations. No calorie spreadsheets or complicated exercise logs.
+            .feature-share
+              %span.share-text Share:
+              = link_to "https://twitter.com/intent/tweet?text=Low-Friction Proof Mechanic - Experience ResetLoop Project!&url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "Low-Friction Proof Mechanic - Twitter" } do
+                %i.bi-twitter-x
+              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "Low-Friction Proof Mechanic - LinkedIn" } do
+                %i.bi-linkedin
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Low-Friction Proof Mechanic - Experience ResetLoop Project! Learn more: #{request.original_url}%23features",
+                class: 'share-icon', title: 'Share via Email',
+                data: { event_category: "Feature Share", event_action: "click", event_label: "Low-Friction Proof Mechanic - Email" } do
+                %i.bi-envelope-fill
+
+        / Feature 3: Reset Mechanic
+        .col-md-6.col-lg-4
+          .feature-card{ data: { feature: "Reset Mechanic" } }
+            .feature-icon
+              %i.bi-graph-up-arrow
+            %h3.feature-title Reset Mechanic
+            %p.feature-description
+              When habits break, users create a small, structured restart plan instead of starting from zero. Tracks "reset recovery" as a positive metric.
+            .feature-share
+              %span.share-text Share:
+              = link_to "https://twitter.com/intent/tweet?text=Reset Mechanic - Experience ResetLoop Project!&url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "Reset Mechanic - Twitter" } do
+                %i.bi-twitter-x
+              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "Reset Mechanic - LinkedIn" } do
+                %i.bi-linkedin
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Reset Mechanic - Experience ResetLoop Project! Learn more: #{request.original_url}%23features",
+                class: 'share-icon', title: 'Share via Email',
+                data: { event_category: "Feature Share", event_action: "click", event_label: "Reset Mechanic - Email" } do
+                %i.bi-envelope-fill
+
+        / Feature 4: Diary Mode
+        .col-md-6.col-lg-4
+          .feature-card{ data: { feature: "Diary Mode" } }
+            .feature-icon
+              %i.bi-puzzle
+            %h3.feature-title Diary Mode
+            %p.feature-description
+              A visual log of all past wins and reset journeys. Reinforces self-efficacy and shows how far the user has come.
+            .feature-share
+              %span.share-text Share:
+              = link_to "https://twitter.com/intent/tweet?text=Diary Mode - Experience ResetLoop Project!&url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "Diary Mode - Twitter" } do
+                %i.bi-twitter-x
+              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "Diary Mode - LinkedIn" } do
+                %i.bi-linkedin
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Diary Mode - Experience ResetLoop Project! Learn more: #{request.original_url}%23features",
+                class: 'share-icon', title: 'Share via Email',
+                data: { event_category: "Feature Share", event_action: "click", event_label: "Diary Mode - Email" } do
+                %i.bi-envelope-fill
+
+        / Feature 5: Buddy-Based Micro-Groups
+        .col-md-6.col-lg-4
+          .feature-card{ data: { feature: "Buddy-Based Micro-Groups" } }
+            .feature-icon
+              %i.bi-people
+            %h3.feature-title Buddy-Based Micro-Groups
+            %p.feature-description
+              Small, focused groups for strong social support. Built-in virality: inviting friends and flatmates grows the product organically.
+            .feature-share
+              %span.share-text Share:
+              = link_to "https://twitter.com/intent/tweet?text=Buddy-Based Micro-Groups - Experience ResetLoop Project!&url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "Buddy-Based Micro-Groups - Twitter" } do
+                %i.bi-twitter-x
+              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "Buddy-Based Micro-Groups - LinkedIn" } do
+                %i.bi-linkedin
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Buddy-Based Micro-Groups - Experience ResetLoop Project! Learn more: #{request.original_url}%23features",
+                class: 'share-icon', title: 'Share via Email',
+                data: { event_category: "Feature Share", event_action: "click", event_label: "Buddy-Based Micro-Groups - Email" } do
+                %i.bi-envelope-fill
+
+        / Feature 6: Social, not solitary
+        .col-md-6.col-lg-4
+          .feature-card{ data: { feature: "Social, not solitary" } }
+            .feature-icon
+              %i.bi-robot
+            %h3.feature-title Social, not solitary
+            %p.feature-description
+              Social media–style comments, encouragement, and reactions keep users engaged.
+            .feature-share
+              %span.share-text Share:
+              = link_to "https://twitter.com/intent/tweet?text=Social, not solitary - Experience ResetLoop Project!&url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "Social, not solitary - Twitter" } do
+                %i.bi-twitter-x
+              = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}%23features",
+                target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+                title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "Social, not solitary - LinkedIn" } do
+                %i.bi-linkedin
+              = link_to "mailto:?subject=Check out this feature from ResetLoop&body=Social, not solitary - Experience ResetLoop Project! Learn more: #{request.original_url}%23features",
+                class: 'share-icon', title: 'Share via Email',
+                data: { event_category: "Feature Share", event_action: "click", event_label: "Social, not solitary - Email" } do
+                %i.bi-envelope-fill
+
+
+
+  / Stats Section
+  %section.stats-section
+    .container
+      .row
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 10K+
+            .stat-label Active Users
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 99.9%
+            .stat-label Uptime
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 50M+
+            .stat-label Tasks Completed
+        .col-6.col-md-3
+          .stat-item
+            .stat-number 4.9/5
+            .stat-label User Rating
+
+  / Testimonials Section
+  %section#testimonials.testimonials-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-chat-quote-fill
+          Testimonials
+        %h2.section-title Powered by community, not willpower
+        %p.section-subtitle Once micro-communities form, the software becomes socially indispensable.
+
+      .row.g-4
+        - @featured_reviews.each do |featured_review|
+          .col-md-6.col-lg-4
+            = render 'public/reviews/featured_review', review: featured_review
+
+        .container-sm.mt-5
+          .d-flex.justify-content-center.align-items-center.gap-3
+            = render 'components/modal',
+              modal_open: 'See customer testimonials',
+              modal_id: 'view_reviews',
+              modal_title: 'Customer Testimonials',
+              modal_body: 'public/reviews/view'
+            - if user_signed_in?
+              = render 'components/modal',
+                modal_open: 'Leave a review',
+                modal_id: 'submit_review',
+                modal_title: 'Leave a Review',
+                modal_body: 'public/reviews/submit_review'
+
+
+  / Pricing Section
+  %section#pricing.pricing-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-tag-fill
+          Pricing
+        %h2.section-title Start free. Grow with your group
+        %p.section-subtitle Clear plans for individuals, your teams, and communities.
+
+      .row.g-4.justify-content-center
+        .col-md-6.col-lg-4
+          .pricing-card
+            %h3.pricing-name Free
+            %p.pricing-description Perfect for trying the app with your group
+            .pricing-price
+              %span.price-amount £0
+              %span.price-period /month
+            %ul.pricing-features
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Groups up to 5 members
+              %li
+                %i.bi-check-circle-fill.check-icon
+                7-day logs
+              %li
+                %i.bi-check-circle-fill.check-icon
+                No leaderboard
+            = button_to 'Get Started', pricing_interest_path(plan: 'free'), class: 'btn btn-outline-amber pricing-cta'
+
+        .col-md-6.col-lg-4
+          .pricing-card.featured
+            %span.pricing-badge Most Popular
+            %h3.pricing-name Professional
+            %p.pricing-description Ideal for committed your friend groups, small teams, or societies
+            .pricing-price
+              %span.price-amount £13/£140
+              %span.price-period /month/year
+            %ul.pricing-features
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Groups up to 20 members
+              %li
+                %i.bi-check-circle-fill.check-icon
+                90-day logs
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Up to 3 leaderboards
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Team support
+
+            = button_to 'Get Started', pricing_interest_path(plan: 'professional'), class: 'btn btn-primary-amber pricing-cta'
+
+        .col-md-6.col-lg-4
+          .pricing-card
+            %h3.pricing-name Enterprise
+            %p.pricing-description Great for your companies, clubs, and larger communities
+            .pricing-price
+              %span.price-amount £25/£270
+              %span.price-period /month/year
+            %ul.pricing-features
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Groups up to 100 members
+              %li
+                %i.bi-check-circle-fill.check-icon
+                365-day logs
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Unlimited leaderboards
+              %li
+                %i.bi-check-circle-fill.check-icon
+                Priority team support
+            = button_to 'Contact Sales', pricing_interest_path(plan: 'enterprise'), class: 'btn btn-outline-amber pricing-cta'
+
+  %section#faq.faq-section
+    .container
+      .text-center.mb-5
+        %span.section-badge
+          %i.bi-question-circle-fill
+          FAQ
+        %h2.section-title Frequently Asked Questions
+        %p.section-subtitle Find answers to common questions.
+
+      .accordion.faq-accordion#faqAccordion
+        - if @faqs.present?
+          - @faqs.each_with_index do |faq, index|
+            .accordion-item{ data: { faq_id: faq.id } }
+              %h2.accordion-header{id: "faqHead#{index}"}
+                %button.accordion-button.collapsed{
+                  type: :button,
+                  data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{index}" },
+                  aria: { expanded: 'false', controls: "faqCollapse#{index}" }
+                }
+                  = faq.question
+
+              %div{
+                id: "faqCollapse#{index}",
+                class: "accordion-collapse collapse",
+                aria: { labelledby: "faqHead#{index}" },
+                data: { bs_parent: "#faqAccordion" }
+              }
+                .accordion-body= faq.answer
+        - else
+          %p.text-center.text-muted No FAQs available yet.
+
+    .section.my-5
+      .container
+        .row.justify-content-center
+          .col-lg-8.col-xl-6
+            .card.shadow-sm
+              .card-body.p-4
+                %h2.mb-4.text-center Submit your question
+                = form_with model: @faq, url: faqs_path, scope: :faq, local: true do |f|
+                  - if @faq.errors.any?
+                    .alert.alert-danger
+                      %h4= "#{pluralize(@faq.errors.count, "error")} prevented this question from being submitted:"
+                      %ul
+                        - @faq.errors.full_messages.each do |msg|
+                          %li= msg
+
+                  .mb-3
+                    = f.label :email, class: "form-label"
+                    = f.email_field :email, class: "form-control", placeholder: "Your personal Email", required: true
+
+                  .mb-3
+                    = f.label :question, class: "form-label"
+                    = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type your question here...", required: true
+
+                  .d-grid
+                    = f.submit "Submit Question", class: "btn btn-primary-amber"
+
+  .mb-5
+
+  / CTA Section
+  %section.cta-section.text-center
+    .container
+      %h2.cta-title Ready to build habits that actually stick?
+      %p.cta-subtitle
+        Join ResetLoop today and start your journey toward consistent, guilt-free progress with a supportive community.
+      - if user_signed_in? && current_user.customer?
+        = link_to new_interests_path, class: 'btn btn-cta' do
+          Start For Free
+          %i.bi-arrow-right.ms-2
+      - elsif user_signed_in?
+        = link_to dashboard_path, class: 'btn btn-cta' do
+          Go to your Dashboard
+          %i.bi-arrow-right.ms-2
+      - else
+        = link_to new_interests_path, class: 'btn btn-cta' do
+          Register your interest
+          %i.bi-arrow-right.ms-2
