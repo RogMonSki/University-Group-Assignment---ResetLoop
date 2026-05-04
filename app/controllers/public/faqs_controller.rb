@@ -8,7 +8,18 @@ module Public
     before_action :set_faq, only: %i[update toggle_visibility destroy]
 
     def index
+      @faq_limit = 5
+      @faq_offset = params[:offset].to_i
       @faqs = Content::Faq.where(visible: true).order(:id)
+                              .limit(@faq_limit)
+                              .offset(@faq_offset)
+      @faq_next_offset = @faq_offset + @faq_limit
+      @has_more_faqs = Content::Faq.where(visible: true).count > @faq_next_offset
+
+      respond_to do |format|
+        format.html { head :not_acceptable }
+        format.turbo_stream
+      end
     end
 
     def increment_click

@@ -45,7 +45,10 @@ RSpec.feature 'Feature Sharing' do
 
     within(card) do
       linkedin_link = find("a[title='Share on LinkedIn']", match: :first)
-      expect(linkedin_link[:href]).to include('linkedin.com/sharing/share-offsite')
+      expect(linkedin_link[:href]).to include('linkedin.com/shareArticle')
+      expect(linkedin_link[:href]).to include('mini=true')
+      expect(linkedin_link[:href]).to include('title=')
+      expect(linkedin_link[:href]).to include('summary=')
       linkedin_link.click
     end
   end

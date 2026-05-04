@@ -20,11 +20,11 @@ application.register("charter-form", CharterFormController)
 
 document.addEventListener("DOMContentLoaded", () => {
   faqAccordionClickTracking();
-  featureTracking();
 });
 
 // adding this to turbo load ensures both content loaded by rails and turbo gets found
 document.addEventListener("turbo:load", () => {
+  featureTracking();
   addReviewModalListener();
   openAdminReviewModal();
   initCheckIn();

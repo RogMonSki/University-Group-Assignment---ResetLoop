@@ -37,6 +37,12 @@ RSpec.describe 'Interests' do
           post interests_path, params: { interest: { email: 'test@example.com' } }
         end.to change(Content::Interest, :count).by(1)
       end
+
+      it 'redirects to root path with success notice' do
+        post interests_path, params: { interest: { email: 'test@example.com' } }
+        expect(response).to redirect_to(root_path)
+        expect(flash[:notice]).to eq('Successfully registered interest. Thank you!')
+      end
     end
 
     context 'when logged in as customer' do
@@ -60,9 +66,9 @@ RSpec.describe 'Interests' do
           end.to change(Content::Interest, :count).by(1)
         end
 
-        it 'redirects to dashboard with success notice' do
+        it 'redirects to root path with success notice' do
           post interests_path, params: valid_params
-          expect(response).to redirect_to(dashboard_path)
+          expect(response).to redirect_to(root_path)
         end
 
         it 'saves the interest details' do

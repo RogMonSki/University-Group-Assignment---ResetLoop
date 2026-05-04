@@ -32,7 +32,7 @@ RSpec.feature 'Pricing interest tracking' do
 
     expect do
       within('.pricing-card', text: 'Enterprise') do
-        click_button 'Contact Sales'
+        click_button 'Get Started'
       end
     end.to change(Analytics::PricingInterest, :count).by(1)
 

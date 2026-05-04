@@ -1,0 +1,27 @@
+= turbo_stream.append "faqAccordion" do
+  - @faqs.each_with_index do |faq, index|
+    .accordion-item{ data: { faq_id: faq.id } }
+      %h2.accordion-header{ id: "faqHead#{@faq_offset + index}" }
+        %button.accordion-button.collapsed{
+          type: :button,
+          data: { bs_toggle: :collapse, bs_target: "#faqCollapse#{@faq_offset + index}" },
+          aria: { expanded: 'false', controls: "faqCollapse#{@faq_offset + index}" }
+        }
+          = faq.question
+
+      %div{
+        id: "faqCollapse#{@faq_offset + index}",
+        class: "accordion-collapse collapse",
+        aria: { labelledby: "faqHead#{@faq_offset + index}" },
+        data: { bs_parent: "#faqAccordion" }
+      }
+        .accordion-body= faq.answer
+
+= turbo_stream.replace "load_more_faqs_frame" do
+  = turbo_frame_tag "load_more_faqs_frame" do
+    - if @has_more_faqs
+      .p-3.text-center
+        = link_to "Load More",
+          faqs_path(offset: @faq_next_offset),
+          data: { turbo_stream: true },
+          class: "btn btn-primary-amber"
