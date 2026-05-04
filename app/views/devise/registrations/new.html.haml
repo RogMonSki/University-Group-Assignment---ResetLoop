@@ -7,7 +7,8 @@
         .card-header
           Sign up
         .card-body
-          .mb-3= f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" }
+          .mb-3= f.input :name, required: true, autofocus: true
+          .mb-3= f.input :email, required: true, input_html: { autocomplete: "email" }
           .mb-3= f.input :password, required: true, hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length), input_html: { autocomplete: "new-password" }
           = f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" }
 

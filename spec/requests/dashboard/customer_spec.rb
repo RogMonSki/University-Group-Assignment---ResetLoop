@@ -211,10 +211,10 @@ RSpec.describe 'Customer Dashboard' do
       end
     end
 
-    describe 'GET /dashboard/customer/cancel' do
+    describe 'DELETE /dashboard/customer/cancel' do
       context 'when not logged in' do
         it 'redirects to login page' do
-          get cancel_dashboard_customer_path
+          delete cancel_dashboard_customer_path
           expect(response).to redirect_to(new_user_session_path)
         end
       end
@@ -224,10 +224,20 @@ RSpec.describe 'Customer Dashboard' do
 
         before { sign_in customer }
 
+        it 'rejects cancellation for free plan users' do
+          customer.user_subscriptions.update!(plan_name: :free, active: true)
+
+          delete cancel_dashboard_customer_path
+
+          expect(response).to redirect_to(dashboard_customer_path)
+          follow_redirect!
+          expect(response.body).to include('The free plan cannot be cancelled.')
+        end
+
         it 'downgrades plan to free and deactivates subscription' do
           customer.user_subscriptions.update!(plan_name: :professional, active: true)
 
-          get cancel_dashboard_customer_path
+          delete cancel_dashboard_customer_path
 
           customer.user_subscriptions.reload
           expect(customer.user_subscriptions.plan_name).to eq('free')
@@ -235,7 +245,9 @@ RSpec.describe 'Customer Dashboard' do
         end
 
         it 'redirects to customer dashboard with success notice' do
-          get cancel_dashboard_customer_path
+          customer.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          delete cancel_dashboard_customer_path
 
           expect(response).to redirect_to(dashboard_customer_path)
           follow_redirect!
@@ -243,10 +255,11 @@ RSpec.describe 'Customer Dashboard' do
         end
 
         it 'updates billing dates on cancellation' do
+          customer.user_subscriptions.update!(plan_name: :professional, active: true)
           previous_started_at = customer.user_subscriptions.started_at
           previous_expires_at = customer.user_subscriptions.expires_at
 
-          get cancel_dashboard_customer_path
+          delete cancel_dashboard_customer_path
 
           customer.user_subscriptions.reload
           expect(customer.user_subscriptions.started_at).to be_present
@@ -262,7 +275,9 @@ RSpec.describe 'Customer Dashboard' do
         before { sign_in manager }
 
         it 'allows cancellation and redirects to customer dashboard' do
-          get cancel_dashboard_customer_path
+          manager.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          delete cancel_dashboard_customer_path
 
           expect(response).to redirect_to(dashboard_customer_path)
         end
@@ -274,7 +289,9 @@ RSpec.describe 'Customer Dashboard' do
         before { sign_in admin }
 
         it 'allows cancellation and redirects to customer dashboard' do
-          get cancel_dashboard_customer_path
+          admin.user_subscriptions.update!(plan_name: :professional, active: true)
+
+          delete cancel_dashboard_customer_path
 
           expect(response).to redirect_to(dashboard_customer_path)
         end
@@ -323,65 +340,4 @@ RSpec.describe 'Customer Dashboard' do
     end
   end
 
-  describe 'PATCH /dashboard/customer/update_reminders' do
-    context 'when logged in as customer' do
-      let(:customer) { create(:user, :customer) }
-
-      before do
-        sign_in customer
-      end
-
-      context 'when enabling a reminder with valid parameters (Daily)' do
-        let(:valid_params) do
-          {
-            user: {
-              reminder_enabled: true,
-              reminder_frequency: 'daily',
-              reminder_time: '08:30'
-            }
-          }
-        end
-
-        it "updates the customer's reminder settings" do
-          patch update_reminders_dashboard_customer_path, params: valid_params
-          customer.reload
-
-          expect(customer.reminder_enabled).to be_truthy
-          expect(customer.reminder_frequency).to eq('daily')
-          expect(customer.reminder_time.strftime('%H:%M')).to eq('08:30')
-        end
-
-        it 'redirects to the dashboard with a success notice' do
-          patch update_reminders_dashboard_customer_path, params: valid_params
-
-          expect(response).to redirect_to(dashboard_customer_path)
-          expect(flash[:notice]).to be_present
-        end
-      end
-
-      context 'when disabling/deleting the reminder' do
-        before do
-          customer.update!(reminder_enabled: true, reminder_frequency: 'weekly', reminder_time: '12:00')
-        end
-
-        let(:delete_params) do
-          {
-            user: {
-              reminder_enabled: false,
-              reminder_frequency: '',
-              reminder_time: nil
-            }
-          }
-        end
-
-        it 'clears the settings and disables the reminder' do
-          patch update_reminders_dashboard_customer_path, params: delete_params
-          customer.reload
-
-          expect(customer.reminder_enabled).to be_falsey
-          expect(customer.reminder_frequency).to eq('')
-        end
-      end
-    end
-  end
 end

@@ -73,7 +73,13 @@ RSpec.describe 'Account Settings' do
     it 'displays change buttons for each field' do
       within('.account-settings') do
         expect(page).to have_link('Change', count: 3)
+        expect(page).to have_link('Manage', count: 1)
       end
+    end
+
+    it 'displays a link to billing' do
+      expect(page).to have_link('Manage')
+      expect(page).to have_content('Billing')
     end
 
     it 'displays a back button to the dashboard' do

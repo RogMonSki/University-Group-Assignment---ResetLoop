@@ -35,6 +35,7 @@ class Ability
     can :show, :checkout
     can :show, :contact_sales
     can :show, :cancel
+    can :show, :billing
     can :create, Charter
     can :update, Charter, user_id: user.id
     can :read, Charter, user_id: user.id

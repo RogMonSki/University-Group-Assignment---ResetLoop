@@ -1,15 +1,30 @@
-document.addEventListener('change', function() {
-  const freqSelect = document.getElementById('freq-select');
-  const customDays = document.getElementById('custom-days-input');
-  const saveBtn = document.getElementById('save-btn');
+document.addEventListener('DOMContentLoaded', function() {
+  // Auto-fill a default time when any day checkbox is checked in a section,
+  // but only if the corresponding time field is empty.
+  const sections = [
+    { daysSelector: 'input[type="checkbox"][name*="reminder_days"]',
+      timeSelector: 'input[type="time"][name*="reminder_time"]',
+      defaultTime: '09:00' },
+    { daysSelector: 'input[type="checkbox"][name*="charter_reminder_days"]',
+      timeSelector: 'input[type="time"][name*="charter_reminder_time"]',
+      defaultTime: '09:00' }
+  ];
 
-  // All transition logic
-  if (freqSelect && customDays) {
-    customDays.style.display = freqSelect.value === 'custom' ? 'block' : 'none';
-  }
+  sections.forEach(function(section) {
+    const timeInput = document.querySelector(section.timeSelector);
+    const dayInputs = document.querySelectorAll(section.daysSelector);
 
-  // Detected change of save settings, highlight
-  if (saveBtn) {
-    saveBtn.classList.add('btn-highlight');
-  }
+    if (!timeInput) return;
+
+    dayInputs.forEach(function(dayInput) {
+      dayInput.addEventListener('change', function() {
+        const anyChecked = Array.from(dayInputs).some(function(cb) {
+          return cb.checked;
+        });
+        if (anyChecked && !timeInput.value) {
+          timeInput.value = section.defaultTime;
+        }
+      });
+    });
+  });
 });
