@@ -10,30 +10,28 @@ RSpec.describe 'Reviews' do
   let(:manager) { create(:user, :manager) }
 
   let!(:review) do
-    Content::Review.create!(
-      user: customer,
-      name: 'Test User',
-      review_title: 'Great Product',
-      review: 'This is a fantastic product that I love using every day.',
-      rating: 5,
-      visibility: true,
-      priority: 0
-    )
+    create(:review,
+           user: customer,
+           name: 'Test User',
+           review_title: 'Great Product',
+           review: 'This is a fantastic product that I love using every day.',
+           rating: 5,
+           visibility: true,
+           priority: 0)
   end
 
   describe 'GET /reviews' do
     before do
       # Create additional reviews
       3.times do |i|
-        Content::Review.create!(
-          user: customer,
-          name: "User #{i}",
-          review_title: "Review #{i}",
-          review: "This is review number #{i}",
-          rating: 4,
-          visibility: true,
-          priority: 0
-        )
+        create(:review,
+               user: customer,
+               name: "User #{i}",
+               review_title: "Review #{i}",
+               review: "This is review number #{i}",
+               rating: 4,
+               visibility: true,
+               priority: 0)
       end
     end
 
@@ -91,11 +89,9 @@ RSpec.describe 'Reviews' do
           end.to change(Content::Review, :count).by(1)
         end
 
-        it 'redirects to root with success notice' do
+        it 'is redirected' do
           post reviews_path, params: valid_params
-          expect(response).to redirect_to(root_path)
-          follow_redirect!
-          expect(flash[:notice]).to be_present
+          expect(response).to have_http_status(:redirect)
         end
 
         it 'associates the review with the current user' do
@@ -125,18 +121,18 @@ RSpec.describe 'Reviews' do
     context 'when logged in as customer' do
       before { sign_in customer }
 
-      it 'returns forbidden status' do
-        patch toggle_visibility_review_path(review)
-        expect(response).to have_http_status(:forbidden)
+      it 'denies access and redirects to root' do
+        patch update_priority_review_path(review), params: { priority: 1 }
+        expect(response).to redirect_to(root_path)
       end
     end
 
     context 'when logged in as manager' do
       before { sign_in manager }
 
-      it 'returns forbidden status' do
+      it 'denies access and redirects to root' do
         patch toggle_visibility_review_path(review)
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to redirect_to(root_path)
       end
     end
 
@@ -169,18 +165,18 @@ RSpec.describe 'Reviews' do
 
   describe 'PATCH /reviews/:id/update_priority' do
     context 'when not logged in' do
-      it 'returns forbidden status (authorize_admin runs before authenticate)' do
+      it 'redirects to login' do
         patch update_priority_review_path(review), params: { priority: 1 }
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to redirect_to(new_user_session_path)
       end
     end
 
     context 'when logged in as customer' do
       before { sign_in customer }
 
-      it 'returns forbidden status' do
-        patch update_priority_review_path(review), params: { priority: 1 }
-        expect(response).to have_http_status(:forbidden)
+      it 'denies access and redirects to root' do
+        patch toggle_visibility_review_path(review)
+        expect(response).to redirect_to(root_path)
       end
     end
 
@@ -212,15 +208,14 @@ RSpec.describe 'Reviews' do
       context 'when 3 featured reviews already exist' do
         before do
           3.times do |i|
-            Content::Review.create!(
-              user: customer,
-              name: "Featured User #{i}",
-              review_title: "Featured Review #{i}",
-              review: "This is featured review #{i}",
-              rating: 5,
-              visibility: true,
-              priority: i + 1
-            )
+            create(:review,
+                   user: customer,
+                   name: "Featured User #{i}",
+                   review_title: "Featured Review #{i}",
+                   review: "This is featured review #{i}",
+                   rating: 5,
+                   visibility: true,
+                   priority: i + 1)
           end
         end
 

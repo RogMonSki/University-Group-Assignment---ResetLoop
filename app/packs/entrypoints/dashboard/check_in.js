@@ -294,7 +294,7 @@ export function initCheckIn() {
             var overlay = document.getElementById('check-in-overlay');
             if (overlay) overlay.classList.remove('active');
             resetPhotoForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -704,7 +704,7 @@ export function initCheckIn() {
           setTimeout(function () {
             overlay.classList.remove('active');
             resetVideoForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -744,7 +744,7 @@ export function initCheckIn() {
           setTimeout(function () {
             overlay.classList.remove('active');
             resetTextForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -843,7 +843,7 @@ export function initCheckIn() {
           setTimeout(function () {
             overlay.classList.remove('active');
             resetVoiceForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {

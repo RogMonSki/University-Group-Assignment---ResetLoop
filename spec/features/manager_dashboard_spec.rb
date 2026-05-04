@@ -10,14 +10,14 @@ RSpec.describe 'Manager Dashboard', :js do
 
   before do
     # Create hover events
-    Analytics::FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
-    Analytics::FeatureEvent.create!(feature_name: 'Enterprise Security', event_type: 'hover', duration: 1200)
-    Analytics::FeatureEvent.create!(feature_name: 'Advanced Analytics', event_type: 'hover', duration: 1800)
+    create(:feature_event, feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
+    create(:feature_event, feature_name: 'Enterprise Security', event_type: 'hover', duration: 1200)
+    create(:feature_event, feature_name: 'Advanced Analytics', event_type: 'hover', duration: 1800)
 
     # Create share events
-    Analytics::FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
-    Analytics::FeatureEvent.create!(feature_name: 'Enterprise Security', event_type: 'share', platform: 'LinkedIn')
-    Analytics::FeatureEvent.create!(feature_name: 'Advanced Analytics', event_type: 'share', platform: 'Email')
+    create(:feature_event, feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
+    create(:feature_event, feature_name: 'Enterprise Security', event_type: 'share', platform: 'LinkedIn')
+    create(:feature_event, feature_name: 'Advanced Analytics', event_type: 'share', platform: 'Email')
 
     login_as(manager, scope: :user)
     visit dashboard_manager_path

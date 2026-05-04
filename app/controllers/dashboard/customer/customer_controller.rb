@@ -29,7 +29,7 @@ module Dashboard
           redirect_to dashboard_customer_path, notice: 'Your Reminder settings updated successfully!'
         else
           @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
-          redirect_to dashboard_customer_path, notice: 'Failed to updated your settings'
+          redirect_to dashboard_customer_path, notice: 'Failed to update your settings'
         end
       end
 

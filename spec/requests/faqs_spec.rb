@@ -278,7 +278,7 @@ RSpec.describe 'Faqs' do
 
       it 'sets an access denied alert' do
         delete faq_path(faq)
-        expect(flash[:alert]).to eq('Access denied.')
+        expect(flash[:alert]).to eq('You are not authorized to access this page.')
       end
 
       it 'does not delete the FAQ' do
@@ -300,7 +300,7 @@ RSpec.describe 'Faqs' do
 
       it 'sets an access denied alert' do
         delete faq_path(faq)
-        expect(flash[:alert]).to eq('Access denied.')
+        expect(flash[:alert]).to eq('You are not authorized to access this page.')
       end
 
       it 'does not delete the FAQ' do

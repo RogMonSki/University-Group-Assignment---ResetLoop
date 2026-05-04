@@ -1,7 +1,7 @@
 .card.shadow-sm
   .card-header.bg-white.d-flex.justify-content-between.align-items-center
     %h2.h5.mb-0 Personal Charters
-    %span.badge.bg-primary.rounded-pill= @personal_charters.count
+    %span.badge.bg-primary.rounded-pill= personal_charters.count
   .card-body.p-0
     .table-responsive
       %table.table.table-hover.mb-0
@@ -12,8 +12,8 @@
             %th Created
             %th.text-end Actions
         %tbody
-          - if @personal_charters.any?
-            - @personal_charters.each do |charter|
+          - if personal_charters.any?
+            - personal_charters.each do |charter|
               %tr
                 %td.align-middle= charter.name
                 %td.align-middle= charter.user&.name || charter.user&.email || 'Unknown'

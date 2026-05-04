@@ -4,7 +4,6 @@
 module Public
   class FaqsController < ApplicationController
     before_action :authenticate_user!, only: %i[update toggle_visibility destroy]
-    before_action :require_admin, only: %i[update toggle_visibility destroy]
     before_action :set_faq, only: %i[update toggle_visibility destroy]
 
     def index
@@ -12,8 +11,7 @@ module Public
     end
 
     def increment_click
-      faq = Content::Faq.find(params[:id])
-      faq.update(clicks: faq.clicks + 1)
+      Content::Faq.increment_counter(:clicks, params[:id])
       head :ok
     end
 
@@ -34,6 +32,7 @@ module Public
     end
 
     def update
+      authorize! :manage, @faq
       if @faq.update(faq_update_params)
         redirect_to dashboard_admin_path, notice: 'FAQ updated successfully.'
       else
@@ -43,11 +42,13 @@ module Public
     end
 
     def toggle_visibility
+      authorize! :manage, @faq
       @faq.update(visible: !@faq.visible)
       redirect_to dashboard_admin_path, notice: "FAQ #{@faq.visible? ? 'published' : 'unpublished'}."
     end
 
     def destroy
+      authorize! :manage, @faq
       @faq.destroy
       redirect_to dashboard_admin_path, notice: 'FAQ deleted successfully.'
     end
@@ -64,12 +65,6 @@ module Public
 
     def faq_update_params
       params.expect(faq: %i[question answer visible])
-    end
-
-    def require_admin
-      return if current_user&.admin?
-
-      redirect_to root_path, alert: 'Access denied.'
     end
   end
 end

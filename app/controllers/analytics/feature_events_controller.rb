@@ -6,13 +6,17 @@ module Analytics
     skip_before_action :verify_authenticity_token
 
     def create
-      Analytics::FeatureEvent.create!(
-        feature_name: params[:feature_name],
-        event_type: params[:event_type],
-        duration: params[:duration],
-        platform: params[:platform]
-      )
+      authorize! :create, Analytics::FeatureEvent
+      Analytics::FeatureEvent.create!(feature_event_params)
       head :ok
+    rescue ActiveRecord::RecordInvalid
+      head :unprocessable_content
+    end
+
+    private
+
+    def feature_event_params
+      params.permit(:feature_name, :event_type, :duration, :platform)
     end
   end
 end

@@ -18,22 +18,22 @@ RSpec.describe Analytics::PageVisit do
 
   describe 'associations' do
     it 'optionally belongs to a user' do
-      visit_with_user = described_class.create!(user: user, page_url: '/', ip_address: '127.0.0.1')
+      visit_with_user = create(:page_visit, user: user, page_url: '/', ip_address: '127.0.0.1')
       expect(visit_with_user.user).to eq(user)
 
-      visit_without_user = described_class.create!(page_url: '/', ip_address: '127.0.0.1')
+      visit_without_user = create(:page_visit, page_url: '/', ip_address: '127.0.0.1')
       expect(visit_without_user.user).to be_nil
     end
   end
 
   describe 'attributes' do
     it 'stores page_url correctly' do
-      visit = described_class.create!(page_url: '/home', ip_address: '127.0.0.1')
+      visit = create(:page_visit, page_url: '/home', ip_address: '127.0.0.1')
       expect(visit.page_url).to eq('/home')
     end
 
     it 'stores ip_address correctly' do
-      visit = described_class.create!(page_url: '/', ip_address: '192.168.1.100')
+      visit = create(:page_visit, page_url: '/', ip_address: '192.168.1.100')
       expect(visit.ip_address).to eq('192.168.1.100')
     end
   end
@@ -41,12 +41,12 @@ RSpec.describe Analytics::PageVisit do
   describe '.analytics' do
     before do
       # Create visits over the past week
-      described_class.create!(page_url: '/', ip_address: '127.0.0.1', created_at: 1.day.ago)
-      described_class.create!(page_url: '/', ip_address: '127.0.0.2', created_at: 1.day.ago)
-      described_class.create!(page_url: '/', ip_address: '127.0.0.3', created_at: 2.days.ago)
-      described_class.create!(page_url: '/', ip_address: '127.0.0.4', created_at: 3.days.ago)
+      create(:page_visit, page_url: '/', ip_address: '127.0.0.1', created_at: 1.day.ago)
+      create(:page_visit, page_url: '/', ip_address: '127.0.0.2', created_at: 1.day.ago)
+      create(:page_visit, page_url: '/', ip_address: '127.0.0.3', created_at: 2.days.ago)
+      create(:page_visit, page_url: '/', ip_address: '127.0.0.4', created_at: 3.days.ago)
       # Create a visit older than 1 week (should not be included)
-      described_class.create!(page_url: '/', ip_address: '127.0.0.5', created_at: 10.days.ago)
+      create(:page_visit, page_url: '/', ip_address: '127.0.0.5', created_at: 10.days.ago)
     end
 
     it 'returns visits grouped by date' do

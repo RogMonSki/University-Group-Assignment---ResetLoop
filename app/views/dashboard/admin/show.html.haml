@@ -10,24 +10,24 @@
 
     .row
       .col-12.col-lg-6.mb-4
-        = render 'dashboard/admin/users'
+        = render 'dashboard/admin/users', users: @users
 
       .col-12.col-lg-6.mb-4
         = render 'dashboard/admin/registrations'
 
     .row
       .col-12.col-lg-6.mb-4
-        = render 'dashboard/admin/questions'
+        = render 'dashboard/admin/questions', pending_faqs: @pending_faqs, visible_faqs: @visible_faqs
 
       .col-12.col-lg-6.mb-4
         = render 'dashboard/admin/reviews'
 
     .row
       .col-12.mb-4
-        = render 'dashboard/admin/check_ins'
+        = render 'dashboard/admin/check_ins', check_ins: @check_ins, check_in_date: @check_in_date
     .row
       .col-12.mb-4
-        = render 'dashboard/admin/charters'
+        = render 'dashboard/admin/charters', personal_charters: @personal_charters
     .row
       .col-12.mb-4
-        = render 'dashboard/admin/groups'
+        = render 'dashboard/admin/groups', groups: @groups

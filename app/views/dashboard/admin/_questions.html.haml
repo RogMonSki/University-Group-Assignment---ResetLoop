@@ -5,31 +5,31 @@
       FAQ Management
     .d-flex.gap-2
       %span.badge.bg-warning
-        = @pending_faqs.count
+        = pending_faqs.count
         Pending
       %span.badge.bg-success
-        = @visible_faqs.count
+        = visible_faqs.count
         Published
 
   .card-body
-    - if @pending_faqs.any? || @visible_faqs.any?
+    - if pending_faqs.any? || visible_faqs.any?
       %ul.nav.nav-tabs.mb-3
         %li.nav-item
           %a.nav-link.active{ href: '#pending-faqs', data: { bs_toggle: 'tab' } }
             %i.bi-hourglass-split.me-1
             Pending
-            %span.badge.bg-warning.ms-2= @pending_faqs.count
+            %span.badge.bg-warning.ms-2= pending_faqs.count
         %li.nav-item
           %a.nav-link{ href: '#published-faqs', data: { bs_toggle: 'tab' } }
             %i.bi-eye.me-1
             Published
-            %span.badge.bg-success.ms-2= @visible_faqs.count
+            %span.badge.bg-success.ms-2= visible_faqs.count
 
       .tab-content
         / Pending FAQs Tab
         #pending-faqs.tab-pane.fade.show.active
-          - if @pending_faqs.any?
-            = render partial: 'dashboard/admin/faq_card', collection: @pending_faqs, as: :faq
+          - if pending_faqs.any?
+            = render partial: 'dashboard/admin/faq_card', collection: pending_faqs, as: :faq
           - else
             .text-center.text-muted.py-4
               %i.bi-check-circle.display-4.d-block.mb-2
@@ -37,8 +37,8 @@
 
         / Published FAQs Tab
         #published-faqs.tab-pane.fade
-          - if @visible_faqs.any?
-            = render partial: 'dashboard/admin/faq_card', collection: @visible_faqs, as: :faq
+          - if visible_faqs.any?
+            = render partial: 'dashboard/admin/faq_card', collection: visible_faqs, as: :faq
           - else
             .text-center.text-muted.py-4
               %i.bi-question-circle.display-4.d-block.mb-2
@@ -55,7 +55,7 @@
     %span.text-muted.small
       %i.bi-info-circle.me-1
       Click tracking records when users expand FAQs
-    - if (@pending_faqs.count + @visible_faqs.count) > 0
+    - if (pending_faqs.count + visible_faqs.count) > 0
       = link_to root_path(anchor: 'faq'), class: 'btn btn-primary-amber btn-sm', target: '_blank' do
         %i.bi-eye.me-1
         View Public FAQ

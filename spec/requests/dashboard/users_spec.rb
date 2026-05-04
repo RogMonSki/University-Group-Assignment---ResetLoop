@@ -561,7 +561,8 @@ RSpec.describe 'Dashboard::Users' do
         end
 
         it 'can update user to admin role' do
-          patch dashboard_admin_user_path(user_to_update), params: { user: { email: 'original@example.com', role: 'admin' } }
+          patch dashboard_admin_user_path(user_to_update),
+                params: { user: { email: 'original@example.com', role: 'admin' } }
           expect(user_to_update.reload.role).to eq('admin')
         end
       end
@@ -586,7 +587,8 @@ RSpec.describe 'Dashboard::Users' do
 
         it 'does not update user with short password' do
           old_password = user_to_update.encrypted_password
-          patch dashboard_admin_user_path(user_to_update), params: { user: { password: '123', password_confirmation: '123' } }
+          patch dashboard_admin_user_path(user_to_update),
+                params: { user: { password: '123', password_confirmation: '123' } }
           expect(user_to_update.reload.encrypted_password).to eq(old_password)
         end
 

@@ -8,7 +8,7 @@ module Dashboard
 
       def flag
         @check_in = CheckIn.find(params[:id])
-        authorize! :flag, CheckIn
+        authorize! :flag, @check_in
         @check_in.update!(flagged_for_deletion: !@check_in.flagged_for_deletion)
         redirect_back_or_to(dashboard_admin_path)
       end
@@ -17,12 +17,14 @@ module Dashboard
         authorize! :create, CheckIn
         @check_in = current_user.check_ins.new(check_in_params)
 
-        if @check_in.save
+        ActiveRecord::Base.transaction do
+          @check_in.save!
           attach_goals
-          render json: success_response, status: :created
-        else
-          render json: error_response, status: :unprocessable_content
         end
+
+        render json: success_response, status: :created
+      rescue ActiveRecord::RecordInvalid
+        render json: error_response, status: :unprocessable_content
       end
 
       private
@@ -53,7 +55,9 @@ module Dashboard
       end
 
       def check_in_params
-        params.expect(check_in: %i[check_in_type title caption media])
+        permitted = params.expect(check_in: [:check_in_type, :title, :caption, :media, { goal_ids: [],
+                                                                                         complete_goal_ids: [] }])
+        permitted.except(:goal_ids, :complete_goal_ids)
       end
 
       def success_response
@@ -61,7 +65,8 @@ module Dashboard
       end
 
       def error_response
-        { success: false, errors: @check_in.errors.full_messages }
+        errors = @check_in&.errors&.full_messages
+        { success: false, errors: errors.presence || ['Check-in could not be saved.'] }
       end
 
       def check_in_json(check_in)

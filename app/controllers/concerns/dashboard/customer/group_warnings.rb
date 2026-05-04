@@ -8,9 +8,9 @@ module Dashboard
 
       private
 
-      # rubocop:disable Rails/SkipsModelValidations -- atomic counter update
       def warn_leader(group)
-        group.update_column(:leader_warnings_count, group.leader_warnings_count + 1)
+        Core::Group.increment_counter(:leader_warnings_count, group.id)
+        group.reload
 
         unless leader_threshold_met?(group)
           return redirect_to dashboard_admin_path,
@@ -24,7 +24,8 @@ module Dashboard
         membership = group.group_memberships.find_by(user: user)
         return redirect_to dashboard_admin_path, alert: 'Member not found.' unless membership
 
-        membership.update_column(:warnings_count, membership.warnings_count + 1)
+        Core::GroupMembership.increment_counter(:warnings_count, membership.id)
+        membership.reload
 
         if membership.warnings_count >= Core::Group::WARNINGS_BEFORE_REMOVAL
           membership.destroy
@@ -34,7 +35,6 @@ module Dashboard
           redirect_to dashboard_admin_path, notice: "Warning issued to #{user.name}."
         end
       end
-      # rubocop:enable Rails/SkipsModelValidations
 
       def leader_threshold_met?(group)
         group.leader_warnings_count >= Core::Group::WARNINGS_BEFORE_REMOVAL

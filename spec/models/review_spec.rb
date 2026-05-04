@@ -31,7 +31,7 @@ RSpec.describe Content::Review do
 
   describe 'associations' do
     it 'belongs to a user' do
-      review = described_class.new(user: user)
+      review = build(:review, user: user)
       expect(review.user).to eq(user)
     end
   end
@@ -49,64 +49,61 @@ RSpec.describe Content::Review do
     end
 
     it 'can be created with valid attributes' do
-      review = described_class.new(valid_attributes)
+      review = build(:review, valid_attributes)
       expect(review.save).to be true
     end
 
     it 'requires a user' do
-      review = described_class.new(valid_attributes.merge(user: nil))
+      review = build(:review, valid_attributes.merge(user: nil))
       expect(review).not_to be_valid
     end
   end
 
   describe 'defaults' do
     it 'defaults priority to 0' do
-      review = described_class.create!(
-        user: user,
-        name: 'Test',
-        review_title: 'Title',
-        review: 'Content',
-        rating: 5,
-        visibility: true
-      )
+      review = create(:review,
+                      user: user,
+                      name: 'Test',
+                      review_title: 'Title',
+                      review: 'Content',
+                      rating: 5,
+                      visibility: true)
       expect(review.priority).to eq(0)
     end
 
     it 'defaults views to 0' do
-      review = described_class.create!(
-        user: user,
-        name: 'Test',
-        review_title: 'Title',
-        review: 'Content',
-        rating: 5,
-        visibility: true
-      )
+      review = create(:review,
+                      user: user,
+                      name: 'Test',
+                      review_title: 'Title',
+                      review: 'Content',
+                      rating: 5,
+                      visibility: true)
       expect(review.views).to eq(0)
     end
   end
 
   describe '#visible?' do
     it 'returns true when visibility is true' do
-      review = described_class.new(visibility: true)
+      review = build(:review, visibility: true)
       expect(review.visible?).to be true
     end
 
     it 'returns false when visibility is false' do
-      review = described_class.new(visibility: false)
+      review = build(:review, visibility: false)
       expect(review.visible?).to be false
     end
   end
 
   describe 'incrementing views' do
     let(:review) do
-      described_class.create!(
-        user: user,
-        name: 'Test',
-        review_title: 'Title',
-        review: 'Content',
-        rating: 5,
-        visibility: true
-      )
+      create(:review,
+             user: user,
+             name: 'Test',
+             review_title: 'Title',
+             review: 'Content',
+             rating: 5,
+             visibility: true)
     end
 
     it 'can increment views' do

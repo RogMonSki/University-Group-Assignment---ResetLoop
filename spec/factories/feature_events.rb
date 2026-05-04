@@ -13,9 +13,9 @@
 #  updated_at   :datetime         not null
 #
 FactoryBot.define do
-  factory :feature_event do
+  factory :feature_event, class: 'Analytics::FeatureEvent' do
     feature_name { 'MyString' }
-    event_type { 'MyString' }
+    event_type { 'hover' }
     duration { 1 }
   end
 end

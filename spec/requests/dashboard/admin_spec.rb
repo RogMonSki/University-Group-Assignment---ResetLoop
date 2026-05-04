@@ -153,7 +153,7 @@ RSpec.describe 'Admin Dashboard' do
 
   describe 'GET /dashboard/admin/journey/:id' do
     let(:admin) { create(:user, :admin) }
-    let!(:interest) { Content::Interest.create!(email: 'test@example.com', ip_address: '192.168.1.1') }
+    let!(:interest) { create(:interest, email: 'test@example.com', ip_address: '192.168.1.1') }
 
     context 'when not logged in' do
       it 'redirects to login page' do
@@ -171,7 +171,7 @@ RSpec.describe 'Admin Dashboard' do
       end
 
       it 'shows page visits for the interest IP' do
-        Analytics::PageVisit.create!(ip_address: interest.ip_address, page_url: '/')
+        create(:page_visit, ip_address: interest.ip_address, page_url: '/')
         get journey_dashboard_admin_path(id: interest.id)
         expect(response).to have_http_status(:success)
       end

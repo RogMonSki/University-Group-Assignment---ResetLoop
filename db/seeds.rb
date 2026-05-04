@@ -5,12 +5,12 @@
 #
 # Examples:
 #
-#   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
+#   movies = Movie.create([{ name: "Star Wars }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
 Rails.logger.debug 'Clearing old data...'
-Review.destroy_all
-Faq.destroy_all
+Content::Faq.destroy_all
+Content::Review.destroy_all
 User.destroy_all
 Rails.logger.debug 'Old data cleared.'
 
@@ -59,7 +59,7 @@ content = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusm
 name = 'Jone Doe'
 
 10.times do |i|
-  review = Review.create!(
+  review = Content::Review.create!(
     review_title: titles.sample,
     name: name,
     review: content,
@@ -74,7 +74,7 @@ name = 'Jone Doe'
   # make top 3 reviews
   review.update(priority: i) if i + 1 <= 4
 end
-Rails.logger.debug { "Created #{Review.count} reviews." }
+Rails.logger.debug { "Created #{Content::Review.count} reviews." }
 
 Rails.logger.debug 'Creating sample FAQs...'
 
@@ -133,7 +133,7 @@ faqs = [
 ]
 
 faqs.each do |faq_attrs|
-  faq = Faq.find_or_initialize_by(question: faq_attrs[:question])
+  faq = Content::Faq.find_or_initialize_by(question: faq_attrs[:question])
   faq.update!(faq_attrs)
   Rails.logger.debug { "  Created/updated FAQ: #{faq.question}" }
 end

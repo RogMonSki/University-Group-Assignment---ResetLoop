@@ -39,10 +39,8 @@ FactoryBot.define do
       end
 
       after(:create) do |group, evaluator|
-        evaluator.members_count.times do
-          user = create(:user)
-          create(:group_membership, group: group, user: user)
-        end
+        users = create_list(:user, evaluator.members_count)
+        users.each { |user| create(:group_membership, group: group, user: user) }
       end
     end
   end

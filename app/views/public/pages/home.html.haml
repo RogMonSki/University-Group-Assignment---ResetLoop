@@ -220,7 +220,8 @@
               modal_open: 'See customer testimonials',
               modal_id: 'view_reviews',
               modal_title: 'Customer Testimonials',
-              modal_body: 'public/reviews/view'
+              modal_body: 'public/reviews/view',
+              modal_locals: { reviews: @reviews, has_more: @has_more, next_offset: @next_offset }
             - if user_signed_in?
               = render 'components/modal',
                 modal_open: 'Leave a review',

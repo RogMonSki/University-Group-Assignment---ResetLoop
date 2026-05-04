@@ -77,7 +77,7 @@ module Dashboard
         def charter_params
           params.expect(
             charter: [:name,
-                      { goals_attributes: [%i[id title description _destroy]] }]
+                      { goals_attributes: %i[id title description _destroy] }]
           )
         end
       end

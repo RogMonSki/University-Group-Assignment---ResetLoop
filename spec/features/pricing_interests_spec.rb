@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.feature 'Pricing interest tracking', :js do
+RSpec.feature 'Pricing interest tracking' do
   scenario 'user clicks the Free plan CTA' do
     visit root_path
 

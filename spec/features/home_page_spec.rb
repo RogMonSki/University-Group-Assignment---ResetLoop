@@ -374,15 +374,14 @@ RSpec.describe 'Home Page' do
 
   def create_list_of_reviews(reviewer)
     3.times do |i|
-      Content::Review.create!(
-        user: reviewer,
-        name: "Reviewer #{i}",
-        review_title: "Review Title #{i}",
-        review: "This is a test review number #{i} with enough content.",
-        rating: 5,
-        visibility: true,
-        priority: i + 1
-      )
+      create(:review,
+             user: reviewer,
+             name: "Reviewer #{i}",
+             review_title: "Review Title #{i}",
+             review: "This is a test review number #{i} with enough content.",
+             rating: 5,
+             visibility: true,
+             priority: i + 1)
     end
   end
 end

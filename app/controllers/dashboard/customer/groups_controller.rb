@@ -36,17 +36,23 @@ module Dashboard
       end
 
       def invite
+        authorize! :show, :customer_dashboard
         @invite_url = join_dashboard_customer_groups_url(token: @group.invite_token)
       end
 
       def regenerate_invite
+        authorize! :manage, @group
         @group.regenerate_invite_token!
         redirect_to invite_dashboard_customer_group_path(@group), notice: 'Invite link regenerated.'
       end
 
       def remove_member
+        authorize! :manage, @group
         user = User.find(params[:user_id])
-        return redirect_to dashboard_customer_group_path(@group), alert: 'Cannot remove the group owner.' if user == @group.owner
+        if user == @group.owner
+          return redirect_to dashboard_customer_group_path(@group),
+                             alert: 'Cannot remove the group owner.'
+        end
 
         membership = @group.group_memberships.find_by(user: user)
         return redirect_to dashboard_customer_group_path(@group), alert: 'Member not found.' unless membership
@@ -56,6 +62,7 @@ module Dashboard
       end
 
       def join
+        authorize! :show, :customer_dashboard
         group = Core::Group.find_by(invite_token: params[:token])
         return redirect_to dashboard_customer_path, alert: 'Invalid or expired invite link.' unless group
 

@@ -22,15 +22,7 @@ module Public
 
     def dashboard
       authenticate_user! # Have to login
-
-      case current_user.role
-      when 'admin'
-        redirect_to dashboard_admin_path
-      when 'manager'
-        redirect_to dashboard_manager_path
-      else
-        redirect_to dashboard_customer_path
-      end
+      redirect_to dashboard_path_for(current_user)
     end
 
     private
@@ -41,6 +33,15 @@ module Public
         page_url: request.path,
         ip_address: request.remote_ip
       )
+    rescue StandardError
+      nil
+    end
+
+    def dashboard_path_for(user)
+      return dashboard_admin_path if user.admin?
+      return dashboard_manager_path if user.manager?
+
+      dashboard_customer_path
     end
   end
 end

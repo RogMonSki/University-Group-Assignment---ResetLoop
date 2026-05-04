@@ -9,9 +9,9 @@ RSpec.describe 'Interests' do
 
   describe 'GET /interests/new' do
     context 'when not logged in' do
-      it 'redirects to login' do
+      it 'returns a successful response' do
         get new_interests_path
-        expect(response).to redirect_to(new_user_session_path)
+        expect(response).to have_http_status(:success)
       end
     end
 
@@ -32,9 +32,10 @@ RSpec.describe 'Interests' do
 
   describe 'POST /interests' do
     context 'when not logged in' do
-      it 'redirects to login' do
-        post interests_path, params: { interest: { email: 'test@example.com' } }
-        expect(response).to redirect_to(new_user_session_path)
+      it 'creates a new interest record' do
+        expect do
+          post interests_path, params: { interest: { email: 'test@example.com' } }
+        end.to change(Content::Interest, :count).by(1)
       end
     end
 

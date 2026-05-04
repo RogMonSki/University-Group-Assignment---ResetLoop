@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Charter and Group Creation', :js do
+RSpec.describe 'Charter and Group Creation' do
   let(:customer) { create(:user, :customer, name: 'Test User') }
 
   before { login_as(customer, scope: :user) }

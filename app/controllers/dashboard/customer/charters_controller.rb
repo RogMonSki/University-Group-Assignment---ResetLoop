@@ -23,7 +23,7 @@ module Dashboard
       end
 
       def create
-        authorize! :show, :customer_dashboard
+        authorize! :create, Charter
         @charter = build_solo_charter
 
         if @charter.save
@@ -35,7 +35,7 @@ module Dashboard
       end
 
       def update
-        authorize! :show, :customer_dashboard
+        authorize! :update, @charter
         if @charter.update(charter_params)
           redirect_path = current_user.admin? ? dashboard_admin_path : dashboard_customer_charter_path(@charter)
           redirect_to redirect_path, notice: 'Charter updated successfully!'
@@ -68,7 +68,7 @@ module Dashboard
         params.expect(
           charter: [:charter_type,
                     :name,
-                    { goals_attributes: [%i[id title description _destroy]] }]
+                    { goals_attributes: %i[id title description _destroy] }]
         )
       end
     end

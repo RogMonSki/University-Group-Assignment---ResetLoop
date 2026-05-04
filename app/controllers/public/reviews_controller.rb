@@ -3,9 +3,7 @@
 # app/controllers/public/reviews_controller.rb
 module Public
   class ReviewsController < ApplicationController
-    before_action :authenticate_user!, only: %i[toggle_visibility create]
-
-    before_action :authorize_admin!, only: %i[toggle_visibility update_priority]
+    before_action :authenticate_user!, only: %i[toggle_visibility update_priority create]
 
     def index
       @limit = 5
@@ -21,8 +19,7 @@ module Public
     end
 
     def increment_views
-      @review = Content::Review.find(params[:id])
-      @review.update(views: @review.views + 1)
+      Content::Review.increment_counter(:views, params[:id])
 
       head :no_content # We don't need to return HTML, just a success signal
     end
@@ -40,6 +37,7 @@ module Public
     end
 
     def toggle_visibility
+      authorize! :manage, Content::Review
       # POST call, toggles an indidivual posts visibility
       @review = Content::Review.find(params[:id])
 
@@ -50,6 +48,7 @@ module Public
     end
 
     def update_priority
+      authorize! :manage, Content::Review
       @review = Content::Review.find(params[:id])
       new_priority = params[:priority].to_i
 
@@ -68,9 +67,9 @@ module Public
 
     def visible_reviews
       Content::Review.where(visibility: true)
-            .order(priority: :asc)
-            .limit(@limit)
-            .offset(@offset)
+                     .order(priority: :asc)
+                     .limit(@limit)
+                     .offset(@offset)
     end
 
     def validate_priority(priority)
@@ -82,12 +81,6 @@ module Public
 
     def featured_count_excluding(review)
       Content::Review.where('priority > 0').where.not(id: review.id).count
-    end
-
-    def authorize_admin!
-      return if current_user&.admin?
-
-      render json: { error: 'Unauthorized access' }, status: :forbidden
     end
   end
 end

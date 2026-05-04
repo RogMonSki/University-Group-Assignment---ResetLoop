@@ -33,10 +33,8 @@ module Core
     validate :not_group_owner
     validate :group_not_full
 
-    # rubocop:disable Rails/SkipsModelValidations -- atomic counter update; group validations need not run
-    after_create  { group.update_column(:user_count, group.user_count + 1) }
-    after_destroy { group.update_column(:user_count, group.user_count - 1) }
-    # rubocop:enable Rails/SkipsModelValidations
+    after_create  { Core::Group.increment_counter(:user_count, group_id) }
+    after_destroy { Core::Group.decrement_counter(:user_count, group_id) }
 
     private
 

@@ -3,7 +3,14 @@
 # Handles user interest registration and listing.
 module Public
   class InterestsController < ApplicationController
-    before_action :authenticate_user!
+    before_action :authenticate_user!, only: :index
+    def index
+      @monthly_interests = Content::Interest.group_by_month(:created_at, format: '%Y-%m').count
+
+      @labels = @monthly_interests.keys
+      @data = @monthly_interests.values
+    end
+
     def new
       @interest = Content::Interest.new
     end
@@ -26,13 +33,6 @@ module Public
     def interest_params
       # Using username, email, phone, details
       params.expect(interest: %i[username email phone details])
-    end
-
-    def index
-      @monthly_interests = Content::Interest.group_by_month(:created_at, format: '%Y-%m').count
-
-      @labels = @monthly_interests.keys
-      @data = @monthly_interests.values
     end
   end
 end

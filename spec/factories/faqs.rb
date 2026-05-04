@@ -13,10 +13,14 @@
 #
 FactoryBot.define do
   factory :faq, class: 'Content::Faq' do
-    email { 'test@example.com' }
-    question { 'Sample question?' }
+    sequence(:email) { |n| "user#{n}@example.com" }
+    sequence(:question) { |n| "Sample question #{n}?" }
     answer { '' }
     visible { false }
     clicks { 0 }
+
+    trait :published do
+      visible { true }
+    end
   end
 end

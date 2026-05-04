@@ -17,6 +17,7 @@ module Dashboard
       end
 
       def journey
+        authorize! :show, :admin_dashboard
         @interest = Content::Interest.find(params[:id])
         @page_visits = Analytics::PageVisit.where(ip_address: @interest.ip_address).order(:created_at)
       end
@@ -39,11 +40,16 @@ module Dashboard
       end
 
       def load_check_ins
-        @check_in_date = params[:date].present? ? Date.parse(params[:date]) : Date.current
+        @check_in_date = parsed_check_in_date
         @check_ins = CheckIn.includes(:user).where(created_at: @check_in_date.all_day).order(created_at: :desc)
+      end
+
+      def parsed_check_in_date
+        return Date.current if params[:date].blank?
+
+        Date.parse(params[:date])
       rescue ArgumentError
-        @check_in_date = Date.current
-        @check_ins = CheckIn.includes(:user).where(created_at: @check_in_date.all_day).order(created_at: :desc)
+        Date.current
       end
     end
   end

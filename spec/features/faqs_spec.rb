@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.feature 'Managing FAQs', :js do
+RSpec.feature 'Managing FAQs' do
   let(:admin) { create(:user, :admin) }
 
   before do
@@ -59,7 +59,7 @@ RSpec.feature 'Managing FAQs', :js do
   end
 end
 
-RSpec.feature 'Public FAQ Submission', :js do
+RSpec.feature 'Public FAQ Submission' do
   scenario 'User submits a question' do
     visit root_path
 
