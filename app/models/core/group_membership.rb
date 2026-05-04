@@ -23,6 +23,7 @@
 #  fk_rails_...  (user_id => users.id)
 #
 module Core
+  # Links users to groups as members, enforcing uniqueness and group capacity.
   class GroupMembership < ApplicationRecord
     self.table_name = 'group_memberships'
 
@@ -33,8 +34,8 @@ module Core
     validate :not_group_owner
     validate :group_not_full
 
-    after_create  { Core::Group.increment_counter(:user_count, group_id) }
-    after_destroy { Core::Group.decrement_counter(:user_count, group_id) }
+    after_create  { Core::Group.increment_counter(:user_count, group_id) } # rubocop:disable Rails/SkipsModelValidations
+    after_destroy { Core::Group.decrement_counter(:user_count, group_id) } # rubocop:disable Rails/SkipsModelValidations
 
     private
 

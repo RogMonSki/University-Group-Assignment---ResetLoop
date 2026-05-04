@@ -12,6 +12,7 @@
 #  user_id    :integer
 #
 module Analytics
+  # Tracks page visits with optional user association for analytics.
   class PageVisit < ApplicationRecord
     self.table_name = 'page_visits'
 

@@ -25,6 +25,7 @@
 #  fk_rails_...  (user_id => users.id)
 #
 module Content
+  # Stores user-submitted reviews with ratings, visibility, and priority ordering.
   class Review < ApplicationRecord
     self.table_name = 'reviews'
 

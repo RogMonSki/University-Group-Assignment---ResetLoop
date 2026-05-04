@@ -14,6 +14,7 @@
 #  updated_at :datetime         not null
 #
 module Content
+  # Stores user interest submissions with contact details and IP tracking.
   class Interest < ApplicationRecord
     self.table_name = 'interests'
   end

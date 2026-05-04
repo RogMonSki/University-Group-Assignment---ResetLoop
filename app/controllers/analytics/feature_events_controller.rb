@@ -2,6 +2,7 @@
 
 # Records feature interaction events (hovers, shares) for analytics.
 module Analytics
+  # Records feature interaction events (hovers, shares) for analytics.
   class FeatureEventsController < ApplicationController
     skip_before_action :verify_authenticity_token
 

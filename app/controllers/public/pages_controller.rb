@@ -2,6 +2,7 @@
 
 # Serves static pages including the home page and handles interest submissions.
 module Public
+  # Serves static pages including the home page and handles interest submissions.
   class PagesController < ApplicationController
     # layout 'landing', only: [:home]
     before_action :register_page_visit, only: [:home]

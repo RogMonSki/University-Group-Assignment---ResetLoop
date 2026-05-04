@@ -15,6 +15,7 @@
 
 # Records user interactions with features (hovers, shares) for analytics.
 module Analytics
+  # Records user interactions with features (hovers, shares) for analytics.
   class FeatureEvent < ApplicationRecord
     self.table_name = 'feature_events'
 

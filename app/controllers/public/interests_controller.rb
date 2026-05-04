@@ -2,6 +2,7 @@
 
 # Handles user interest registration and listing.
 module Public
+  # Handles user interest registration and listing.
   class InterestsController < ApplicationController
     before_action :authenticate_user!, only: :index
     def index

@@ -23,6 +23,7 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 module Core
+  # Represents a user group with membership limits, invite tokens, and ownership.
   class Group < ApplicationRecord
     self.table_name = 'groups'
 

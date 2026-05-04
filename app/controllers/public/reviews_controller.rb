@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# app/controllers/public/reviews_controller.rb
 module Public
+  # Manages user reviews, visibility toggling, priority updates, and view tracking.
   class ReviewsController < ApplicationController
     before_action :authenticate_user!, only: %i[toggle_visibility update_priority create]
 
@@ -19,7 +19,7 @@ module Public
     end
 
     def increment_views
-      Content::Review.increment_counter(:views, params[:id])
+      Content::Review.increment_counter(:views, params[:id]) # rubocop:disable Rails/SkipsModelValidations
 
       head :no_content # We don't need to return HTML, just a success signal
     end

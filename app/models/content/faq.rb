@@ -12,6 +12,7 @@
 #  visible  :boolean          default(TRUE)
 #
 module Content
+  # Represents a frequently asked question entry with answer and visibility.
   class Faq < ApplicationRecord
     self.table_name = 'faq' # explicitly use singular table name
 

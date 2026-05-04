@@ -2,6 +2,7 @@
 
 # Custom Devise registration controller that links new users to Ahoy visits.
 module Auth
+  # Custom Devise registration controller that links new users to Ahoy visits.
   class RegistrationsController < Devise::RegistrationsController
     def create
       super do |resource|

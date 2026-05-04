@@ -17,6 +17,7 @@
 #  index_pricing_interests_on_plan        (plan)
 #
 module Analytics
+  # Records pricing plan interest from visitors for analytics.
   class PricingInterest < ApplicationRecord
     self.table_name = 'pricing_interests'
 

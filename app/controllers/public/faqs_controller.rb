@@ -2,6 +2,7 @@
 
 # Manages FAQ entries including creation, visibility toggling, and click tracking.
 module Public
+  # Manages FAQ entries including creation, visibility toggling, and click tracking.
   class FaqsController < ApplicationController
     before_action :authenticate_user!, only: %i[update toggle_visibility destroy]
     before_action :set_faq, only: %i[update toggle_visibility destroy]
@@ -11,7 +12,7 @@ module Public
     end
 
     def increment_click
-      Content::Faq.increment_counter(:clicks, params[:id])
+      Content::Faq.increment_counter(:clicks, params[:id]) # rubocop:disable Rails/SkipsModelValidations
       head :ok
     end
 

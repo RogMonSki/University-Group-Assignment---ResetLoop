@@ -2,6 +2,7 @@
 
 # Tracks pricing plan interest clicks for analytics.
 module Analytics
+  # Tracks pricing plan interest clicks for analytics.
   class PricingInterestsController < ApplicationController
     def track
       authorize! :create, Analytics::PricingInterest

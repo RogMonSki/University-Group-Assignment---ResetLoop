@@ -9,7 +9,7 @@ module Dashboard
       private
 
       def warn_leader(group)
-        Core::Group.increment_counter(:leader_warnings_count, group.id)
+        Core::Group.increment_counter(:leader_warnings_count, group.id) # rubocop:disable Rails/SkipsModelValidations
         group.reload
 
         unless leader_threshold_met?(group)
@@ -24,9 +24,13 @@ module Dashboard
         membership = group.group_memberships.find_by(user: user)
         return redirect_to dashboard_admin_path, alert: 'Member not found.' unless membership
 
-        Core::GroupMembership.increment_counter(:warnings_count, membership.id)
+        Core::GroupMembership.increment_counter(:warnings_count, membership.id) # rubocop:disable Rails/SkipsModelValidations
         membership.reload
 
+        handle_regular_member_warning(membership, group, user)
+      end
+
+      def handle_regular_member_warning(membership, group, user)
         if membership.warnings_count >= Core::Group::WARNINGS_BEFORE_REMOVAL
           membership.destroy
           redirect_to dashboard_admin_path,
