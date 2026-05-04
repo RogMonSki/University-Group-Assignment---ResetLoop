@@ -6,11 +6,11 @@
     .d-flex.align-items-center.gap-3
       = form_with url: dashboard_admin_path, method: :get, local: true, class: 'd-flex align-items-center gap-2 mb-0' do |f|
         %label.mb-0.small.text-muted{ for: 'check_in_date' } Date:
-        %input.form-control.form-control-sm#check_in_date{ type: 'date', name: 'date', value: @check_in_date.to_s, onchange: 'this.form.submit()' }
-      %span.badge.bg-primary= @check_ins.count
+        %input.form-control.form-control-sm#check_in_date{ type: 'date', name: 'date', value: check_in_date.to_s, onchange: 'this.form.submit()' }
+      %span.badge.bg-primary= check_ins.count
 
   .card-body
-    - if @check_ins.any?
+    - if check_ins.any?
       .table-responsive
         %table.table.table-hover.align-middle
           %thead.table-light
@@ -22,14 +22,14 @@
               %th.text-center Time
               %th.text-end Action
           %tbody
-            - @check_ins.each do |check_in|
+            - badge_class = { 'text' => 'bg-secondary', 'photo' => 'bg-primary', 'video' => 'bg-danger', 'voice' => 'bg-warning text-dark' }
+            - check_ins.each do |check_in|
               %tr
                 %td= check_in.user.name.presence || '—'
                 %td
                   %small= check_in.user.email
                 %td= check_in.title
                 %td.text-center
-                  - badge_class = { 'text' => 'bg-secondary', 'photo' => 'bg-primary', 'video' => 'bg-danger', 'voice' => 'bg-warning text-dark' }
                   %span.badge{ class: badge_class[check_in.check_in_type] }= check_in.check_in_type.capitalize
                 %td.text-center
                   %small.text-muted= check_in.created_at.strftime('%H:%M')
@@ -46,7 +46,7 @@
                               media_type: (check_in.check_in_type if check_in.media.attached?).to_s } }
                       %i.bi.bi-eye.me-1
                       View
-                    = button_to flag_dashboard_check_in_path(check_in), method: :patch,
+                    = button_to flag_dashboard_customer_check_in_path(check_in), method: :patch,
                         class: "btn btn-sm #{check_in.flagged_for_deletion ? 'btn-outline-warning' : 'btn-outline-danger'}",
                         form: { style: 'display:inline' } do
                       - if check_in.flagged_for_deletion

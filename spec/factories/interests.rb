@@ -14,10 +14,10 @@
 #  updated_at :datetime         not null
 #
 FactoryBot.define do
-  factory :interest do
-    username { 'MyString' }
-    email { 'MyString' }
-    phone { 'MyString' }
-    details { 'MyText' }
+  factory :interest, class: 'Content::Interest' do
+    sequence(:username) { |n| "user#{n}" }
+    sequence(:email) { |n| "user#{n}@example.com" }
+    phone { '555-1234' }
+    details { 'Interested in the product' }
   end
 end

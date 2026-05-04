@@ -59,15 +59,14 @@ RSpec.describe 'Pages' do
 
     it 'renders created reviews in the testimonials section' do
       3.times do |i|
-        Review.create!(
-          user: reviewer,
-          name: "Reviewer #{i}",
-          review_title: "Review Title #{i}",
-          review: "Test review content #{i}",
-          rating: 5,
-          visibility: true,
-          priority: i + 1
-        )
+        create(:review,
+               user: reviewer,
+               name: "Reviewer #{i}",
+               review_title: "Review Title #{i}",
+               review: "Test review content #{i}",
+               rating: 5,
+               visibility: true,
+               priority: i + 1)
       end
       get root_path
 

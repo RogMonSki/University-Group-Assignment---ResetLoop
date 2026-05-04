@@ -59,16 +59,16 @@ class User < ApplicationRecord
            class_name: 'Ahoy::Event',
            dependent: :nullify
 
-  has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
+  has_many :owned_groups, class_name: 'Core::Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
   has_one :solo_charter, -> { where(solo: true) },
           class_name: 'Charter',
           foreign_key: 'user_id',
           dependent: :destroy,
           inverse_of: :user
-  has_many :group_memberships, dependent: :destroy
+  has_many :group_memberships, class_name: 'Core::GroupMembership', dependent: :destroy
   has_many :joined_groups, through: :group_memberships, source: :group
 
-  has_many :reviews, dependent: :destroy
+  has_many :reviews, class_name: 'Content::Review', dependent: :destroy
   has_many :check_ins, dependent: :destroy
   has_one :user_subscriptions, dependent: :destroy
   after_create :create_default_subscription

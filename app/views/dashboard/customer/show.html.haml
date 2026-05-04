@@ -16,15 +16,15 @@
             .mt-4
               .d-flex.justify-content-center.gap-3
                 - unless @solo_charter
-                  = link_to new_dashboard_charter_path, class: 'btn btn-primary-amber' do
+                  = link_to new_dashboard_customer_charter_path, class: 'btn btn-primary-amber' do
                     %i.bi-journal-plus.me-2
                     Create Charter
                 - if @user_groups.empty?
-                  = link_to new_dashboard_group_path, class: 'btn btn-primary-amber' do
+                  = link_to new_dashboard_customer_group_path, class: 'btn btn-primary-amber' do
                     %i.bi-people-fill.me-2
                     Create Group
                 - else
-                  = link_to dashboard_groups_path, class: 'btn btn-primary-amber' do
+                  = link_to dashboard_customer_groups_path, class: 'btn btn-primary-amber' do
                     %i.bi-people-fill.me-2
                     My Groups
                 %button.btn.btn-primary-amber#check-in-btn{ type: 'button' }
@@ -41,7 +41,7 @@
               - if @solo_charter
                 .row.justify-content-center.my-4
                   .col-md-8
-                    = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
+                    = render 'dashboard/customer/charters/solo_charter_card', solo_charter: @solo_charter
 
     - if @check_ins.present?
       .row.justify-content-center.mt-4

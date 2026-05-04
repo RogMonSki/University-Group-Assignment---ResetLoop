@@ -3,7 +3,7 @@
     %h2.h5.mb-0
       %i.bi-people-fill.me-2
       Groups
-    %span.badge.bg-primary.rounded-pill= @groups.count
+    %span.badge.bg-primary.rounded-pill= groups.count
   .card-body.p-0
     .table-responsive
       %table.table.table-hover.mb-0
@@ -14,8 +14,8 @@
             %th Members
             %th.text-end Actions
         %tbody
-          - if @groups.any?
-            - @groups.each do |group|
+          - if groups.any?
+            - groups.each do |group|
               - members_data = group.group_memberships.map do |m|
                 - { id: m.user_id, name: m.user.name.presence || m.user.email, warnings_count: m.warnings_count }
               - leader_data = { id: group.owner_id, name: group.owner&.name.presence || group.owner&.email || 'Unknown', warnings_count: group.leader_warnings_count, is_leader: true }
@@ -28,12 +28,12 @@
                     data: { bs_toggle: 'modal', bs_target: '#group-members-modal',
                             group_id: group.id,
                             group_name: group.name,
-                            warn_url: warn_member_dashboard_group_path(group),
+                            warn_url: warn_member_dashboard_customer_group_path(group),
                             leader: leader_data.to_json,
                             members: members_data.to_json } }
                     %i.bi.bi-people.me-1
                     View Members
-                  = button_to 'Delete', dashboard_group_path(group), method: :delete,
+                  = button_to 'Delete', dashboard_customer_group_path(group), method: :delete,
                       form: { class: 'd-inline-block' },
                       data: { turbo_confirm: "Are you sure you want to delete #{group.name}?" },
                       class: 'btn btn-sm btn-outline-danger'

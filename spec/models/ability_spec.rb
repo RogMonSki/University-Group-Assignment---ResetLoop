@@ -10,7 +10,7 @@ RSpec.describe Ability do
     let(:admin) { create(:user, role: :admin) }
 
     it 'can manage Groups (Charters)' do
-      expect(ability).to be_able_to(:manage, Group)
+      expect(ability).to be_able_to(:manage, Core::Group)
     end
   end
 end

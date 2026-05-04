@@ -17,7 +17,7 @@
 #  index_pricing_interests_on_plan        (plan)
 #
 FactoryBot.define do
-  factory :pricing_interest do
+  factory :pricing_interest, class: 'Analytics::PricingInterest' do
     plan { 'free' }
     ip_address { '127.0.0.1' }
     user_agent { 'RSpec Browser' }

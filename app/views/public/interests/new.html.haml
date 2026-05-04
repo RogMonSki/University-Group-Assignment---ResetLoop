@@ -1,0 +1,34 @@
+.container.my-5
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      .card.shadow-lg.p-4
+
+        %h1.card-title.text-center.mb-4 Register Your Interest
+
+        - if user_signed_in?
+          %p.lead.text-center.mb-5
+            Hello #{current_user.email}, please fill out your interest.
+
+        = form_with(model: @interest, url: interests_path, scope: :interest, local: true) do |f|
+
+          .mb-3
+            = f.label :username, "Name", class: 'form-label'
+            = f.text_field :username, class: 'form-control', required: true
+
+          .mb-3
+            = f.label :email, "Email", class: 'form-label'
+            = f.email_field :email, class: 'form-control', required: true
+
+          .mb-3
+            = f.label :phone, "Phone Number", class: 'form-label'
+            = f.text_field :phone, class: 'form-control', required: true
+
+          .mb-3
+            = f.label :details, "Interest", class: 'form-label'
+            = f.text_area :details, rows: 4, class: 'form-control', required: true
+
+          .d-grid.gap-2.mt-4
+            = f.submit "Complete Registration", class: 'btn btn-primary-amber btn-lg'
+
+        %p.text-center.mt-4.text-muted
+          By registering, you agree to receive updates about the beta service.

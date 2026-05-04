@@ -5,8 +5,10 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    # all users (including guests) have no permissions by default
-    return if user.blank?
+    user ||= User.new
+
+    setup_public_ability
+    return unless user.persisted?
 
     # all signed-in users can access the customer dashboard and account settings
     setup_customer_ability(user)
@@ -20,13 +22,22 @@ class Ability
     setup_admin_ability(user)
   end
 
-  def setup_customer_ability(_user)
+  def setup_public_ability
+    can :create, Analytics::FeatureEvent
+    can :create, Analytics::PricingInterest
+    can :create, Content::Faq
+  end
+
+  def setup_customer_ability(user)
     can :show, :customer_dashboard
     can :show, :account_settings
     can :show, :plans
     can :show, :checkout
     can :show, :contact_sales
     can :show, :cancel
+    can :create, Charter
+    can :update, Charter, user_id: user.id
+    can :read, Charter, user_id: user.id
   end
 
   def setup_manager_ability(user)
@@ -40,6 +51,8 @@ class Ability
     can :manage, User
     can :flag, CheckIn
     can :manage, Charter
-    can :manage, Group
+    can :manage, Core::Group
+    can :manage, Content::Faq
+    can :manage, Content::Review
   end
 end

@@ -12,8 +12,8 @@
 #  user_id    :integer
 #
 FactoryBot.define do
-  factory :page_visit do
-    page_url { 'MyString' }
-    ip_address { 'MyString' }
+  factory :page_visit, class: 'Analytics::PageVisit' do
+    page_url { '/' }
+    ip_address { '127.0.0.1' }
   end
 end

@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+module Dashboard
+  module Customer
+    # Handles solo charter creation and management from the customer dashboard.
+    class ChartersController < ApplicationController
+      before_action :authenticate_user!
+      before_action :set_charter, only: %i[show edit update]
+
+      def show
+        authorize! :show, :customer_dashboard
+      end
+
+      def new
+        authorize! :show, :customer_dashboard
+        @charter = Charter.new(solo: true, user: current_user)
+        @charter.goals.build
+      end
+
+      def edit
+        authorize! :show, :customer_dashboard
+        @charter.goals.build if @charter.goals.empty?
+      end
+
+      def create
+        authorize! :create, Charter
+        @charter = build_solo_charter
+
+        if @charter.save
+          redirect_to dashboard_customer_path, notice: 'Charter created successfully!'
+        else
+          @charter.goals.build if @charter.goals.empty?
+          render :new, status: :unprocessable_content
+        end
+      end
+
+      def update
+        authorize! :update, @charter
+        if @charter.update(charter_params)
+          redirect_path = current_user.admin? ? dashboard_admin_path : dashboard_customer_charter_path(@charter)
+          redirect_to redirect_path, notice: 'Charter updated successfully!'
+        else
+          @charter.goals.build if @charter.goals.empty?
+          render :edit, status: :unprocessable_content
+        end
+      end
+
+      private
+
+      def set_charter
+        @charter = Charter.find(params[:id])
+        return if @charter.user == current_user || current_user.admin?
+
+        redirect_to dashboard_customer_path, alert: 'You are not authorized to access this charter.'
+      end
+
+      def build_solo_charter
+        Charter.new(
+          charter_params.except(:charter_type).merge(
+            solo: true,
+            user: current_user,
+            name: "#{current_user.name}'s Charter"
+          )
+        )
+      end
+
+      def charter_params
+        params.expect(
+          charter: [:charter_type,
+                    :name,
+                    { goals_attributes: {} }]
+        )
+      end
+    end
+  end
+end
