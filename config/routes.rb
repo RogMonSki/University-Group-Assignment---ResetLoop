@@ -79,7 +79,7 @@ Rails.application.routes.draw do
                            module: :groups, as: :group_charter
       end
 
-      resources :check_ins, only: [:create] do
+      resources :check_ins, only: [:create, :index] do
         member do
           patch :flag
         end

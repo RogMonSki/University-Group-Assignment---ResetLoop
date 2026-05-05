@@ -27,6 +27,26 @@ require 'rails_helper'
 RSpec.describe Core::Group do
   let(:user) { create(:user) }
 
+  describe 'associations' do
+    it 'has many check_ins through members' do
+      group = create(:group, owner: user)
+      member = create(:user)
+      create(:group_membership, group: group, user: member)
+      check_in = create(:check_in, user: member, check_in_type: :text)
+
+      expect(group.check_ins).to include(check_in)
+    end
+
+    it 'excludes flagged check_ins from scoped query' do
+      group = create(:group, owner: user)
+      member = create(:user)
+      create(:group_membership, group: group, user: member)
+      check_in = create(:check_in, user: member, check_in_type: :text, flagged_for_deletion: true)
+
+      expect(group.check_ins.where(flagged_for_deletion: false)).not_to include(check_in)
+    end
+  end
+
   it 'is valid with a name and an owner' do
     group = build(:group, owner: user)
     expect(group).to be_valid

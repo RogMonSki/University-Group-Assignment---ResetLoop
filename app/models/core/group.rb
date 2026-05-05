@@ -34,6 +34,7 @@ module Core
     has_many :group_memberships, class_name: 'Core::GroupMembership', dependent: :destroy
     has_many :members, through: :group_memberships, source: :user
     has_one :charter, class_name: 'Charter', dependent: :destroy
+    has_many :check_ins, through: :members
 
     before_create :generate_invite_token
 

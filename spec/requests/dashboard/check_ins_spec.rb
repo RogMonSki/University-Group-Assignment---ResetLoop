@@ -15,6 +15,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when logged in as customer' do
       let(:customer) { create(:user, :customer) }
+      let!(:charter) { create(:charter, :solo, user: customer) }
 
       before { sign_in customer }
 
@@ -100,6 +101,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'with valid photo parameters' do
       let(:customer) { create(:user, :customer) }
+      let!(:charter) { create(:charter, :solo, user: customer) }
       let(:photo_file) do
         fixture_file_upload(
           Rails.root.join('spec/factories/files/test_image.jpg'),
@@ -145,6 +147,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'with invalid params' do
       let(:customer) { create(:user, :customer) }
+      let!(:charter) { create(:charter, :solo, user: customer) }
 
       before { sign_in customer }
 
@@ -177,7 +180,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when tagging goals' do
       let(:customer) { create(:user, :customer) }
-      let(:charter) { create(:charter, :solo, user: customer) }
+      let!(:charter) { create(:charter, :solo, user: customer) }
       let(:first_goal) { create(:goal, owner: charter) }
       let(:second_goal) { create(:goal, owner: charter) }
 
@@ -239,6 +242,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when logged in as manager' do
       let(:manager) { create(:user, :manager) }
+      let!(:charter) { create(:charter, :solo, user: manager) }
 
       before { sign_in manager }
 
@@ -251,6 +255,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when logged in as admin' do
       let(:admin) { create(:user, :admin) }
+      let!(:admin_charter) { create(:charter, :solo, user: admin) }
 
       before { sign_in admin }
 
@@ -259,6 +264,91 @@ RSpec.describe 'Dashboard::CheckIns' do
              params: { check_in: { check_in_type: 'text', title: 'Admin Title', caption: 'Admin check-in' } }
         expect(response).to have_http_status(:created)
       end
+    end
+
+    context 'when user has no charters' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'prevents check-in when user has no charter' do
+        post dashboard_customer_check_ins_path,
+             params: { check_in: { check_in_type: 'text', title: 'No charter' } }
+        expect(response).to have_http_status(:unprocessable_content)
+        json = response.parsed_body
+        expect(json['success']).to be false
+        expect(json['errors']).to include(/charter/)
+      end
+
+      it 'allows check-in when user has at least one charter' do
+        create(:charter, :solo, user: customer)
+        post dashboard_customer_check_ins_path,
+             params: { check_in: { check_in_type: 'text', title: 'Has charter' } }
+        expect(response).to have_http_status(:created)
+      end
+    end
+  end
+
+  describe 'GET /dashboard/customer/check_ins' do
+    let(:customer) { create(:user, :customer) }
+
+    before do
+      sign_in customer
+      create(:charter, :solo, user: customer)
+    end
+
+    it 'returns check-ins as JSON' do
+      create_list(:check_in, 3, user: customer, check_in_type: :text)
+      get dashboard_customer_check_ins_path
+      expect(response).to have_http_status(:ok)
+      json = response.parsed_body
+      expect(json['check_ins']).to be_an(Array)
+      expect(json['check_ins'].length).to eq(3)
+    end
+
+    it 'returns has_more when more check-ins exist beyond offset' do
+      create_list(:check_in, 25, user: customer, check_in_type: :text)
+      get dashboard_customer_check_ins_path, params: { offset: 0 }
+      json = response.parsed_body
+      expect(json['has_more']).to be true
+      expect(json['total']).to eq(25)
+      expect(json['check_ins'].length).to eq(20)
+    end
+
+    it 'returns has_more false when at the end' do
+      create_list(:check_in, 5, user: customer, check_in_type: :text)
+      get dashboard_customer_check_ins_path, params: { offset: 5 }
+      json = response.parsed_body
+      expect(json['has_more']).to be false
+      expect(json['check_ins']).to be_empty
+    end
+
+    it 'respects offset parameter' do
+      old = create(:check_in, user: customer, check_in_type: :text, created_at: 1.week.ago)
+      recent = create(:check_in, user: customer, check_in_type: :text, created_at: 1.day.ago)
+      get dashboard_customer_check_ins_path, params: { offset: 1 }
+      json = response.parsed_body
+      expect(json['check_ins'].length).to eq(1)
+      expect(json['check_ins'].first['id']).to eq(old.id)
+    end
+
+    it 'returns check-in goals in JSON' do
+      charter = customer.solo_charter || create(:charter, :solo, user: customer)
+      goal = create(:goal, :for_charter, owner: charter)
+      check_in = create(:check_in, user: customer, check_in_type: :text)
+      check_in.goals << goal
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      ci_json = json['check_ins'].find { |c| c['id'] == check_in.id }
+      expect(ci_json['goals'].first['title']).to eq(goal.title)
+    end
+
+    it 'excludes flagged check-ins' do
+      create(:check_in, user: customer, check_in_type: :text, flagged_for_deletion: true)
+      create(:check_in, user: customer, check_in_type: :text)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins'].length).to eq(1)
     end
   end
 

@@ -49,7 +49,7 @@
           %h4.mb-3
             %i.bi-journal-check.me-2
             Your Check-Ins
-          .list-group#check-in-feed
+          .list-group#check-in-feed{ 'data-offset' => @check_ins.length, 'data-total' => @total_check_ins }
             - @check_ins.each do |check_in|
               .list-group-item.d-flex.align-items-start.gap-3.py-3
                 .check-in-type-icon
@@ -83,6 +83,11 @@
                         %span.badge.check-in-goal-tag.me-1
                           %i.bi-flag-fill.me-1
                           = goal.title
+          - if @total_check_ins > @check_ins.length
+            .text-center.mt-3
+              %button.btn.btn-outline-amber#load-more-check-ins{ type: 'button', 'data-offset' => @check_ins.length }
+                %i.bi-arrow-down.me-2
+                Load More
 
     .row.justify-content-center.mt-4
       .col-md-10

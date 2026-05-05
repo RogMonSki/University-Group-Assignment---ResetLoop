@@ -16,6 +16,13 @@ module Dashboard
         @solo_charter = current_user.solo_charter
         @user_groups = current_user.all_groups
         @check_ins = current_user.check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
+        @total_check_ins = current_user.check_ins.where(flagged_for_deletion: false).count
+        @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+      end
+
+      def dismiss_deletions
+        current_user.check_ins.where(flagged_for_deletion: true).destroy_all
+        redirect_to dashboard_customer_path
       end
 
       def plans

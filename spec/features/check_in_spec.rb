@@ -339,6 +339,7 @@ RSpec.describe 'Check In' do
 
   describe 'video check-in submission', :js do
     let(:customer) { create(:user, :customer) }
+    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def attach_video_and_trigger_metadata
       attach_file('video-input', Rails.root.join('spec/factories/files/sample_video.mp4'), make_visible: true)
@@ -475,6 +476,7 @@ RSpec.describe 'Check In' do
 
   describe 'text check-in submission', :js do
     let(:customer) { create(:user, :customer) }
+    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -544,6 +546,7 @@ RSpec.describe 'Check In' do
 
   describe 'voice note check-in submission', :js do
     let(:customer) { create(:user, :customer) }
+    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -724,6 +727,7 @@ RSpec.describe 'Check In' do
 
   describe 'photo camera capture submission', :js do
     let(:customer) { create(:user, :customer) }
+    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -909,6 +913,7 @@ RSpec.describe 'Check In' do
 
   describe 'video camera recording submission', :js do
     let(:customer) { create(:user, :customer) }
+    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -1022,6 +1027,43 @@ RSpec.describe 'Check In' do
       click_button 'Submit Check-In'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       expect(CheckIn.last.media).to be_attached
+    end
+  end
+
+  describe 'group check-in feed', :js do
+    let(:customer) { create(:user, :customer) }
+    let(:member) { create(:user, :customer) }
+    let(:group) { create(:group, owner: customer) }
+
+    before do
+      create(:group_membership, group: group, user: member)
+    end
+
+    it 'shows group member check-ins on the group page' do
+      create(:check_in, user: member, check_in_type: :text, title: 'Member update')
+      login_as(customer, scope: :user)
+      visit dashboard_customer_group_path(group)
+      expect(page).to have_content('Group Check-Ins')
+      expect(page).to have_content('Member update')
+    end
+
+    it 'shows the member name alongside their check-in' do
+      create(:check_in, user: member, check_in_type: :text, title: 'Title test')
+      login_as(customer, scope: :user)
+      visit dashboard_customer_group_path(group)
+      within('#group-check-in-feed') do
+        expect(page).to have_content(member.name)
+      end
+    end
+
+    it 'shows tagged goals on group check-ins' do
+      charter = create(:charter, group: group, solo: false)
+      goal = create(:goal, title: 'Group Goal', owner: charter)
+      check_in = create(:check_in, user: member, check_in_type: :text, title: 'Goal progress')
+      create(:check_in_goal, check_in: check_in, goal: goal)
+      login_as(customer, scope: :user)
+      visit dashboard_customer_group_path(group)
+      expect(page).to have_content('Group Goal')
     end
   end
 end
