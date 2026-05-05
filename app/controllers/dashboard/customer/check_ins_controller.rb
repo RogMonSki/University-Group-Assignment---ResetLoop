@@ -6,6 +6,24 @@ module Dashboard
     class CheckInsController < ApplicationController
       before_action :authenticate_user!
 
+      def index
+        authorize! :read, current_user.check_ins.build
+        offset = params[:offset].to_i
+        @check_ins = current_user.check_ins
+                                 .where(flagged_for_deletion: false)
+                                 .order(created_at: :desc)
+                                 .offset(offset)
+                                 .limit(20)
+                                 .includes(:goals, media_attachment: :blob)
+        total = current_user.check_ins.where(flagged_for_deletion: false).count
+
+        render json: {
+          check_ins: @check_ins.map { |ci| check_in_json(ci) },
+          has_more: (offset + 20) < total,
+          total: total
+        }
+      end
+
       def flag
         @check_in = CheckIn.find(params[:id])
         authorize! :flag, @check_in
@@ -15,6 +33,12 @@ module Dashboard
 
       def create
         authorize! :create, CheckIn
+
+        unless current_user.all_charters.any?
+          return render json: { success: false, errors: ['You need to create a charter with goals before you can check in.'] },
+                        status: :unprocessable_content
+        end
+
         @check_in = current_user.check_ins.new(check_in_params)
 
         ActiveRecord::Base.transaction do
@@ -76,7 +100,8 @@ module Dashboard
           title: check_in.title,
           caption: check_in.caption,
           created_at: check_in.created_at.strftime('%B %d, %Y at %I:%M %p'),
-          media_url: check_in.media.attached? ? url_for(check_in.media) : nil
+          media_url: check_in.media.attached? ? url_for(check_in.media) : nil,
+          goals: check_in.goals.map { |g| { id: g.id, title: g.title } }
         }
       end
     end

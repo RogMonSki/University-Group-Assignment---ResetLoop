@@ -66,6 +66,41 @@ RSpec.describe 'Dashboard::Groups' do
       get dashboard_customer_group_path(group)
       expect(response).to redirect_to(dashboard_customer_path)
     end
+
+    it 'shows check-ins from group members' do
+      member = create(:user, :customer)
+      create(:group_membership, group: group, user: member)
+      create(:check_in, user: member, check_in_type: :text, title: 'Member check-in')
+      get dashboard_customer_group_path(group)
+      expect(response.body).to include('Member check-in')
+      expect(response.body).to include('Group Check-Ins')
+    end
+
+    it 'shows check-ins from the group owner' do
+      create(:check_in, user: customer, check_in_type: :text, title: 'Owner check-in')
+      get dashboard_customer_group_path(group)
+      expect(response.body).to include('Owner check-in')
+    end
+
+    it 'does not show check-ins from non-members' do
+      outsider = create(:user, :customer)
+      create(:check_in, user: outsider, check_in_type: :text, title: 'Outsider check-in')
+      get dashboard_customer_group_path(group)
+      expect(response.body).not_to include('Outsider check-in')
+    end
+
+    it 'does not show flagged check-ins on group page' do
+      member = create(:user, :customer)
+      create(:group_membership, group: group, user: member)
+      create(:check_in, user: member, check_in_type: :text, title: 'Flagged', flagged_for_deletion: true)
+      get dashboard_customer_group_path(group)
+      expect(response.body).not_to include('Flagged')
+    end
+
+    it 'does not show the Group Check-Ins section when there are none' do
+      get dashboard_customer_group_path(group)
+      expect(response.body).not_to include('Group Check-Ins')
+    end
   end
 
   describe 'DELETE /dashboard/groups/:id' do

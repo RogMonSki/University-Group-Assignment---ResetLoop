@@ -17,6 +17,18 @@ module Dashboard
 
       def show
         authorize! :show, :customer_dashboard
+        group_goal_ids = @group.charter&.goals&.pluck(:id) || []
+        @group_check_ins = if group_goal_ids.any?
+                             CheckIn.joins(:check_in_goals)
+                                    .where(check_in_goals: { goal_id: group_goal_ids })
+                                    .where(flagged_for_deletion: false)
+                                    .distinct
+                                    .order(created_at: :desc)
+                                    .limit(20)
+                                    .includes(:user, :goals, media_attachment: :blob)
+                           else
+                             CheckIn.none
+                           end
       end
 
       def new
