@@ -35,9 +35,12 @@ class Ability
     can :show, :checkout
     can :show, :contact_sales
     can :show, :cancel
+    can :show, :billing
     can :create, Charter
     can :update, Charter, user_id: user.id
     can :read, Charter, user_id: user.id
+    can :remove_member, Core::Group, owner_id: user.id
+    can :regenerate_invite, Core::Group, owner_id: user.id
   end
 
   def setup_manager_ability(user)

@@ -33,7 +33,7 @@
                 = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
                   %i.bi-gear.me-2
                   Account Settings
-                - if current_user.user_subscriptions&.free?
+                - unless current_user.user_subscriptions&.enterprise?
                   = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber' do
                     %i.bi-arrow-up-circle.me-2
                     Upgrade Plan
@@ -91,50 +91,11 @@
 
     .row.justify-content-center.mt-4
       .col-md-10
-        .card.border-amber.shadow-sm
-          .card-body
-            %h4.card-title.mb-4
-              %i.bi-alarm.me-2.text-primary
-              Check-in Reminders
-
-            - if current_user.reminder_enabled
-              .alert.alert-light.border.d-flex.justify-content-between.align-items-center.mb-4
-                .d-flex.align-items-center.gap-3
-                  = form_with model: current_user, url: update_reminders_dashboard_customer_path, method: :patch, class: 'm-0' do |f|
-                    .form-check.form-switch.m-0.fs-4
-                      = f.check_box :reminder_enabled, class: 'form-check-input', onchange: 'this.form.submit();', style: 'cursor: pointer;', title: 'Toggle Reminder'
-                  %div
-                    %strong.fs-5= current_user.reminder_time&.strftime('%p %I:%M')
-                    %span.text-muted.ms-2= current_user.reminder_frequency.to_s.humanize.titleize
-
-                = button_to update_reminders_dashboard_customer_path(user: { reminder_enabled: false, reminder_frequency: '', reminder_time: nil }), method: :patch, class: 'btn btn-outline-danger btn-sm' do
-                  %i.bi-trash
-                  Delete
-
-              %hr.text-muted
-
-            = form_with model: current_user, url: update_reminders_dashboard_customer_path, method: :patch do |f|
-              = f.hidden_field :reminder_enabled, value: true
-
-              .row.g-3.align-items-end
-                .col-md-5
-                  = f.label :reminder_frequency, "Frequency", class: 'form-label text-muted small mb-1'
-                  = f.select :reminder_frequency, [['Daily', 'daily'], ['Every 2 Days', 'every_2_days'], ['Weekly', 'weekly'], ['Monthly', 'monthly']], {}, class: 'form-select'
-
-                .col-md-4
-                  = f.label :reminder_time, "Time", class: 'form-label text-muted small mb-1'
-                  = f.time_field :reminder_time, class: 'form-control', value: current_user.reminder_time&.strftime('%H:%M') || '09:00'
-
-                .col-md-3
-                  = f.submit "Save Preferences", class: 'btn btn-primary-amber w-100'
-
-            .row.justify-content-center.mt-4
-              .col-md-8
-                .alert.alert-info.d-flex.align-items-center
-                  %i.bi-info-circle-fill.me-3.fs-4
-                  .alert-content
-                    %strong Coming Soon:
-                    %span.ms-1
-                      Usage analytics, support tickets, and more.
+        .alert.alert-info.d-flex.align-items-center
+          %i.bi-info-circle-fill.me-3.fs-4
+          .alert-content
+            %strong Coming Soon:
+            %span.ms-1
+              Usage analytics, support tickets, and more.
 
 = render 'check_in_overlay'

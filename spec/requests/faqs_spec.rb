@@ -6,9 +6,23 @@ RSpec.describe 'Faqs' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /faqs' do
-    it 'returns a not acceptable response (no standalone view template)' do
+    it 'returns a not acceptable response for HTML format' do
       get faqs_path
       expect(response).to have_http_status(:not_acceptable)
+    end
+
+    it 'responds to turbo_stream format with pagination' do
+      create_list(:faq, 7, :published)
+
+      get faqs_path, headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'loads FAQs with pagination offset' do
+      create_list(:faq, 7, :published)
+
+      get faqs_path, params: { offset: 5 }, headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+      expect(response).to have_http_status(:success)
     end
   end
 

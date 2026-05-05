@@ -103,6 +103,167 @@ RSpec.describe 'Dashboard::Groups' do
     end
   end
 
+  describe 'PATCH /dashboard/groups/:id/regenerate_invite' do
+    let!(:group) { create(:group, owner: customer) }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it 'does not regenerate the token' do
+        old_token = group.invite_token
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(group.reload.invite_token).to eq(old_token)
+      end
+    end
+
+    context 'when logged in as group owner' do
+      before { sign_in customer }
+
+      it 'regenerates the invite token' do
+        old_token = group.invite_token
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(group.reload.invite_token).not_to eq(old_token)
+      end
+
+      it 'redirects to invite page with a notice' do
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(response).to redirect_to(invite_dashboard_customer_group_path(group))
+        expect(flash[:notice]).to be_present
+      end
+    end
+
+    context 'when logged in as regular member (non-owner)' do
+      let(:member) { create(:user, :customer) }
+
+      before do
+        create(:group_membership, group: group, user: member)
+        sign_in member
+      end
+
+      it 'denies access and redirects to group page' do
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
+        expect(flash[:alert]).to be_present
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'regenerates the invite token' do
+        old_token = group.invite_token
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(group.reload.invite_token).not_to eq(old_token)
+      end
+
+      it 'redirects to invite page with a notice' do
+        patch regenerate_invite_dashboard_customer_group_path(group)
+        expect(response).to redirect_to(invite_dashboard_customer_group_path(group))
+        expect(flash[:notice]).to be_present
+      end
+    end
+  end
+
+  describe 'DELETE /dashboard/groups/:id/remove_member' do
+    let!(:group) { create(:group, owner: customer) }
+    let(:member) { create(:user, :customer) }
+
+    context 'when not logged in' do
+      before { create(:group_membership, group: group, user: member) }
+
+      it 'redirects to login page' do
+        delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+
+      it 'does not remove the member' do
+        expect do
+          delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        end.not_to change(Core::GroupMembership, :count)
+      end
+    end
+
+    context 'when logged in as group owner' do
+      before do
+        create(:group_membership, group: group, user: member)
+        sign_in customer
+      end
+
+      it 'removes the member successfully' do
+        expect do
+          delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        end.to change(Core::GroupMembership, :count).by(-1)
+      end
+
+      it 'redirects to group page with a notice' do
+        delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
+        expect(flash[:notice]).to be_present
+      end
+
+      it 'cannot remove the group owner' do
+        delete remove_member_dashboard_customer_group_path(group, user_id: customer.id)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
+        expect(flash[:alert]).to include('Cannot remove the group owner')
+      end
+
+      it 'redirects with alert for non-member' do
+        outsider = create(:user, :customer)
+        delete remove_member_dashboard_customer_group_path(group, user_id: outsider.id)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
+        expect(flash[:alert]).to include('Member not found')
+      end
+    end
+
+    context 'when logged in as regular member (non-owner)' do
+      let(:other_member) { create(:user, :customer) }
+
+      before do
+        create(:group_membership, group: group, user: member)
+        create(:group_membership, group: group, user: other_member)
+        sign_in other_member
+      end
+
+      it 'denies access and redirects to group page' do
+        delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
+        expect(flash[:alert]).to include('Only the group leader')
+      end
+
+      it 'does not remove the member' do
+        expect do
+          delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        end.not_to change(Core::GroupMembership, :count)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before do
+        create(:group_membership, group: group, user: member)
+        sign_in admin
+      end
+
+      it 'removes the member successfully' do
+        expect do
+          delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        end.to change(Core::GroupMembership, :count).by(-1)
+      end
+
+      it 'redirects to group page with a notice' do
+        delete remove_member_dashboard_customer_group_path(group, user_id: member.id)
+        expect(response).to redirect_to(dashboard_customer_group_path(group))
+        expect(flash[:notice]).to be_present
+      end
+    end
+  end
+
   describe 'DELETE /dashboard/groups/:id' do
     let!(:group) { create(:group, owner: customer) }
 

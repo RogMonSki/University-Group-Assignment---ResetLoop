@@ -6,6 +6,8 @@
 #
 #  id                     :bigint           not null, primary key
 #  banned                 :boolean
+#  charter_reminder_days  :text
+#  charter_reminder_time  :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -17,8 +19,6 @@
 #  name                   :string
 #  remember_created_at    :datetime
 #  reminder_days          :text
-#  reminder_enabled       :boolean          default(FALSE)
-#  reminder_frequency     :string
 #  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -50,6 +50,7 @@ class User < ApplicationRecord
          :trackable, :lockable
 
   serialize :reminder_days, coder: JSON
+  serialize :charter_reminder_days, coder: JSON
 
   belongs_to :ahoy_visit,
              class_name: 'Ahoy::Visit',
@@ -82,10 +83,23 @@ class User < ApplicationRecord
       .distinct
   }
 
-  validates :reminder_time, presence: true, if: :reminder_enabled?
+  validates :reminder_time, presence: true, if: -> { reminder_days.present? }
+  validates :charter_reminder_time, presence: true, if: -> { charter_reminder_days.present? }
 
   def reminder_status
-    reminder_enabled ? "On (at #{reminder_time.strftime('%H:%M')})" : 'Off'
+    if reminder_days.present?
+      "On (at #{reminder_time.strftime('%H:%M')})"
+    else
+      'Off'
+    end
+  end
+
+  def charter_reminder_status
+    if charter_reminder_days.present?
+      "On (at #{charter_reminder_time.strftime('%H:%M')})"
+    else
+      'Off'
+    end
   end
 
   def privileged?

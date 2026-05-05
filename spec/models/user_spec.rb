@@ -6,6 +6,8 @@
 #
 #  id                     :bigint           not null, primary key
 #  banned                 :boolean
+#  charter_reminder_days  :text
+#  charter_reminder_time  :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -17,8 +19,6 @@
 #  name                   :string
 #  remember_created_at    :datetime
 #  reminder_days          :text
-#  reminder_enabled       :boolean          default(FALSE)
-#  reminder_frequency     :string
 #  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -137,23 +137,30 @@ RSpec.describe User do
     describe 'Reminder settings' do
       let(:user) { create(:user) }
 
-      it 'has reminders disabled by default' do
-        expect(user.reminder_enabled).to be_falsey
-      end
-
-      it 'serializes and store reminder_days as an Array' do
-        user.reminder_days = %w[1 3 5]
+      it 'serializes and stores reminder_days as an Array' do
+        user.reminder_days = %w[Monday Wednesday Friday]
         user.save!
 
-        expect(user.reload.reminder_days).to eq(%w[1 3 5])
+        expect(user.reload.reminder_days).to eq(%w[Monday Wednesday Friday])
         expect(user.reminder_days).to be_an(Array)
       end
 
-      it 'saves reminder_frequency and reminder_time correctly' do
-        user.update!(reminder_frequency: 'daily', reminder_time: '09:00')
+      it 'serializes and stores charter_reminder_days as an Array' do
+        user.charter_reminder_days = %w[Monday Wednesday Friday]
+        user.save!
 
-        expect(user.reminder_frequency).to eq('daily')
+        expect(user.reload.charter_reminder_days).to eq(%w[Monday Wednesday Friday])
+        expect(user.charter_reminder_days).to be_an(Array)
+      end
+
+      it 'saves reminder_time correctly' do
+        user.update!(reminder_time: '09:00')
         expect(user.reminder_time.strftime('%H:%M')).to eq('09:00')
+      end
+
+      it 'saves charter_reminder_time correctly' do
+        user.update!(charter_reminder_time: '10:00')
+        expect(user.charter_reminder_time.strftime('%H:%M')).to eq('10:00')
       end
     end
 
@@ -237,22 +244,50 @@ RSpec.describe User do
   end
 
   describe 'reminder validations' do
-    it 'requires reminder_time if reminders are enabled' do
-      user = described_class.new(reminder_enabled: true, reminder_time: nil)
+    it 'requires reminder_time if reminder_days are present' do
+      user = build(:user, reminder_days: ['Monday'], reminder_time: nil)
       expect(user).not_to be_valid
       expect(user.errors[:reminder_time]).to include("can't be blank")
+    end
+
+    it 'does not require reminder_time if reminder_days are blank' do
+      user = build(:user, reminder_days: [], reminder_time: nil)
+      expect(user).to be_valid
+    end
+
+    it 'requires charter_reminder_time if charter_reminder_days are present' do
+      user = build(:user, charter_reminder_days: ['Monday'], charter_reminder_time: nil)
+      expect(user).not_to be_valid
+      expect(user.errors[:charter_reminder_time]).to include("can't be blank")
+    end
+
+    it 'does not require charter_reminder_time if charter_reminder_days are blank' do
+      user = build(:user, charter_reminder_days: [], charter_reminder_time: nil)
+      expect(user).to be_valid
     end
   end
 
   describe '#reminder_status' do
-    it 'returns Off when disabled' do
-      user = build(:user, reminder_enabled: false)
+    it 'returns Off when reminder_days are blank' do
+      user = build(:user, reminder_days: [])
       expect(user.reminder_status).to eq('Off')
     end
 
-    it 'returns formatted time when enabled' do
-      user = build(:user, reminder_enabled: true, reminder_time: '2000-01-01 14:30:00')
+    it 'returns formatted time when reminder_days are present' do
+      user = build(:user, reminder_days: ['Monday', 'Wednesday'], reminder_time: '2000-01-01 14:30:00')
       expect(user.reminder_status).to eq('On (at 14:30)')
+    end
+  end
+
+  describe '#charter_reminder_status' do
+    it 'returns Off when charter_reminder_days are blank' do
+      user = build(:user, charter_reminder_days: [])
+      expect(user.charter_reminder_status).to eq('Off')
+    end
+
+    it 'returns formatted time when charter_reminder_days are present' do
+      user = build(:user, charter_reminder_days: ['Tuesday', 'Thursday'], charter_reminder_time: '2000-01-01 10:00:00')
+      expect(user.charter_reminder_status).to eq('On (at 10:00)')
     end
   end
 end

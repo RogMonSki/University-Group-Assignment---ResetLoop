@@ -1,0 +1,22 @@
+.col-md-6.col-lg-4
+  .feature-card{ data: { feature: title } }
+    .feature-icon
+      %i{ class: icon_class }
+    .feature-screenshot.image-placeholder.mb-3
+      %i.bi-image
+    %h3.feature-title= title
+    %p.feature-description= description
+    .feature-share
+      %span.share-text Share:
+      = link_to "https://twitter.com/intent/tweet?text=#{CGI.escape(share_text)}&url=#{CGI.escape(request.original_url + '#features')}",
+        target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+        title: 'Share on X', data: { event_category: "Feature Share", event_action: "click", event_label: "#{title} - Twitter" } do
+        %i.bi-twitter-x
+      = link_to "https://www.linkedin.com/shareArticle?mini=true&url=#{CGI.escape(request.original_url + '#features')}&title=#{CGI.escape(title)}&summary=#{CGI.escape(share_text)}",
+        target: '_blank', rel: 'noopener noreferrer', class: 'share-icon',
+        title: 'Share on LinkedIn', data: { event_category: "Feature Share", event_action: "click", event_label: "#{title} - LinkedIn" } do
+        %i.bi-linkedin
+      = link_to "mailto:?subject=#{CGI.escape('Check out this feature from ResetLoop')}&body=#{CGI.escape(share_text + ' Learn more: ' + request.original_url + '#features')}",
+        class: 'share-icon', title: 'Share via Email',
+        data: { event_category: "Feature Share", event_action: "click", event_label: "#{title} - Email" } do
+        %i.bi-envelope-fill

@@ -1,18 +1,33 @@
 .card.h-100.shadow-sm
   .card-body
     %h5.card-title.text-muted.mb-3 Charters Created Over Time
-    
+
+    = form_with url: dashboard_manager_path, method: :get, local: true, class: 'mb-3' do |f|
+      = f.hidden_field :start_date, value: @start_date
+      = f.hidden_field :end_date, value: @end_date
+      = f.hidden_field :check_in_start_date, value: @check_in_start_date
+      = f.hidden_field :check_in_end_date, value: @check_in_end_date
+      .row.g-2.align-items-end
+        .col-md-4
+          = f.label :charter_start_date, 'Start Date', class: 'form-label small text-muted mb-1'
+          = f.date_field :charter_start_date, value: @charter_start_date, class: 'form-control form-control-sm'
+        .col-md-4
+          = f.label :charter_end_date, 'End Date', class: 'form-label small text-muted mb-1'
+          = f.date_field :charter_end_date, value: @charter_end_date, class: 'form-control form-control-sm'
+        .col-md-4
+          = f.submit 'Filter', class: 'btn btn-sm btn-primary w-100'
+
     -# Bootstrap Tabs for toggling timeframes
     %ul.nav.nav-tabs#charterTimeTabs{ role: "tablist" }
       %li.nav-item{ role: "presentation" }
         %button#weekly-tab.nav-link.active{ "data-bs-toggle" => "tab", "data-bs-target" => "#weekly", type: "button", role: "tab" } Weekly
       %li.nav-item{ role: "presentation" }
         %button#monthly-tab.nav-link{ "data-bs-toggle" => "tab", "data-bs-target" => "#monthly", type: "button", role: "tab" } Monthly
-    
+
     -# Chartkick rendering within tab panes
     .tab-content.pt-3
       #weekly.tab-pane.fade.show.active{ role: "tabpanel" }
         = line_chart by_week, xtitle: "Week", ytitle: "Charters", empty: "No data available"
-      
+
       #monthly.tab-pane.fade{ role: "tabpanel" }
         = line_chart by_month, xtitle: "Month", ytitle: "Charters", empty: "No data available"

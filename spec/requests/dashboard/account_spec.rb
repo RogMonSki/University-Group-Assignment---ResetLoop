@@ -53,6 +53,18 @@ RSpec.describe 'Dashboard::Account' do
         get dashboard_account_path
         expect(response.body).to include('Back to Dashboard')
       end
+
+      it 'does not include old billing details on account settings' do
+        get dashboard_account_path
+        expect(response.body).not_to include('Billing Start')
+        expect(response.body).not_to include('Billing Expiry')
+      end
+
+      it 'includes a link to the billing page' do
+        get dashboard_account_path
+        expect(response.body).to include('Billing')
+        expect(response.body).to include(dashboard_billing_path)
+      end
     end
 
     context 'when logged in as manager' do
@@ -397,6 +409,88 @@ RSpec.describe 'Dashboard::Account' do
                 params: { password: 'short', password_confirmation: 'short' }
           expect(response).to have_http_status(:unprocessable_content)
         end
+      end
+    end
+  end
+
+  describe 'PATCH /dashboard/account/update_reminders' do
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { reminder_time: '08:30', reminder_days: ['Monday'] } }
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as customer' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'updates check-in reminder settings' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { reminder_time: '08:30', reminder_days: ['Monday', 'Wednesday'] } }
+
+        customer.reload
+        expect(customer.reminder_time.strftime('%H:%M')).to eq('08:30')
+        expect(customer.reminder_days).to contain_exactly('Monday', 'Wednesday')
+      end
+
+      it 'updates charter reminder settings' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { charter_reminder_time: '10:00', charter_reminder_days: ['Tuesday', 'Thursday'] } }
+
+        customer.reload
+        expect(customer.charter_reminder_time.strftime('%H:%M')).to eq('10:00')
+        expect(customer.charter_reminder_days).to contain_exactly('Tuesday', 'Thursday')
+      end
+
+      it 'redirects to account settings with notice' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { reminder_time: '08:30' } }
+
+        expect(response).to redirect_to(dashboard_account_path)
+        expect(flash[:notice]).to eq('Reminders were successfully updated.')
+      end
+
+      it 'renders edit form when reminder_time is missing and reminder_days are present' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { reminder_days: ['Monday'], reminder_time: '' } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it 'renders edit form when charter_reminder_time is missing and charter_reminder_days are present' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { charter_reminder_days: ['Monday'], charter_reminder_time: '' } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it 'strips blank values from reminder_days' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { reminder_days: ['Monday', '', 'Wednesday', ''], reminder_time: '08:30' } }
+
+        customer.reload
+        expect(customer.reminder_days).to contain_exactly('Monday', 'Wednesday')
+      end
+
+      it 'strips blank values from charter_reminder_days' do
+        patch update_reminders_dashboard_account_path,
+              params: { user: { charter_reminder_days: ['Tuesday', '', 'Thursday', ''], charter_reminder_time: '10:00' } }
+
+        customer.reload
+        expect(customer.charter_reminder_days).to contain_exactly('Tuesday', 'Thursday')
+      end
+
+      it 'allows clearing all reminder days' do
+        customer.update!(reminder_days: ['Monday'], reminder_time: '08:30')
+
+        patch update_reminders_dashboard_account_path,
+              params: { user: { reminder_days: [''], reminder_time: '' } }
+
+        customer.reload
+        expect(customer.reminder_days).to be_empty
       end
     end
   end

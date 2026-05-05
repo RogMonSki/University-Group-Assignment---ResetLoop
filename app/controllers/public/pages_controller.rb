@@ -7,18 +7,26 @@ module Public
     # layout 'landing', only: [:home]
     before_action :register_page_visit, only: [:home]
 
+    REVIEW_PAGE_SIZE = 5
+    FAQ_PAGE_SIZE = 5
+
     def home
-      @faqs = Content::Faq.where(visible: true).order(:id)
       @faq = Content::Faq.new
       ahoy.track 'Landing Page View'
 
       @featured_reviews = Content::Review.where(visibility: true).where.not(priority: 0).order(:priority)[0..2]
 
-      # load the first 5 reviews for the reviews controller
-      @limit = 5
+      # load the first page of reviews for the reviews controller
+      @limit = REVIEW_PAGE_SIZE
       @reviews = Content::Review.where(visibility: true).order(priority: :asc).limit(@limit)
       @next_offset = @limit
       @has_more = Content::Review.count > @limit
+
+      # load the first page of FAQs for the landing page
+      @faq_limit = FAQ_PAGE_SIZE
+      @faqs = Content::Faq.where(visible: true).order(:id).limit(@faq_limit)
+      @faq_next_offset = @faq_limit
+      @has_more_faqs = Content::Faq.where(visible: true).count > @faq_limit
     end
 
     def dashboard

@@ -13,9 +13,9 @@ module Analytics
         user_agent: request.user_agent
       )
 
-      redirect_to root_path(anchor: 'pricing')
+      redirect_to new_user_session_path
     rescue ActiveRecord::RecordInvalid
-      redirect_to root_path(anchor: 'pricing')
+      redirect_to new_user_session_path, alert: 'Something went wrong. Please try again.'
     end
   end
 end

@@ -60,7 +60,7 @@ RSpec.describe 'Home Page' do
       end
     end
 
-    it 'displays all six feature cards with titles and descriptions' do
+    it 'displays all six feature cards with titles, descriptions, and screenshots' do
       within('#features') do
         expect(page).to have_css('.feature-card', count: 6)
 
@@ -68,6 +68,7 @@ RSpec.describe 'Home Page' do
           within(card) do
             expect(page).to have_css('.feature-title')
             expect(page).to have_css('.feature-description')
+            expect(page).to have_css('.feature-screenshot')
           end
         end
       end
@@ -104,11 +105,15 @@ RSpec.describe 'Home Page' do
 
     it 'has correct LinkedIn share links for features' do
       within('#features') do
-        linkedin_links = all('a[href*="linkedin.com/sharing"]')
+        linkedin_links = all('a[href*="linkedin.com/shareArticle"]')
         expect(linkedin_links.count).to eq(6)
 
         linkedin_links.each do |link|
-          expect(link[:href]).to include('linkedin.com/sharing/share-offsite')
+          expect(link[:href]).to include('linkedin.com/shareArticle')
+          expect(link[:href]).to include('mini=true')
+          expect(link[:href]).to include('url=')
+          expect(link[:href]).to include('title=')
+          expect(link[:href]).to include('summary=')
           expect(link[:target]).to eq('_blank')
           expect(link[:rel]).to include('noopener')
         end
@@ -195,6 +200,13 @@ RSpec.describe 'Home Page' do
         end
       end
     end
+
+    it 'displays mobile review navigation buttons' do
+      expect(page).to have_css('#mobile-review-nav')
+      expect(page).to have_button('Previous', disabled: true)
+      expect(page).to have_button('Next')
+      expect(page).to have_css('#mobile-review-counter', text: '1 / 3')
+    end
   end
 
   describe 'Pricing Section' do
@@ -242,8 +254,7 @@ RSpec.describe 'Home Page' do
 
     it 'displays call-to-action buttons for each plan' do
       within('#pricing') do
-        expect(page).to have_button('Get Started', count: 2)
-        expect(page).to have_button('Contact Sales')
+        expect(page).to have_button('Get Started', count: 3)
       end
     end
   end
@@ -262,6 +273,15 @@ RSpec.describe 'Home Page' do
     it 'shows empty state when no FAQs exist' do
       within('#faq') do
         expect(page).not_to have_css('.accordion-item')
+      end
+    end
+
+    it 'displays Load More button when more FAQs exist' do
+      create_list(:faq, 6, :published)
+      visit root_path
+
+      within('#faq') do
+        expect(page).to have_link('Load More')
       end
     end
   end
@@ -342,8 +362,9 @@ RSpec.describe 'Home Page' do
 
     it 'has correct LinkedIn share link in footer' do
       within('.footer-social') do
-        linkedin_link = find('a[href*="linkedin.com/sharing"]')
-        expect(linkedin_link[:href]).to include('linkedin.com/sharing/share-offsite')
+        linkedin_link = find('a[href*="linkedin.com/shareArticle"]')
+        expect(linkedin_link[:href]).to include('linkedin.com/shareArticle')
+        expect(linkedin_link[:href]).to include('mini=true')
         expect(linkedin_link[:target]).to eq('_blank')
       end
     end

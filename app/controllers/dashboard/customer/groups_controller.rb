@@ -53,13 +53,13 @@ module Dashboard
       end
 
       def regenerate_invite
-        authorize! :manage, @group
+        authorize! :regenerate_invite, @group
         @group.regenerate_invite_token!
         redirect_to invite_dashboard_customer_group_path(@group), notice: 'Invite link regenerated.'
       end
 
       def remove_member
-        authorize! :manage, @group
+        authorize! :remove_member, @group
         user = User.find(params[:user_id])
         if user == @group.owner
           return redirect_to dashboard_customer_group_path(@group),

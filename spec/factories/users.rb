@@ -6,6 +6,8 @@
 #
 #  id                     :bigint           not null, primary key
 #  banned                 :boolean
+#  charter_reminder_days  :text
+#  charter_reminder_time  :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -17,8 +19,6 @@
 #  name                   :string
 #  remember_created_at    :datetime
 #  reminder_days          :text
-#  reminder_enabled       :boolean          default(FALSE)
-#  reminder_frequency     :string
 #  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string

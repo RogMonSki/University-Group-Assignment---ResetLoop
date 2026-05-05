@@ -10,6 +10,8 @@ module Dashboard
 
       include SubscriptionStats
       include RegistrationStats
+      include CheckInStats
+      include CharterStats
 
       before_action :authenticate_user!
 
@@ -67,16 +69,6 @@ module Dashboard
         @pricing_clicks_today = Analytics::PricingInterest.where(created_at: Time.zone.now.beginning_of_day..).count
       end
 
-      def load_check_in_stats
-        @check_in_totals = CheckIn.group(:check_in_type).count
-        @check_in_total = CheckIn.count
-        @check_ins_this_week = CheckIn.this_week.group(:check_in_type).count
-        @check_ins_this_week_total = CheckIn.this_week.count
-        @check_ins_this_month = CheckIn.this_month.group(:check_in_type).count
-        @check_ins_this_month_total = CheckIn.this_month.count
-        @active_customers_count = User.active_customers.count
-      end
-
       def load_group_stats
         @total_groups = Core::Group.count
         @avg_group_size = Core::Group.average(:user_count)&.round(1) || 0.0
@@ -95,14 +87,6 @@ module Dashboard
           medium: Core::Group.where(user_count: 6..10).count,
           large: Core::Group.where('user_count > ?', 10).count
         }
-      end
-
-      def load_charter_stats
-        @total_charters = Charter.count
-
-        # Utilizing the groupdate gem for easy timeframe aggregations
-        @charters_by_week = Charter.group_by_week(:created_at).count
-        @charters_by_month = Charter.group_by_month(:created_at).count
       end
     end
   end

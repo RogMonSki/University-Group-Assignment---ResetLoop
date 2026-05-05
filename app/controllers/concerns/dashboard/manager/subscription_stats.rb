@@ -5,6 +5,7 @@ module Dashboard
     # Provides subscription analytics methods for the manager dashboard.
     module SubscriptionStats
       extend ActiveSupport::Concern
+      include DateRangeFilterable
 
       private
 
@@ -27,7 +28,7 @@ module Dashboard
       end
 
       def normalize_subscription_range
-        @start_date, @end_date = @end_date, @start_date if @start_date > @end_date
+        @start_date, @end_date = normalize_date_range(@start_date, @end_date)
       end
 
       def subscription_range
@@ -40,16 +41,6 @@ module Dashboard
 
       def active_counts_for(range)
         UserSubscriptions.where(active: true, started_at: range).group(:plan_name).count
-      end
-
-      def parse_date_param(key, fallback)
-        value = params[key]
-        return fallback if value.blank?
-
-        Date.parse(value)
-      rescue ArgumentError, TypeError
-        @date_parse_error = true
-        fallback
       end
     end
   end

@@ -25,15 +25,6 @@ module Dashboard
         redirect_to dashboard_customer_path
       end
 
-      def update_reminders
-        if current_user.update(reminder_params)
-          redirect_to dashboard_customer_path, notice: 'Your Reminder settings updated successfully!'
-        else
-          @check_ins = current_user.check_ins.order(created_at: :desc).limit(20)
-          redirect_to dashboard_customer_path, notice: 'Failed to update your settings'
-        end
-      end
-
       def plans
         authorize! :show, :plans
       end
@@ -56,6 +47,11 @@ module Dashboard
       def cancel
         authorize! :show, :cancel
 
+        if current_user.user_subscriptions&.free?
+          redirect_to(dashboard_customer_path, alert: 'The free plan cannot be cancelled.')
+          return
+        end
+
         # make API call to payment gateway to cancel the subscription - this would be done through the stripe API
         update_subscription!('free', false)
         redirect_to(dashboard_customer_path, notice: 'Plan cancelled successfully.')
@@ -65,10 +61,6 @@ module Dashboard
 
       def purge_expired_check_ins!
         current_user.purge_expired_check_ins
-      end
-
-      def reminder_params
-        params.expect(user: [:reminder_enabled, :reminder_time, :reminder_frequency, { reminder_days: [] }])
       end
 
       def allowed_plan?(plan)

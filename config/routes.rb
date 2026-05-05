@@ -53,10 +53,9 @@ Rails.application.routes.draw do
     resource :manager, only: [:show], controller: 'manager/manager'
 
     resource :customer, only: [:show], controller: 'customer/customer' do
-      patch :update_reminders
       get :plans
       get :checkout
-      get :cancel, to: 'customer/customer#cancel'
+      delete :cancel, to: 'customer/customer#cancel'
       post :checkout
       delete :dismiss_deletions
     end
@@ -86,6 +85,8 @@ Rails.application.routes.draw do
         end
       end
     end
+
+    resource :billing, only: [:show], controller: 'billing'
 
     resource :account, only: %i[show edit], controller: 'account' do
       get :edit_name

@@ -5,10 +5,10 @@
         .list-group.list-group-flush#review-links
           - reviews.each.with_index do |review, index|
             = render 'public/reviews/review_link', review: review, index: index
-      
+
       = turbo_frame_tag "load_more_frame" do
         - if has_more
-          .p-3.text-center 
+          .p-3.text-center
             = link_to "Load More",
               reviews_path(offset: next_offset),
               data: { turbo_stream: true },
@@ -17,3 +17,14 @@
     .col-md-8#main-review-display
       - reviews.each.with_index do |review, index|
         = render 'public/reviews/full_review', review: review, index: index
+
+      / Mobile navigation: visible only on small screens
+      .d-md-none.mt-3.text-center#mobile-review-nav
+        %button.btn.btn-outline-secondary.btn-sm{ type: 'button', id: 'mobile-prev-review', disabled: true }
+          %i.bi.bi-chevron-left
+          Previous
+        %span.mx-3.text-muted#mobile-review-counter
+          1 / #{reviews.count}
+        %button.btn.btn-outline-secondary.btn-sm{ type: 'button', id: 'mobile-next-review' }
+          Next
+          %i.bi.bi-chevron-right

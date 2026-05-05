@@ -60,6 +60,65 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('Chartkick')
       end
 
+      it 'shows the charter date filter form' do
+        get dashboard_manager_path
+        body = response.body
+
+        expect(body).to include('charter_start_date')
+        expect(body).to include('charter_end_date')
+      end
+
+      context 'when filtering charters by date range' do
+          it 'filters charter totals based on selected dates' do
+            # Unfiltered: 4 charters from outer before block
+            get dashboard_manager_path
+            expect(response.body).to include('Total Charters')
+            expect(response.body).to include('4')
+
+            # Filtered to last 10 days (includes 1-week-ago charter only)
+            get dashboard_manager_path, params: {
+              charter_start_date: 10.days.ago.to_date.to_s,
+              charter_end_date: 1.day.ago.to_date.to_s
+            }
+
+            expect(response).to have_http_status(:success)
+            doc = Nokogiri::HTML(response.body)
+            total_text = doc.at_css('.card:has(h5:contains("Total Charters")) h2')&.text&.strip
+            expect(total_text).to eq('1')
+          end
+
+        context 'when charter dates are invalid' do
+          it 'falls back to the default range and returns success' do
+            get dashboard_manager_path, params: {
+              charter_start_date: 'bad-date',
+              charter_end_date: 'also-bad'
+            }
+
+            expect(response).to have_http_status(:success)
+            expect(response.body).to include('Incorrect charter date')
+          end
+        end
+
+        context 'when charter start date is after end date' do
+          it 'normalizes the range' do
+            start_date = 2.days.ago.to_date
+            end_date = 10.days.ago.to_date
+
+            get dashboard_manager_path, params: {
+              charter_start_date: start_date.to_s,
+              charter_end_date: end_date.to_s
+            }
+
+            doc = Nokogiri::HTML(response.body)
+            start_value = doc.at_css('input[name="charter_start_date"]')&.[]('value')
+            end_value = doc.at_css('input[name="charter_end_date"]')&.[]('value')
+
+            expect(start_value).to eq(end_date.to_s)
+            expect(end_value).to eq(start_date.to_s)
+          end
+        end
+      end
+
       it 'renders the manager dashboard' do
         get dashboard_manager_path
         expect(response.body).to include('manager-dashboard')
@@ -146,12 +205,14 @@ RSpec.describe 'Manager Dashboard' do
 
       context 'when viewing Check-In Statistics' do
         let(:customer) { create(:user, :customer) }
+        let(:other_customer) { create(:user, :customer) }
 
         before do
           create(:check_in, :text, user: customer, created_at: Time.current)
           create(:check_in, :text, user: customer, created_at: Time.current)
           create(:check_in, :video, user: customer, created_at: Time.current)
           create(:check_in, :photo, user: customer, created_at: 2.months.ago)
+          create(:check_in, :text, user: other_customer, created_at: Time.current)
         end
 
         it 'shows total check-in counts by type', :aggregate_failures do
@@ -179,6 +240,94 @@ RSpec.describe 'Manager Dashboard' do
 
           expect(body).to include('This Month')
           expect(body).to include('check-in-month-row')
+        end
+
+        it 'shows average check-ins per active user' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('Average per Active User')
+          expect(body).to include('check-ins/user')
+        end
+
+        it 'shows average check-ins per day' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('Average Check-Ins per Day')
+        end
+
+        it 'shows check-ins over time chart' do
+          get dashboard_manager_path
+          body = response.body
+
+          expect(body).to include('Check-Ins Over Time')
+          expect(body).to include('Chartkick')
+        end
+
+        context 'when filtering by date range' do
+          it 'filters check-in totals based on selected dates' do
+            # Unfiltered default range (last 30 days): all 5 check-ins are within range
+            get dashboard_manager_path
+            expect(response.body).to include('check-in-stats')
+
+            # Filtered to today only (excludes 2-months-ago photo check-in)
+            get dashboard_manager_path, params: {
+              check_in_start_date: Time.zone.today.to_s,
+              check_in_end_date: Time.zone.today.to_s
+            }
+
+            expect(response).to have_http_status(:success)
+            doc = Nokogiri::HTML(response.body)
+            # The photo check-in from 2 months ago should have a count of 0 in the range totals
+            rows = doc.css('.check-in-type-row')
+            photo_row = rows.find { |r| r.text.include?('Photo') }
+            expect(photo_row).to be_present
+            expect(photo_row.text).to include('0')
+
+            text_row = rows.find { |r| r.text.include?('Text') }
+            expect(text_row).to be_present
+            expect(text_row.text).to include('3') # 2 from customer + 1 from other_customer
+          end
+
+          it 'shows the date filter form' do
+            get dashboard_manager_path
+            body = response.body
+
+            expect(body).to include('check_in_start_date')
+            expect(body).to include('check_in_end_date')
+          end
+
+          context 'when dates are invalid' do
+            it 'falls back to the default range and returns success' do
+              get dashboard_manager_path, params: {
+                check_in_start_date: 'not-a-date',
+                check_in_end_date: 'also-not-a-date'
+              }
+
+              expect(response).to have_http_status(:success)
+              expect(response.body).to include('Incorrect check-in date')
+            end
+          end
+
+          context 'when start date is after end date' do
+            it 'normalizes the range' do
+              start_date = 2.days.ago.to_date
+              end_date = 10.days.ago.to_date
+
+              get dashboard_manager_path, params: {
+                check_in_start_date: start_date.to_s,
+                check_in_end_date: end_date.to_s
+              }
+
+              doc = Nokogiri::HTML(response.body)
+              start_value = doc.at_css('input[name="check_in_start_date"]')&.[]('value')
+              end_value = doc.at_css('input[name="check_in_end_date"]')&.[]('value')
+
+              expect(start_value).to eq(end_date.to_s)
+              expect(end_value).to eq(start_date.to_s)
+            end
+          end
         end
       end
 

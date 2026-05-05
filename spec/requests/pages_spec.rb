@@ -42,7 +42,7 @@ RSpec.describe 'Pages' do
     it 'contains share functionality for features' do
       expect(response.body).to include('feature-share')
       expect(response.body).to include('twitter.com/intent/tweet')
-      expect(response.body).to include('linkedin.com/sharing/share-offsite')
+      expect(response.body).to include('linkedin.com/shareArticle')
       expect(response.body).to include('mailto:')
     end
 
@@ -99,7 +99,7 @@ RSpec.describe 'Pages' do
 
     it 'contains footer share links' do
       expect(response.body).to include('twitter.com/intent/tweet')
-      expect(response.body).to include('linkedin.com/sharing/share-offsite')
+      expect(response.body).to include('linkedin.com/shareArticle')
       expect(response.body).to include('mailto:')
     end
   end
