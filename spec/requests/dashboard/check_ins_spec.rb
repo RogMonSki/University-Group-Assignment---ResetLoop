@@ -391,6 +391,36 @@ RSpec.describe 'Dashboard::CheckIns' do
         patch flag_dashboard_customer_check_in_path(check_in)
         expect(check_in.reload.flagged_for_deletion).to be true
       end
+
+      it 'sends a deletion email when flagging an unflagged check-in' do
+        ActiveJob::Base.queue_adapter = :test
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.to have_enqueued_email(CheckInMailer, :deletion_notice).with(check_in)
+      end
+
+      it 'enqueues PurgeFlaggedCheckInsJob with a 24-hour delay when flagging' do
+        ActiveJob::Base.queue_adapter = :test
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.to have_enqueued_job(PurgeFlaggedCheckInsJob).with(check_in.id).at(be_within(5.seconds).of(24.hours.from_now))
+      end
+
+      it 'does not send an email when restoring a flagged check-in' do
+        ActiveJob::Base.queue_adapter = :test
+        check_in.update!(flagged_for_deletion: true)
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.not_to have_enqueued_email(CheckInMailer, :deletion_notice)
+      end
+
+      it 'does not enqueue PurgeFlaggedCheckInsJob when restoring a flagged check-in' do
+        ActiveJob::Base.queue_adapter = :test
+        check_in.update!(flagged_for_deletion: true)
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.not_to have_enqueued_job(PurgeFlaggedCheckInsJob)
+      end
     end
 
     context 'when logged in as a non-admin customer' do

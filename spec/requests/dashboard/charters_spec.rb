@@ -237,4 +237,74 @@ RSpec.describe 'Dashboard::Charters' do
       end
     end
   end
+
+  describe 'DELETE /dashboard/charters/:id' do
+    let(:customer) { create(:user, :customer) }
+    let!(:charter) { create(:charter, :solo, user: customer) }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        delete dashboard_customer_charter_path(charter)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'deletes the charter' do
+        expect do
+          delete dashboard_customer_charter_path(charter)
+        end.to change(Charter, :count).by(-1)
+
+        expect(Charter.exists?(charter.id)).to be false
+      end
+
+      it 'sends a deletion email to the charter owner' do
+        ActiveJob::Base.queue_adapter = :test
+        expect do
+          delete dashboard_customer_charter_path(charter)
+        end.to have_enqueued_email(CharterMailer, :deletion_notice).with(customer, charter.name)
+      end
+
+      it 'redirects to the admin dashboard' do
+        delete dashboard_customer_charter_path(charter)
+        expect(response).to redirect_to(dashboard_admin_path)
+      end
+    end
+
+    context 'when logged in as the charter owner' do
+      before { sign_in customer }
+
+      it 'does not delete the charter' do
+        expect do
+          delete dashboard_customer_charter_path(charter)
+        end.not_to(change(Charter, :count))
+      end
+
+      it 'redirects to root with an access denied notice' do
+        delete dashboard_customer_charter_path(charter)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context 'when logged in as a different customer' do
+      let(:other_customer) { create(:user, :customer) }
+
+      before { sign_in other_customer }
+
+      it 'does not delete the charter' do
+        expect do
+          delete dashboard_customer_charter_path(charter)
+        end.not_to(change(Charter, :count))
+      end
+
+      it 'redirects to root with an access denied notice' do
+        delete dashboard_customer_charter_path(charter)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+  end
 end

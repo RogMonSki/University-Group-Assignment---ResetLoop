@@ -1,0 +1,13 @@
+%h1
+  Hi #{@user.name.presence || 'there'},
+
+%p
+  Your charter
+  %strong "#{@charter_name}"
+  has been deleted by an administrator.
+
+%p
+  If you have any questions, please contact support.
+
+%p
+  = link_to 'View Your Dashboard', dashboard_url

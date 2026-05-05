@@ -61,7 +61,7 @@ Rails.application.routes.draw do
     end
 
     namespace :customer do
-      resources :charters, only: %i[new create show edit update] do
+      resources :charters, only: %i[new create show edit update destroy] do
         resources :goals, only: [:update], module: :charters
       end
 

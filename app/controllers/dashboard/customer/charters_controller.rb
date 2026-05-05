@@ -45,6 +45,18 @@ module Dashboard
         end
       end
 
+      def destroy
+        charter = Charter.solo.find(params[:id])
+        authorize! :destroy, charter
+
+        if charter.destroy
+          CharterMailer.deletion_notice(charter.user, charter.name).deliver_later
+          redirect_to dashboard_admin_path, notice: 'Charter deleted successfully!'
+        else
+          redirect_to dashboard_admin_path, alert: 'Failed to delete charter.'
+        end
+      end
+
       private
 
       def set_charter
