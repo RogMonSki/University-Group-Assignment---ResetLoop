@@ -1,0 +1,5 @@
+.card.h-100.shadow-sm
+  .card-body
+    %h5.card-title.text-muted.mb-3 Check-Ins Over Time
+
+    = line_chart by_day, xtitle: "Day", ytitle: "Check-Ins", empty: "No data available"

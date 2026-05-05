@@ -187,5 +187,47 @@ RSpec.describe 'Manager Dashboard', :js do
         expect(page).to have_css('.check-in-month-row', minimum: 1)
       end
     end
+
+    it 'displays average check-ins per active user' do
+      within('.manager-dashboard') do
+        expect(page).to have_content('Average per Active User')
+        expect(page).to have_content('check-ins/user')
+      end
+    end
+
+    it 'displays average check-ins per day' do
+      within('.manager-dashboard') do
+        expect(page).to have_content('Average Check-Ins per Day')
+      end
+    end
+
+    it 'displays the check-in date filter form' do
+      within('.manager-dashboard') do
+        expect(page).to have_field('check_in_start_date')
+        expect(page).to have_field('check_in_end_date')
+        expect(page).to have_button('Filter')
+      end
+    end
+
+    it 'displays the check-ins over time chart' do
+      within('.manager-dashboard') do
+        expect(page).to have_content('Check-Ins Over Time')
+      end
+    end
+  end
+
+  describe 'charter metrics section' do
+    before do
+      create(:charter, created_at: 1.week.ago)
+      visit dashboard_manager_path
+    end
+
+    it 'displays the charter date filter form' do
+      within('.manager-dashboard') do
+        expect(page).to have_field('charter_start_date')
+        expect(page).to have_field('charter_end_date')
+        expect(page).to have_button('Filter')
+      end
+    end
   end
 end

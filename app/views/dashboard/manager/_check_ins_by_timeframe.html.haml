@@ -8,6 +8,27 @@
       Check-Ins by Timeframe
 
   .card-body
+    = form_with url: dashboard_manager_path, method: :get, local: true, class: 'mb-4' do |f|
+      = f.hidden_field :start_date, value: @start_date
+      = f.hidden_field :end_date, value: @end_date
+      = f.hidden_field :charter_start_date, value: @charter_start_date
+      = f.hidden_field :charter_end_date, value: @charter_end_date
+      .row.g-2.align-items-end
+        .col-md-4
+          = f.label :check_in_start_date, 'Start Date', class: 'form-label small text-muted mb-1'
+          = f.date_field :check_in_start_date, value: @check_in_start_date, class: 'form-control form-control-sm'
+        .col-md-4
+          = f.label :check_in_end_date, 'End Date', class: 'form-label small text-muted mb-1'
+          = f.date_field :check_in_end_date, value: @check_in_end_date, class: 'form-control form-control-sm'
+        .col-md-4
+          = f.submit 'Filter', class: 'btn btn-sm btn-primary w-100'
+
+    .row.mb-5
+      .col-12
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom.pb-3
+          %span.fw-bold Average Check-Ins per Day
+          %span.fw-bold.text-primary= @avg_check_ins_per_day
+
     .row
       .col-6
         %h6.text-secondary.mb-3
