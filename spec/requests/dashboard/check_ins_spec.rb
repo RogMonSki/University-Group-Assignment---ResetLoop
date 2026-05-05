@@ -324,7 +324,7 @@ RSpec.describe 'Dashboard::CheckIns' do
     end
 
     it 'respects offset parameter' do
-      old = create(:check_in, user: customer, check_in_type: :text, created_at: 1.week.ago)
+      old = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
       recent = create(:check_in, user: customer, check_in_type: :text, created_at: 1.day.ago)
       get dashboard_customer_check_ins_path, params: { offset: 1 }
       json = response.parsed_body
@@ -349,6 +349,38 @@ RSpec.describe 'Dashboard::CheckIns' do
       get dashboard_customer_check_ins_path
       json = response.parsed_body
       expect(json['check_ins'].length).to eq(1)
+    end
+
+    it 'hides check-ins older than the free plan retention period' do
+      create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
+      fresh = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins'].length).to eq(1)
+      expect(json['check_ins'].first['id']).to eq(fresh.id)
+    end
+
+    it 'does not delete check-ins older than the free plan retention period' do
+      create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
+      get dashboard_customer_check_ins_path
+      expect(CheckIn.where(user: customer).count).to eq(1)
+    end
+
+    it 'shows check-ins within the professional plan retention period' do
+      customer.user_subscriptions.update!(plan_name: :professional)
+      old = create(:check_in, user: customer, check_in_type: :text, created_at: 30.days.ago)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins'].length).to eq(1)
+      expect(json['check_ins'].first['id']).to eq(old.id)
+    end
+
+    it 'hides check-ins older than the professional plan retention period' do
+      customer.user_subscriptions.update!(plan_name: :professional)
+      create(:check_in, user: customer, check_in_type: :text, created_at: 91.days.ago)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins']).to be_empty
     end
   end
 

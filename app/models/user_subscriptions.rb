@@ -26,6 +26,7 @@ class UserSubscriptions < ApplicationRecord
   before_create :set_subscription_expiration
 
   RETENTION_DAYS = { 'free' => 7, 'professional' => 90, 'enterprise' => 365 }.freeze
+  MAX_RETENTION_DAYS = RETENTION_DAYS.values.max
 
   enum :plan_name, { free: 0, professional: 1, enterprise: 2 }
 

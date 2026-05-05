@@ -15,8 +15,8 @@ module Dashboard
         authorize! :show, :customer_dashboard
         @solo_charter = current_user.solo_charter
         @user_groups = current_user.all_groups
-        @check_ins = current_user.check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
-        @total_check_ins = current_user.check_ins.where(flagged_for_deletion: false).count
+        @check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
+        @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
         @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
       end
 

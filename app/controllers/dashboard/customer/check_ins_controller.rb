@@ -9,13 +9,13 @@ module Dashboard
       def index
         authorize! :read, current_user.check_ins.build
         offset = params[:offset].to_i
-        @check_ins = current_user.check_ins
+        @check_ins = current_user.visible_check_ins
                                  .where(flagged_for_deletion: false)
                                  .order(created_at: :desc)
                                  .offset(offset)
                                  .limit(20)
                                  .includes(:goals, media_attachment: :blob)
-        total = current_user.check_ins.where(flagged_for_deletion: false).count
+        total = current_user.visible_check_ins.where(flagged_for_deletion: false).count
 
         render json: {
           check_ins: @check_ins.map { |ci| check_in_json(ci) },

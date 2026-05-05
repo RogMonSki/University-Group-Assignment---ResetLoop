@@ -17,18 +17,13 @@ module Dashboard
 
       def show
         authorize! :show, :customer_dashboard
-        group_goal_ids = @group.charter&.goals&.pluck(:id) || []
-        @group_check_ins = if group_goal_ids.any?
-                             CheckIn.joins(:check_in_goals)
-                                    .where(check_in_goals: { goal_id: group_goal_ids })
-                                    .where(flagged_for_deletion: false)
-                                    .distinct
-                                    .order(created_at: :desc)
-                                    .limit(20)
-                                    .includes(:user, :goals, media_attachment: :blob)
-                           else
-                             CheckIn.none
-                           end
+        group_user_ids = [@group.owner_id] + @group.members.pluck(:id)
+        @group_check_ins = CheckIn.where(user_id: group_user_ids)
+                                  .where(flagged_for_deletion: false)
+                                  .within_retention(current_user.user_subscriptions&.retention_days || 7)
+                                  .order(created_at: :desc)
+                                  .limit(20)
+                                  .includes(:user, :goals, media_attachment: :blob)
       end
 
       def new

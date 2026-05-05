@@ -290,4 +290,67 @@ RSpec.describe User do
       expect(user.charter_reminder_status).to eq('On (at 10:00)')
     end
   end
+
+  describe '#purge_expired_check_ins' do
+    let(:user) { create(:user, :customer) }
+
+    it 'does not destroy check-ins within 365 days for a free user' do
+      old_check_in = create(:check_in, user: user, created_at: 8.days.ago)
+      expect { user.purge_expired_check_ins }.not_to change(CheckIn, :count)
+      expect(CheckIn.exists?(old_check_in.id)).to be true
+    end
+
+    it 'does not destroy check-ins within 365 days for a professional user' do
+      user.user_subscriptions.update!(plan_name: :professional)
+      old_check_in = create(:check_in, user: user, created_at: 91.days.ago)
+      expect { user.purge_expired_check_ins }.not_to change(CheckIn, :count)
+      expect(CheckIn.exists?(old_check_in.id)).to be true
+    end
+
+    it 'destroys check-ins older than 365 days' do
+      expired = create(:check_in, user: user, created_at: 366.days.ago)
+      expect { user.purge_expired_check_ins }.to change(CheckIn, :count).by(-1)
+      expect(CheckIn.exists?(expired.id)).to be false
+    end
+
+    it 'does not destroy other users check-ins' do
+      other_user = create(:user, :customer)
+      other_check_in = create(:check_in, user: other_user, created_at: 366.days.ago)
+      expect { user.purge_expired_check_ins }.not_to change(CheckIn, :count)
+      expect(CheckIn.exists?(other_check_in.id)).to be true
+    end
+  end
+
+  describe '#visible_check_ins' do
+    let(:user) { create(:user, :customer) }
+
+    it 'returns check-ins within the free plan retention window' do
+      fresh = create(:check_in, user: user, created_at: 6.days.ago)
+      create(:check_in, user: user, created_at: 8.days.ago)
+      expect(user.visible_check_ins).to include(fresh)
+    end
+
+    it 'excludes check-ins outside the free plan retention window' do
+      create(:check_in, user: user, created_at: 6.days.ago)
+      old = create(:check_in, user: user, created_at: 8.days.ago)
+      expect(user.visible_check_ins).not_to include(old)
+    end
+
+    it 'adjusts visibility when the plan is upgraded' do
+      create(:check_in, user: user, created_at: 8.days.ago)
+      expect(user.visible_check_ins.count).to eq(0)
+
+      user.user_subscriptions.update!(plan_name: :professional)
+      expect(user.visible_check_ins.count).to eq(1)
+    end
+
+    it 'defaults to 7 days when no subscription exists' do
+      user_without_subscription = create(:user, :customer)
+      user_without_subscription.user_subscriptions.destroy
+      fresh = create(:check_in, user: user_without_subscription, created_at: 6.days.ago)
+      old = create(:check_in, user: user_without_subscription, created_at: 8.days.ago)
+      expect(user_without_subscription.visible_check_ins).to include(fresh)
+      expect(user_without_subscription.visible_check_ins).not_to include(old)
+    end
+  end
 end

@@ -287,6 +287,23 @@ RSpec.describe CheckIn do
         expect(described_class.this_month).not_to include(old_check_in)
       end
     end
+
+    describe '.within_retention' do
+      it 'includes check-ins within the given day limit' do
+        check_in = create(:check_in, created_at: 6.days.ago)
+        expect(described_class.within_retention(7)).to include(check_in)
+      end
+
+      it 'excludes check-ins older than the given day limit' do
+        old_check_in = create(:check_in, created_at: 8.days.ago)
+        expect(described_class.within_retention(7)).not_to include(old_check_in)
+      end
+
+      it 'includes older check-ins when the day limit is increased' do
+        old_check_in = create(:check_in, created_at: 30.days.ago)
+        expect(described_class.within_retention(90)).to include(old_check_in)
+      end
+    end
   end
 
   describe 'user association' do

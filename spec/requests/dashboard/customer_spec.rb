@@ -44,32 +44,24 @@ RSpec.describe 'Customer Dashboard' do
 
       before { sign_in customer }
 
-      it 'destroys check-ins older than the retention limit for the free plan' do
-        expired = create(:check_in, user: customer, created_at: 8.days.ago)
-        fresh   = create(:check_in, user: customer, created_at: 6.days.ago)
+      it 'does not destroy check-ins within 365 days for the free plan' do
+        old = create(:check_in, user: customer, created_at: 8.days.ago)
+        fresh = create(:check_in, user: customer, created_at: 6.days.ago)
 
         get dashboard_customer_path
 
-        expect(CheckIn.exists?(expired.id)).to be false
+        expect(CheckIn.exists?(old.id)).to be true
         expect(CheckIn.exists?(fresh.id)).to be true
       end
 
-      it 'does not destroy check-ins within the free plan retention window' do
-        recent = create(:check_in, user: customer, created_at: 3.days.ago)
-
-        get dashboard_customer_path
-
-        expect(CheckIn.exists?(recent.id)).to be true
-      end
-
-      it 'destroys check-ins older than 90 days for the professional plan' do
+      it 'does not destroy check-ins within 365 days for the professional plan' do
         customer.user_subscriptions.update!(plan_name: :professional)
-        expired = create(:check_in, user: customer, created_at: 91.days.ago)
-        fresh   = create(:check_in, user: customer, created_at: 89.days.ago)
+        old = create(:check_in, user: customer, created_at: 91.days.ago)
+        fresh = create(:check_in, user: customer, created_at: 89.days.ago)
 
         get dashboard_customer_path
 
-        expect(CheckIn.exists?(expired.id)).to be false
+        expect(CheckIn.exists?(old.id)).to be true
         expect(CheckIn.exists?(fresh.id)).to be true
       end
 
@@ -86,11 +78,45 @@ RSpec.describe 'Customer Dashboard' do
 
       it 'does not destroy check-ins belonging to other users' do
         other          = create(:user, :customer)
-        other_check_in = create(:check_in, user: other, created_at: 30.days.ago)
+        other_check_in = create(:check_in, user: other, created_at: 366.days.ago)
 
         get dashboard_customer_path
 
         expect(CheckIn.exists?(other_check_in.id)).to be true
+      end
+    end
+
+    context 'when displaying check-ins based on plan retention' do
+      let(:customer) { create(:user, :customer) }
+
+      before { sign_in customer }
+
+      it 'hides check-ins older than the free plan retention from the dashboard' do
+        old = create(:check_in, user: customer, created_at: 8.days.ago, title: 'Hidden Old Check-In')
+        fresh = create(:check_in, user: customer, created_at: 6.days.ago, title: 'Visible Fresh Check-In')
+
+        get dashboard_customer_path
+
+        expect(response.body).not_to include('Hidden Old Check-In')
+        expect(response.body).to include('Visible Fresh Check-In')
+      end
+
+      it 'shows more check-ins after upgrading from free to professional' do
+        old = create(:check_in, user: customer, created_at: 30.days.ago)
+        get dashboard_customer_path
+        expect(response.body).not_to include(old.title)
+
+        customer.user_subscriptions.update!(plan_name: :professional)
+        get dashboard_customer_path
+        expect(response.body).to include(old.title)
+      end
+
+      it 'counts only visible check-ins in total_check_ins' do
+        create(:check_in, user: customer, created_at: 8.days.ago)
+        create(:check_in, user: customer, created_at: 6.days.ago)
+
+        get dashboard_customer_path
+        expect(response.body).to include('data-total="1"')
       end
     end
 
