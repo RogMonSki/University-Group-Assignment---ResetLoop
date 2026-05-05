@@ -46,11 +46,11 @@ class Charter < ApplicationRecord
   scope :group_charters, -> { where(solo: false) }
 
   def completed_goals_count
-    goals.count(&:status?)
+    goals.where(status: true).count
   end
 
   def total_goals_count
-    goals.size
+    goals.count
   end
 
   def progress_percentage

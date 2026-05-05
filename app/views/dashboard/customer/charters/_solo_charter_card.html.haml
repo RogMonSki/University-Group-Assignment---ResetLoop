@@ -1,6 +1,6 @@
-- completed = solo_charter.goals.count(&:status?)
-- total = solo_charter.goals.size
-- percentage = total.positive? ? (completed * 100.0 / total).round : 0
+- completed = solo_charter.completed_goals_count
+- total = solo_charter.total_goals_count
+- percentage = solo_charter.progress_percentage
 
 .card.mb-4
   .card-body

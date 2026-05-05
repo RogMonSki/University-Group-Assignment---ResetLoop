@@ -18,7 +18,7 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
       first('.goal-item').click_button
 
       expect(page).to have_content('1/4 goals completed')
-      expect(page).to have_css(".progress-bar[style*='width: 25%']")
+      expect(page).to have_css(".progress-bar[aria-valuenow='25']")
     end
 
     it 'updates progress bar when unchecking a goal' do
@@ -35,13 +35,15 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
     it 'updates progress text and percentage correctly for multiple goals' do
       first('.goal-item').click_button
       expect(page).to have_content('1/4 goals completed')
+      expect(page).to have_css(".progress-bar[aria-valuenow='25']")
 
       all('.goal-item')[1].click_button
       expect(page).to have_content('2/4 goals completed')
+      expect(page).to have_css(".progress-bar[aria-valuenow='50']")
 
       all('.goal-item')[2].click_button
       expect(page).to have_content('3/4 goals completed')
-      expect(page).to have_css(".progress-bar[style*='width: 75%']")
+      expect(page).to have_css(".progress-bar[aria-valuenow='75']")
     end
   end
 
@@ -60,7 +62,7 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
       first('.goal-item').click_button
 
       expect(page).to have_content('1/2 goals completed')
-      expect(page).to have_css(".progress-bar[style*='width: 50%']")
+      expect(page).to have_css(".progress-bar[aria-valuenow='50']")
     end
   end
 
