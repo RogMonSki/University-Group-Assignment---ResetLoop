@@ -1,0 +1,13 @@
+%h1
+  Hi #{@user.name.presence || 'there'},
+
+%p
+  Your check-in titled
+  %strong "#{@check_in.title}"
+  has been flagged for deletion by an administrator.
+
+%p
+  It will be permanently removed from our system in 24 hours.
+
+%p
+  = link_to 'View Your Dashboard', root_url

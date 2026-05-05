@@ -166,14 +166,25 @@ function updateReviewPriorityDisplay(priority, priorityButtons){
 
 export function openAdminReviewModal() {
   const modal = document.getElementById('manage-review-modal');
+  if (!modal) return;
 
   // these are dynamically populated by the event listener
-  // outside the event listener so they persist   
+  // outside the event listener so they persist
   let currentReviewPriority = 0;
   let updatePriorityUrl = null;
 
-  // modal? ensures event listener is only attached if the modal exists (admin page)
-  modal?.addEventListener('show.bs.modal', function (event) {
+  // query priority buttons once — they are static DOM elements in the modal
+  const priorityButtons = document.querySelectorAll('[id^="priority-btn-"]');
+
+  // attach priority button listeners ONCE to prevent accumulation on repeated modal opens
+  priorityButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const newPriority = parseInt(this.dataset.priority);
+      updateReviewPriority(newPriority, currentReviewPriority, updatePriorityUrl, priorityButtons);
+    });
+  });
+
+  modal.addEventListener('show.bs.modal', function (event) {
     const button = event.relatedTarget;
 
     // extract data from button
@@ -197,16 +208,6 @@ export function openAdminReviewModal() {
     document.getElementById('modal-review-views').textContent = views;
     document.getElementById('modal-review-content').textContent = content;
 
-    // add event listeners to listen for priority changes
-    const priorityButtons = document.querySelectorAll('[id^="priority-btn-"]');
-    
-    priorityButtons.forEach(btn => {
-      btn.addEventListener('click', function() {
-        const newPriority = parseInt(this.dataset.priority);
-        updateReviewPriority(newPriority);
-      });
-    });
-
     updateReviewPriorityDisplay(priority, priorityButtons);
 
     // update status badge
@@ -225,7 +226,7 @@ export function openAdminReviewModal() {
         const response = await fetch(toggleUrl, {
           method: 'PATCH',
           headers: {
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]')?.content,
             'Content-Type': 'application/json'
           }
         })
@@ -253,40 +254,42 @@ export function openAdminReviewModal() {
         alert("Could not update review visibility.");
       }
     };
-
-    // handle priority update events 
-    function updateReviewPriority(newPriority) {
-        fetch(updatePriorityUrl, {
-          method: 'PATCH',
-          headers: {
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ priority: newPriority })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            currentReviewPriority = newPriority;
-            updateReviewPriorityDisplay(newPriority, priorityButtons);
-            
-            const noteElement = document.getElementById('modal-priority-note');
-            noteElement.textContent = 'Priority updated!';
-            noteElement.className = 'small text-success';
-            
-            // reload page to update tables
-            if ((currentReviewPriority === 0 && newPriority > 0) || (currentReviewPriority > 0 && newPriority === 0)) {
-              location.reload();
-            }
-          } else if (data.error) {
-            alert('Error: ' + data.error);
-          }
-        })
-        .catch(error => {
-          console.error('Error updating priority:', error);
-          alert('Failed to update priority. Please try again.');
-        });
-      }
   });
 
+  // handle priority update events — defined once at module scope, not redefined on every modal open
+  function updateReviewPriority(newPriority, oldPriority, url, buttons) {
+    fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'X-CSRF-Token': document.querySelector('[name="csrf-token"]')?.content,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ priority: newPriority })
+    })
+    .then(response => {
+      if (!response.ok) throw new Error('Network response was not ok');
+      return response.json();
+    })
+    .then(data => {
+      if (data.success) {
+        currentReviewPriority = newPriority;
+        updateReviewPriorityDisplay(newPriority, buttons);
+
+        const noteElement = document.getElementById('modal-priority-note');
+        noteElement.textContent = 'Priority updated!';
+        noteElement.className = 'small text-success';
+
+        // reload page to update tables
+        if ((oldPriority === 0 && newPriority > 0) || (oldPriority > 0 && newPriority === 0)) {
+          location.reload();
+        }
+      } else if (data.error) {
+        alert('Error: ' + data.error);
+      }
+    })
+    .catch(error => {
+      console.error('Error updating priority:', error);
+      alert('Failed to update priority. Please try again.');
+    });
+  }
 }

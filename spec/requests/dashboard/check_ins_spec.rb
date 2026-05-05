@@ -293,6 +293,14 @@ RSpec.describe 'Dashboard::CheckIns' do
         patch flag_dashboard_customer_check_in_path(check_in)
         expect(response).to have_http_status(:redirect)
       end
+
+      it 'flags a check-in that has completed goals' do
+        goal = create(:goal, :for_charter, :completed)
+        check_in.goals << goal
+
+        patch flag_dashboard_customer_check_in_path(check_in)
+        expect(check_in.reload.flagged_for_deletion).to be true
+      end
     end
 
     context 'when logged in as a non-admin customer' do

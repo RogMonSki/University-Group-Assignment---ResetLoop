@@ -67,6 +67,8 @@ gem 'whenever'
 
 gem 'sanitize_email'
 
+gem 'will_paginate', '~> 4.0'
+
 gem 'sentry-rails'
 gem 'sentry-ruby'
 

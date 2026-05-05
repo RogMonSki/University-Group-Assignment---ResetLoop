@@ -9,7 +9,17 @@ module Dashboard
       def flag
         @check_in = CheckIn.find(params[:id])
         authorize! :flag, @check_in
-        @check_in.update!(flagged_for_deletion: !@check_in.flagged_for_deletion)
+
+        was_flagged = @check_in.flagged_for_deletion
+        updates = { flagged_for_deletion: !was_flagged }
+        updates[:updated_at] = Time.current unless was_flagged
+        @check_in.update_columns(updates)
+
+        if !was_flagged
+          CheckInMailer.deletion_notice(@check_in).deliver_later unless Rails.env.development?
+          PurgeFlaggedCheckInsJob.set(wait: PurgeFlaggedCheckInsJob::GRACE_PERIOD).perform_later(@check_in.id)
+        end
+
         redirect_back_or_to(dashboard_admin_path)
       end
 
@@ -40,7 +50,7 @@ module Dashboard
       end
 
       def accessible_goals
-        charter_ids = current_user.all_charters.map(&:id)
+        charter_ids = current_user.all_charters.pluck(:id)
         return Goal.none if charter_ids.empty?
 
         Goal.where(owner_type: 'Charter', owner_id: charter_ids, status: false)

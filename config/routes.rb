@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   namespace :dashboard do
     resource :admin, only: [:show], controller: 'admin/admin' do
       get 'journey/:id', to: 'admin/admin#journey', as: :journey
+      get :export_registrations, defaults: { format: :csv }
     end
 
     namespace :admin do
@@ -57,7 +58,6 @@ Rails.application.routes.draw do
       get :checkout
       delete :cancel, to: 'customer/customer#cancel'
       post :checkout
-      delete :dismiss_deletions
     end
 
     namespace :customer do

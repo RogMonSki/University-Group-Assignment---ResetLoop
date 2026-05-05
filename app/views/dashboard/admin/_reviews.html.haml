@@ -64,7 +64,7 @@
                         review_author: review.name,
                         review_date: review.created_at.strftime("%D"),
                         review_views: number_with_delimiter(review.views),
-                        review_visibility: review.visibility,
+                        review_visibility: review.visibility.to_s,
                         review_priority: review.priority,
                         toggle_url: toggle_visibility_review_path(review),
                         update_priority_url: update_priority_review_path(review)
@@ -74,7 +74,7 @@
                       Manage
 
         .table-responsive.tab-pane.fade#featured-reviews
-          %table.table.table-hover.align-middle#admin-reviews-table
+          %table.table.table-hover.align-middle#admin-featured-reviews-table
             %thead.table-light
               %tr
                 %th Author
@@ -111,7 +111,7 @@
                         review_author: review.name,
                         review_date: review.created_at.strftime("%D"),
                         review_views: number_with_delimiter(review.views),
-                        review_visibility: review.visibility,
+                        review_visibility: review.visibility.to_s,
                         review_priority: review.priority,
                         toggle_url: toggle_visibility_review_path(review),
                         update_priority_url: update_priority_review_path(review)
