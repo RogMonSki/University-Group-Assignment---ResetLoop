@@ -45,6 +45,19 @@ class Charter < ApplicationRecord
   scope :solo, -> { where(solo: true) }
   scope :group_charters, -> { where(solo: false) }
 
+  def completed_goals_count
+    goals.count(&:status?)
+  end
+
+  def total_goals_count
+    goals.size
+  end
+
+  def progress_percentage
+    total = total_goals_count
+    total.positive? ? (completed_goals_count * 100.0 / total).round : 0
+  end
+
   private
 
   def exactly_one_owner

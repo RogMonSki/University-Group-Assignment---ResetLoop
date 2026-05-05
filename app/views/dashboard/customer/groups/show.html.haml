@@ -29,9 +29,6 @@
           .card-body
             - if @group.charter
               - charter = @group.charter
-              - completed = charter.goals.count(&:status?)
-              - total = charter.goals.size
-              - percentage = total.positive? ? (completed * 100.0 / total).round : 0
 
               .d-flex.justify-content-between.align-items-center.mb-3
                 %h5.mb-0= charter.name
@@ -39,18 +36,8 @@
                   %i.bi-eye.me-1
                   View Charter
 
-              - if total.positive?
-                .d-flex.justify-content-between.align-items-center.mb-2
-                  %small.text-muted #{completed}/#{total} goals completed
-                  %small.text-muted #{percentage}%
-                .progress{ style: 'height: 8px;' }
-                  .progress-bar.bg-success{ role: 'progressbar',
-                                             style: "width: #{percentage}%",
-                                             'aria-valuenow': percentage,
-                                             'aria-valuemin': 0,
-                                             'aria-valuemax': 100 }
-              - else
-                %small.text-muted No goals added yet.
+              = render 'dashboard/customer/charters/progress_bar', charter: charter
+
             - elsif is_leader
               .text-center.py-3
                 %p.text-muted.mb-3 Your group doesn't have a charter yet. Create one to track shared goals.

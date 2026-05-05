@@ -1,0 +1,18 @@
+= turbo_frame_tag dom_id(charter, :progress) do
+  - completed = charter.completed_goals_count
+  - total = charter.total_goals_count
+  - percentage = charter.progress_percentage
+
+  - if total.positive?
+    .d-flex.justify-content-between.align-items-center.mb-2
+      %h6.mb-0 Progress
+      %span.text-muted #{completed}/#{total} goals completed
+    .progress{ style: 'height: 10px;' }
+      .progress-bar.bg-success{ role: 'progressbar',
+                                 style: "width: #{percentage}%",
+                                 'aria-valuenow': percentage,
+                                 'aria-valuemin': 0,
+                                 'aria-valuemax': 100 }
+  - else
+    .text-center.py-2
+      %small.text-muted No goals added yet.
