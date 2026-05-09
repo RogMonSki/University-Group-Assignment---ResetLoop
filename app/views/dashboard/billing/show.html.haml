@@ -4,7 +4,7 @@
   .container-fluid
     .row.justify-content-center.p-5
       .col-md-8
-        = link_to dashboard_account_path, class: 'btn btn-secondary mb-3' do
+        = link_to dashboard_account_path, class: 'btn btn-secondary mb-3', data: { testid: 'back-to-account-link' } do
           %i.bi-arrow-left.me-1
           Back to Account Settings
         %h1.h2 Billing
@@ -20,7 +20,7 @@
                 %h5.mb-0.text-capitalize
                   = current_user.user_subscriptions&.plan_name || 'No Active Plan'
               - if current_user.user_subscriptions&.professional? || current_user.user_subscriptions&.enterprise?
-                = button_to cancel_dashboard_customer_path, method: :delete, class: 'btn btn-outline-danger btn-sm' do
+                = button_to cancel_dashboard_customer_path, method: :delete, class: 'btn btn-outline-danger btn-sm', data: { testid: 'cancel-plan-btn' } do
                   %i.bi-x-circle.me-1
                   Cancel Plan
             %hr.my-3
@@ -40,6 +40,6 @@
           .card.mb-3
             .card-body.text-center
               %h5.mb-3 Looking for more features?
-              = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber' do
+              = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber', data: { testid: 'upgrade-plan-link' } do
                 %i.bi-arrow-up-circle.me-2
                 Upgrade Plan

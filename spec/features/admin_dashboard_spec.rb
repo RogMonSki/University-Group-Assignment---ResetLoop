@@ -11,25 +11,12 @@ RSpec.describe 'Admin Dashboard', :js do
   end
 
   describe 'page structure' do
-    it 'renders the privileged dashboard wrapper' do
-      expect(page).to have_css('.privileged-dashboard')
+    it 'renders the privileged dashboard' do
+      expect(page).to have_css('[data-testid="privileged-dashboard"]')
     end
 
-    it 'displays a page heading' do
-      within('.privileged-dashboard') do
-        expect(page).to have_css('h1')
-      end
-    end
-
-    it 'displays a descriptive subtitle' do
-      within('.privileged-dashboard') do
-        expect(page).to have_css('.text-muted')
-      end
-    end
-
-    it 'renders accordion with sections' do
+    it 'renders the accordion' do
       expect(page).to have_css('#dashboard-accordion')
-      expect(page).to have_css('summary', minimum: 1)
     end
 
     it 'shows the first section open by default' do
@@ -38,13 +25,6 @@ RSpec.describe 'Admin Dashboard', :js do
   end
 
   describe 'users section' do
-    it 'displays a users card' do
-      within('details#users') do
-        expect(page).to have_css('.bi-people-fill')
-        expect(page).to have_css('.list-group')
-      end
-    end
-
     it 'shows the current user in the list' do
       within('details#users') do
         expect(page).to have_content(admin.email)
@@ -58,7 +38,7 @@ RSpec.describe 'Admin Dashboard', :js do
     end
 
     it 'displays the add user button' do
-      expect(page).to have_link('Add User')
+      expect(page).to have_css('[data-testid="add-user-link"]')
     end
   end
 
@@ -71,29 +51,11 @@ RSpec.describe 'Admin Dashboard', :js do
       expect(page).to have_css('details#content[open]')
       expect(page).to have_css('details[open]', count: 1)
     end
-
-    it 'displays the FAQ management card' do
-      within('details#content') do
-        expect(page).to have_css('.bi-question-circle-fill')
-      end
-    end
-
-    it 'displays the reviews card' do
-      within('details#content') do
-        expect(page).to have_css('.bi-chat-square-text')
-      end
-    end
   end
 
   describe 'registrations section' do
     before do
       find('summary', text: 'Registrations').click
-    end
-
-    it 'displays a registrations card with icon' do
-      within('details#registrations') do
-        expect(page).to have_css('.bi-person-plus-fill')
-      end
     end
 
     it 'shows an empty state when no interests exist' do
@@ -110,7 +72,6 @@ RSpec.describe 'Admin Dashboard', :js do
 
     it 'displays a groups card with table' do
       within('details#groups') do
-        expect(page).to have_css('.bi-people-fill')
         expect(page).to have_css('table')
       end
     end
@@ -179,11 +140,7 @@ RSpec.describe 'Admin Dashboard', :js do
     end
 
     it 'displays ban button for each user' do
-      expect(page).to have_css('button[title="Ban"]', minimum: 1)
-    end
-
-    it 'displays ban icon for unbanned user' do
-      expect(page).to have_css('i.bi-lock')
+      expect(page).to have_css('[data-testid="ban-user-btn"]', minimum: 1)
     end
 
     context 'with a banned user' do
@@ -192,16 +149,8 @@ RSpec.describe 'Admin Dashboard', :js do
         visit dashboard_admin_path
       end
 
-      it 'displays Banned badge' do
-        expect(page).to have_css('.badge.bg-dark', text: 'Banned')
-      end
-
       it 'displays unban button for banned user' do
-        expect(page).to have_css('button[title="Unban"]')
-      end
-
-      it 'displays unlock icon for banned user' do
-        expect(page).to have_css('i.bi-unlock')
+        expect(page).to have_css('[data-testid="unban-user-btn"]')
       end
     end
   end

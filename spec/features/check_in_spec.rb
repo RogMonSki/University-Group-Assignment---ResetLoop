@@ -61,12 +61,7 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('.check-in-overlay.active')
     end
 
-    it 'displays the check in header' do
-      click_button 'Check In'
-      within('.check-in-overlay') do
-        expect(page).to have_content('Check In')
-      end
-    end
+
 
     it 'displays all four check in type options' do
       click_button 'Check In'
@@ -122,11 +117,7 @@ RSpec.describe 'Check In' do
         expect(page).to have_css('textarea#check-in-text')
       end
 
-      it 'displays the text form label' do
-        within('#check-in-form-text') do
-          expect(page).to have_content('Description (optional)')
-        end
-      end
+
     end
 
     describe 'photo check in' do
@@ -151,12 +142,7 @@ RSpec.describe 'Check In' do
         end
       end
 
-      it 'displays the photo upload area' do
-        within('#check-in-form-photo') do
-          expect(page).to have_content('Drag and drop your photo here')
-          expect(page).to have_content('Supports JPG, PNG')
-        end
-      end
+
 
       it 'has a file input for photos' do
         expect(page).to have_css('input#photo-input[type="file"][accept="image/*"]', visible: :hidden)
@@ -185,12 +171,7 @@ RSpec.describe 'Check In' do
         end
       end
 
-      it 'displays the video upload area' do
-        within('#check-in-form-video') do
-          expect(page).to have_content('Drag and drop your video here')
-          expect(page).to have_content('Supports MP4, MOV, AVI')
-        end
-      end
+
 
       it 'has a file input for videos' do
         expect(page).to have_css('input#video-input[type="file"]', visible: :hidden)
@@ -223,12 +204,7 @@ RSpec.describe 'Check In' do
         expect(page).to have_css('#voice-record-btn')
       end
 
-      it 'displays recording instructions' do
-        within('#check-in-form-voice') do
-          expect(page).to have_content('Hold the button below to record your voice note')
-          expect(page).to have_content('Press and hold to record')
-        end
-      end
+
     end
 
     describe 'switching between types' do

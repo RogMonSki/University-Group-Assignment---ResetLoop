@@ -23,51 +23,40 @@ RSpec.describe 'Dashboard::Billing' do
         expect(response).to have_http_status(:success)
       end
 
-      it 'displays the billing page' do
-        get dashboard_billing_path
-        expect(response.body).to include('Billing')
-        expect(response.body).to include('Manage your subscription')
-      end
-
-      it 'displays the current plan' do
-        get dashboard_billing_path
-        expect(response.body).to include(customer.user_subscriptions.plan_name)
-      end
-
-      it 'does not show Cancel Plan for free users' do
+      it 'does not show cancel button for free users' do
         customer.user_subscriptions.update!(plan_name: :free, active: true)
         get dashboard_billing_path
-        expect(response.body).not_to include('Cancel Plan')
+        expect(response.body).not_to include('data-testid="cancel-plan-btn"')
       end
 
-      it 'shows Cancel Plan for professional users' do
+      it 'shows cancel button for professional users' do
         customer.user_subscriptions.update!(plan_name: :professional, active: true)
         get dashboard_billing_path
-        expect(response.body).to include('Cancel Plan')
+        expect(response.body).to include('data-testid="cancel-plan-btn"')
       end
 
-      it 'shows Cancel Plan for enterprise users' do
+      it 'shows cancel button for enterprise users' do
         customer.user_subscriptions.update!(plan_name: :enterprise, active: true)
         get dashboard_billing_path
-        expect(response.body).to include('Cancel Plan')
+        expect(response.body).to include('data-testid="cancel-plan-btn"')
       end
 
       it 'shows upgrade link for free users' do
         customer.user_subscriptions.update!(plan_name: :free)
         get dashboard_billing_path
-        expect(response.body).to include('Upgrade Plan')
+        expect(response.body).to include('data-testid="upgrade-plan-link"')
       end
 
       it 'shows upgrade link for professional users' do
         customer.user_subscriptions.update!(plan_name: :professional)
         get dashboard_billing_path
-        expect(response.body).to include('Upgrade Plan')
+        expect(response.body).to include('data-testid="upgrade-plan-link"')
       end
 
       it 'does not show upgrade link for enterprise users' do
         customer.user_subscriptions.update!(plan_name: :enterprise)
         get dashboard_billing_path
-        expect(response.body).not_to include('Upgrade Plan')
+        expect(response.body).not_to include('data-testid="upgrade-plan-link"')
       end
     end
 

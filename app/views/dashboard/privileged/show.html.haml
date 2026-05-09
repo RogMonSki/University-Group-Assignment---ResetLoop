@@ -1,7 +1,7 @@
 - content_for(:title, dashboard_title)
 - tabs = dashboard_tabs
 
-.privileged-dashboard
+.privileged-dashboard{ data: { testid: 'privileged-dashboard' } }
   = render 'dashboard/navigation'
   .container-fluid.px-3.px-md-4.py-3
     .row.mb-4

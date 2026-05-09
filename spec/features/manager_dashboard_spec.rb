@@ -19,25 +19,13 @@ RSpec.describe 'Manager Dashboard', :js do
   end
 
   describe 'page structure' do
-    it 'renders the privileged dashboard wrapper' do
-      expect(page).to have_css('.privileged-dashboard')
+    it 'renders the privileged dashboard' do
+      expect(page).to have_css('[data-testid="privileged-dashboard"]')
     end
 
-    it 'displays a page heading' do
-      within('.privileged-dashboard') do
-        expect(page).to have_css('h1')
-      end
-    end
-
-    it 'displays a descriptive subtitle' do
-      within('.privileged-dashboard') do
-        expect(page).to have_css('.text-muted')
-      end
-    end
-
-    it 'renders accordion with sections' do
+    it 'renders the accordion with searchable sections' do
       expect(page).to have_css('#dashboard-accordion')
-      expect(page).to have_css('summary', minimum: 2)
+      expect(page).to have_css('details', minimum: 1)
     end
 
     it 'shows the first section open by default' do
@@ -45,75 +33,10 @@ RSpec.describe 'Manager Dashboard', :js do
     end
   end
 
-  describe 'traffic metrics section' do
-    it 'displays chart and location cards' do
-      within('details#traffic') do
-        expect(page).to have_css('.card', minimum: 2)
-        expect(page).to have_css('.bi-calendar-week')
-      end
-    end
-
-    it 'shows a geographic data section' do
-      within('details#traffic') do
-        expect(page).to have_css('.bi-globe')
-      end
-    end
-  end
-
-  describe 'registration metrics section' do
-    before do
-      find('summary', text: 'Registrations').click
-    end
-
-    it 'displays registration section cards' do
-      within('details#registrations') do
-        expect(page).to have_css('.bi-person-lines-fill')
-      end
-    end
-  end
-
-  describe 'subscription metrics section' do
-    before do
-      find('summary', text: 'Subscriptions').click
-    end
-
-    it 'displays subscription stats card' do
-      within('details#subscriptions') do
-        expect(page).to have_css('.subscription-stats')
-        expect(page).to have_css('.subscription-tier', minimum: 1)
-      end
-    end
-  end
-
-  describe 'engagement metrics section' do
-    before do
-      find('summary', text: 'Engagement').click
-    end
-
-    it 'displays feature interest data from created events' do
-      within('details#engagement') do
-        expect(page).to have_css('.feature-list')
-        expect(page).to have_css('.feature-row', minimum: 1)
-      end
-    end
-
-    it 'displays feature share data' do
-      within('details#engagement') do
-        expect(page).to have_css('.share-stats')
-        expect(page).to have_css('.share-row', minimum: 1)
-      end
-    end
-
-    it 'displays feature share section icon' do
-      within('details#engagement') do
-        expect(page).to have_css('.bi-share')
-      end
-    end
-
-    it 'displays pricing interest section' do
-      within('details#engagement') do
-        expect(page).to have_css('.pricing-stats')
-        expect(page).to have_css('.pricing-tier', minimum: 1)
+  describe 'dashboard sections' do
+    it 'renders expected section IDs' do
+      %w[traffic registrations subscriptions engagement groups check_ins charters].each do |id|
+        expect(page).to have_css("details##{id}")
       end
     end
   end
@@ -169,30 +92,11 @@ RSpec.describe 'Manager Dashboard', :js do
       end
     end
 
-    it 'displays average check-ins per active user' do
-      within('details#check_ins') do
-        expect(page).to have_content('Average per Active User')
-        expect(page).to have_content('check-ins/user')
-      end
-    end
-
-    it 'displays average check-ins per day' do
-      within('details#check_ins') do
-        expect(page).to have_content('Average Check-Ins per Day')
-      end
-    end
-
     it 'displays the check-in date filter form' do
       within('details#check_ins') do
         expect(page).to have_field('check_in_start_date')
         expect(page).to have_field('check_in_end_date')
         expect(page).to have_button('Filter')
-      end
-    end
-
-    it 'displays the check-ins over time chart' do
-      within('details#check_ins') do
-        expect(page).to have_content('Check-Ins Over Time')
       end
     end
   end

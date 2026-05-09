@@ -1,10 +1,10 @@
 - content_for(:title, 'Account Settings')
 
-.account-settings
+.account-settings{ data: { testid: 'account-settings' } }
   .container-fluid
     .row.justify-content-center.p-5
       .col-md-8
-        = link_to dashboard_customer_path, class: 'btn btn-secondary mb-3' do
+        = link_to dashboard_customer_path, class: 'btn btn-secondary mb-3', data: { testid: 'back-to-dashboard-link' } do
           %i.bi-arrow-left.me-1
           Back to Dashboard
         %h1.h2 Account Settings
@@ -19,7 +19,7 @@
               Name
           .card-body.d-flex.justify-content-between.align-items-center
             %span= current_user.name.present? ? current_user.name : 'Not set'
-            = link_to edit_name_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+            = link_to edit_name_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-name-link' } do
               %i.bi-pencil.me-1
               Change
 
@@ -30,7 +30,7 @@
               Email
           .card-body.d-flex.justify-content-between.align-items-center
             %span= current_user.email
-            = link_to edit_email_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+            = link_to edit_email_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-email-link' } do
               %i.bi-pencil.me-1
               Change
 
@@ -41,7 +41,7 @@
               Password
           .card-body.d-flex.justify-content-between.align-items-center
             %span ************
-            = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+            = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-password-link' } do
               %i.bi-pencil.me-1
               Change
 
@@ -56,10 +56,10 @@
               %strong.text-capitalize= current_user.user_subscriptions&.plan_name || 'No Active Plan'
             .d-flex.gap-2
               - unless current_user.user_subscriptions&.enterprise?
-                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber btn-sm' do
+                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'upgrade-plan-link' } do
                   %i.bi-arrow-up-circle.me-1
                   Upgrade Plan
-              = link_to dashboard_billing_path, class: 'btn btn-primary-amber btn-sm' do
+              = link_to dashboard_billing_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'manage-billing-link' } do
                 %i.bi-pencil.me-1
                 Manage
         -# Add this section to your app/views/dashboard/account/show.html.haml

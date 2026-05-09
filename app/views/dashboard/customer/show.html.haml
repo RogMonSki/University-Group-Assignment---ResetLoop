@@ -1,6 +1,6 @@
 - content_for(:title, 'Customer Dashboard')
 
-.customer-dashboard
+.customer-dashboard{ data: { testid: 'customer-dashboard' } }
   = render 'dashboard/navigation'
   .container-fluid
     .row
@@ -17,22 +17,22 @@
               .d-flex.justify-content-center.gap-3.align-items-start
                 - unless @solo_charter
                   .text-center
-                    = link_to new_dashboard_customer_charter_path, class: 'btn btn-primary-amber' do
+                    = link_to new_dashboard_customer_charter_path, class: 'btn btn-primary-amber', data: { testid: 'create-charter-link' } do
                       %i.bi-journal-plus.me-2
                       Create Charter
                     %small.text-muted.d-block.mt-1 Create goals here
                 - if @user_groups.empty?
-                  = link_to new_dashboard_customer_group_path, class: 'btn btn-primary-amber' do
+                  = link_to new_dashboard_customer_group_path, class: 'btn btn-primary-amber', data: { testid: 'create-group-link' } do
                     %i.bi-people-fill.me-2
                     Create Group
                 - else
-                  = link_to dashboard_customer_groups_path, class: 'btn btn-primary-amber' do
+                  = link_to dashboard_customer_groups_path, class: 'btn btn-primary-amber', data: { testid: 'my-groups-link' } do
                     %i.bi-people-fill.me-2
                     My Groups
-                %button.btn.btn-primary-amber#check-in-btn{ type: 'button' }
+                %button.btn.btn-primary-amber#check-in-btn{ type: 'button', data: { testid: 'check-in-btn' } }
                   %i.bi-journal-check.me-2
                   Check In
-                = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
+                = link_to dashboard_account_path, class: 'btn btn-primary-amber', data: { testid: 'account-settings-link' } do
                   %i.bi-gear.me-2
                   Account Settings
 
@@ -90,7 +90,7 @@
 
     .row.justify-content-center.mt-4
       .col-md-10
-        .alert.alert-info.d-flex.align-items-center
+        .alert.alert-info.d-flex.align-items-center{ data: { testid: 'coming-soon-alert' } }
           %i.bi-info-circle-fill.me-3.fs-4
           .alert-content
             %strong Coming Soon:

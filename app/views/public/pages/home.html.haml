@@ -1,6 +1,6 @@
-.landing-page
+.landing-page{ data: { testid: 'landing-page' } }
   / Hero Section
-  %section.hero-section.text-center
+  %section.hero-section.text-center{ data: { testid: 'hero-section' } }
     .container
       .hero-badge
         %i.bi-lightning-charge-fill.badge-icon
@@ -13,21 +13,21 @@
         Build habits that last. Check in with your group in seconds, reset when life gets in the way and keep moving forward.
       .hero-cta
         - if user_signed_in? && current_user.customer?
-          = link_to new_interests_path, class: 'btn btn-primary-amber' do
+          = link_to new_interests_path, class: 'btn btn-primary-amber', data: { testid: 'landing-cta' } do
             Start For Free
             %i.bi-arrow-right.ms-2
         - elsif user_signed_in?
-          = link_to dashboard_path, class: 'btn btn-primary-amber' do
+          = link_to dashboard_path, class: 'btn btn-primary-amber', data: { testid: 'landing-cta' } do
             Go to Dashboard
             %i.bi-arrow-right.ms-2
         - else
-          = link_to new_interests_path, class: 'btn btn-primary-amber' do
+          = link_to new_interests_path, class: 'btn btn-primary-amber', data: { testid: 'landing-cta' } do
             Register Your Interest
             %i.bi-arrow-right.ms-2
 
 
   / Features Section
-  %section#features.features-section
+  %section#features.features-section{ data: { testid: 'features-section' } }
     .container
       .text-center.mb-5
         %span.section-badge
@@ -72,7 +72,7 @@
 
 
   / Stats Section
-  %section.stats-section
+  %section.stats-section{ data: { testid: 'stats-section' } }
     .container
       .row
         .col-6.col-md-3
@@ -93,7 +93,7 @@
             .stat-label User Rating
 
   / Testimonials Section
-  %section#testimonials.testimonials-section
+  %section#testimonials.testimonials-section{ data: { testid: 'testimonials-section' } }
     .container
       .text-center.mb-5
         %span.section-badge
@@ -124,7 +124,7 @@
 
 
   / Pricing Section
-  %section#pricing.pricing-section
+  %section#pricing.pricing-section{ data: { testid: 'pricing-section' } }
     .container
       .text-center.mb-5
         %span.section-badge
@@ -151,7 +151,7 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 No leaderboard
-            = button_to 'Get Started', pricing_interest_path(plan: 'free'), class: 'btn btn-outline-amber pricing-cta'
+            = button_to 'Get Started', pricing_interest_path(plan: 'free'), class: 'btn btn-outline-amber pricing-cta', data: { testid: 'pricing-cta-free' }
 
         .col-md-6.col-lg-4
           .pricing-card.featured
@@ -175,7 +175,7 @@
                 %i.bi-check-circle-fill.check-icon
                 Team support
 
-            = button_to 'Get Started', pricing_interest_path(plan: 'professional'), class: 'btn btn-primary-amber pricing-cta'
+            = button_to 'Get Started', pricing_interest_path(plan: 'professional'), class: 'btn btn-primary-amber pricing-cta', data: { testid: 'pricing-cta-professional' }
 
         .col-md-6.col-lg-4
           .pricing-card
@@ -197,9 +197,9 @@
               %li
                 %i.bi-check-circle-fill.check-icon
                 Priority team support
-            = button_to 'Get Started', pricing_interest_path(plan: 'enterprise'), class: 'btn btn-outline-amber pricing-cta'
+            = button_to 'Get Started', pricing_interest_path(plan: 'enterprise'), class: 'btn btn-outline-amber pricing-cta', data: { testid: 'pricing-cta-enterprise' }
 
-  %section#faq.faq-section
+  %section#faq.faq-section{ data: { testid: 'faq-section' } }
     .container
       .text-center.mb-5
         %span.section-badge
@@ -235,7 +235,7 @@
           .p-3.text-center
             = link_to "Load More",
               faqs_path(offset: @faq_next_offset),
-              data: { turbo_stream: true },
+              data: { turbo_stream: true, testid: 'faq-load-more' },
               class: "btn btn-primary-amber"
 
     .section.my-5
@@ -262,12 +262,12 @@
                     = f.text_area :question, class: "form-control", rows: 5, placeholder: "Type your question here...", required: true
 
                   .d-grid
-                    = f.submit "Submit Question", class: "btn btn-primary-amber"
+                    = f.submit "Submit Question", class: "btn btn-primary-amber", data: { testid: 'faq-submit' }
 
   .mb-5
 
   / CTA Section
-  %section.cta-section.text-center
+  %section.cta-section.text-center{ data: { testid: 'cta-section' } }
     .container
       %h2.cta-title Ready to build habits that actually stick?
       %p.cta-subtitle

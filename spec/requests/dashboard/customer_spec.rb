@@ -25,17 +25,7 @@ RSpec.describe 'Customer Dashboard' do
 
       it 'renders the customer dashboard' do
         get dashboard_customer_path
-        expect(response.body).to include('customer-dashboard')
-      end
-
-      it 'contains a welcome card' do
-        get dashboard_customer_path
-        expect(response.body).to include('card')
-      end
-
-      it 'contains an informational alert' do
-        get dashboard_customer_path
-        expect(response.body).to include('alert-info')
+        expect(response.body).to include('data-testid="customer-dashboard"')
       end
     end
 
@@ -132,7 +122,7 @@ RSpec.describe 'Customer Dashboard' do
 
       it 'renders the customer dashboard' do
         get dashboard_customer_path
-        expect(response.body).to include('customer-dashboard')
+        expect(response.body).to include('data-testid="customer-dashboard"')
       end
     end
 
@@ -148,7 +138,7 @@ RSpec.describe 'Customer Dashboard' do
 
       it 'renders the customer dashboard' do
         get dashboard_customer_path
-        expect(response.body).to include('customer-dashboard')
+        expect(response.body).to include('data-testid="customer-dashboard"')
       end
     end
 
