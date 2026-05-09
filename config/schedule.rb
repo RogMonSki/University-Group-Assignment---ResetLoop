@@ -16,5 +16,9 @@ every 1.day, at: '12:01 am' do
   runner 'ScheduleDailyRemindersJob.perform_later'
 end
 
+every 1.day, at: '12:30 am' do
+  runner 'ScheduleResetRemindersJob.perform_later'
+end
+
 #
 #####

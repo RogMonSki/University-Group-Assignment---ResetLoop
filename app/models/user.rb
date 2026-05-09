@@ -20,8 +20,10 @@
 #  remember_created_at    :datetime
 #  reminder_days          :text
 #  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
+#  reset_flag             :boolean          default(FALSE)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
+#  reset_reminder_sent_at :datetime
 #  role                   :integer          default("customer"), not null
 #  sign_in_count          :integer          default(0), not null
 #  unlock_token           :string
@@ -32,10 +34,12 @@
 #
 # Indexes
 #
-#  index_users_on_ahoy_visit_id          (ahoy_visit_id)
-#  index_users_on_email                  (email) UNIQUE
-#  index_users_on_reset_password_token   (reset_password_token) UNIQUE
-#  index_users_on_user_subscriptions_id  (user_subscriptions_id)
+#  index_users_on_ahoy_visit_id           (ahoy_visit_id)
+#  index_users_on_email                   (email) UNIQUE
+#  index_users_on_reset_flag_and_sent_at  (reset_flag,reset_reminder_sent_at)
+#  index_users_on_reset_flag_true         (reset_flag) WHERE (reset_flag = true)
+#  index_users_on_reset_password_token    (reset_password_token) UNIQUE
+#  index_users_on_user_subscriptions_id   (user_subscriptions_id)
 #
 # Foreign Keys
 #
@@ -81,6 +85,24 @@ class User < ApplicationRecord
       .joins(:check_ins)
       .where(check_ins: { created_at: 24.hours.ago.. })
       .distinct
+  }
+
+  scope :inactive_for_reset, lambda {
+    where(reset_flag: false)
+      .where(banned: [nil, false])
+      .where('COALESCE(current_sign_in_at, last_sign_in_at, created_at) <= ?', 7.days.ago)
+  }
+
+  scope :due_for_weekly_reset_reminder, lambda {
+    where(reset_flag: true)
+      .where(banned: [nil, false])
+      .where(reset_reminder_sent_at: ..7.days.ago)
+  }
+
+  scope :reactivable_after_reset, lambda {
+    where(reset_flag: true)
+      .where(banned: [nil, false])
+      .where(current_sign_in_at: 7.days.ago..)
   }
 
   validates :reminder_time, presence: true, if: -> { reminder_days.present? }

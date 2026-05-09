@@ -1,0 +1,14 @@
+%p
+  Hi #{@user.name.presence || 'there'},
+
+%p
+  We noticed you haven't been around lately. We miss you!
+
+%p
+  Your goals and progress are waiting for you.
+
+%p
+  = link_to 'Go to Dashboard', dashboard_url(utm_source: 'reset_reminder', utm_medium: 'email')
+
+%p
+  If you need anything, we're here to help.
