@@ -58,6 +58,14 @@ RSpec.describe 'Admin Dashboard' do
         end
       end
 
+      it 'shows the Manager Dashboard button but not the Admin Dashboard button' do
+        get dashboard_admin_path
+        doc = Nokogiri::HTML(response.body)
+        nav_links = doc.css('.nav a').map(&:text)
+        expect(nav_links).to include('Manager Dashboard')
+        expect(nav_links).not_to include('Admin Dashboard')
+      end
+
       it 'shows check-ins for today by default' do
         customer = create(:user, :customer)
         check_in = create(:check_in, user: customer, created_at: Time.current)

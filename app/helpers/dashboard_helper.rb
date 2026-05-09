@@ -27,6 +27,10 @@ module DashboardHelper
     controller.is_a?(Dashboard::Admin::AdminController)
   end
 
+  def manager_dashboard?
+    controller.is_a?(Dashboard::Manager::ManagerController)
+  end
+
   def resolve_card_locals(card)
     return {} unless card[:locals]
 

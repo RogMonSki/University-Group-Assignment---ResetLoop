@@ -47,6 +47,14 @@ RSpec.describe 'Manager Dashboard' do
         expect(response.body).to include('data-testid="privileged-dashboard"')
       end
 
+      it 'does not show navigation buttons' do
+        get dashboard_manager_path
+        doc = Nokogiri::HTML(response.body)
+        nav_links = doc.css('.nav a').map(&:text)
+        expect(nav_links).not_to include('Admin Dashboard')
+        expect(nav_links).not_to include('Manager Dashboard')
+      end
+
       it 'renders expected dashboard sections' do
         get dashboard_manager_path
         %w[traffic registrations subscriptions engagement groups check_ins charters].each do |section|
@@ -459,6 +467,14 @@ RSpec.describe 'Manager Dashboard' do
       it 'renders the manager dashboard' do
         get dashboard_manager_path
         expect(response.body).to include('data-testid="privileged-dashboard"')
+      end
+
+      it 'shows the Admin Dashboard button but not the Manager Dashboard button' do
+        get dashboard_manager_path
+        doc = Nokogiri::HTML(response.body)
+        nav_links = doc.css('.nav a').map(&:text)
+        expect(nav_links).to include('Admin Dashboard')
+        expect(nav_links).not_to include('Manager Dashboard')
       end
     end
   end

@@ -33,6 +33,16 @@ RSpec.describe 'Manager Dashboard', :js do
     end
   end
 
+  describe 'navigation' do
+    it 'does not show the Admin Dashboard button' do
+      expect(page).not_to have_link('Admin Dashboard')
+    end
+
+    it 'does not show the Manager Dashboard button' do
+      expect(page).not_to have_link('Manager Dashboard')
+    end
+  end
+
   describe 'dashboard sections' do
     it 'renders expected section IDs' do
       %w[traffic registrations subscriptions engagement groups check_ins charters].each do |id|
@@ -113,6 +123,26 @@ RSpec.describe 'Manager Dashboard', :js do
         expect(page).to have_field('charter_start_date')
         expect(page).to have_field('charter_end_date')
         expect(page).to have_button('Filter')
+      end
+    end
+  end
+
+  describe 'when logged in as admin' do
+    let(:admin) { create(:user, :admin) }
+
+    before do
+      logout(:user)
+      login_as(admin, scope: :user)
+      visit dashboard_manager_path
+    end
+
+    describe 'navigation' do
+      it 'shows the Admin Dashboard button' do
+        expect(page).to have_link('Admin Dashboard')
+      end
+
+      it 'does not show the Manager Dashboard button' do
+        expect(page).not_to have_link('Manager Dashboard')
       end
     end
   end

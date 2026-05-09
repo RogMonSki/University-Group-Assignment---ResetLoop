@@ -24,6 +24,16 @@ RSpec.describe 'Admin Dashboard', :js do
     end
   end
 
+  describe 'navigation' do
+    it 'does not show the Admin Dashboard button' do
+      expect(page).not_to have_link('Admin Dashboard')
+    end
+
+    it 'shows the Manager Dashboard button' do
+      expect(page).to have_link('Manager Dashboard')
+    end
+  end
+
   describe 'users section' do
     it 'shows the current user in the list' do
       within('details#users') do
