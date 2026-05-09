@@ -14,6 +14,7 @@ RSpec.feature 'Managing FAQs' do
     faq = create(:faq, question: 'How do I get started?', visible: false)
 
     visit dashboard_admin_path
+    find('summary', text: 'Content').click
 
     within("#faq_#{faq.id}") do
       expect(page).to have_content('How do I get started?')
@@ -22,6 +23,7 @@ RSpec.feature 'Managing FAQs' do
 
     expect(page).to have_css('.alert')
 
+    find('summary', text: 'Content').click
     click_on 'Published'
     expect(page).to have_content('How do I get started?')
   end
@@ -30,6 +32,7 @@ RSpec.feature 'Managing FAQs' do
     faq = create(:faq, question: 'What is ResetLoop?', answer: '', visible: false)
 
     visit dashboard_admin_path
+    find('summary', text: 'Content').click
 
     within("#faq_#{faq.id}") do
       fill_in 'Answer', with: 'ResetLoop is a habit tracking app.'
@@ -46,7 +49,7 @@ RSpec.feature 'Managing FAQs' do
     faq = create(:faq, question: 'Is this free?', visible: true)
 
     visit dashboard_admin_path
-
+    find('summary', text: 'Content').click
     click_on 'Published'
 
     within("#faq_#{faq.id}") do
