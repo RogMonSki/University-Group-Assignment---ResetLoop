@@ -126,10 +126,13 @@ class User < ApplicationRecord
   end
 
   def purge_expired_check_ins
-    # return unless user_subscriptions&.retention_days
-    days_to_keep = user_subscriptions&.retention_days || 30
-    # check_ins.where(created_at: ...user_subscriptions.retention_days.days.ago).destroy_all
-    check_ins.where(created_at: ...days_to_keep.days.ago).destroy_all
+    days_to_keep = UserSubscriptions::MAX_RETENTION_DAYS
+    check_ins.where(created_at: ..days_to_keep.days.ago).destroy_all
+  end
+
+  def visible_check_ins
+    retention = user_subscriptions&.retention_days || 7
+    check_ins.where(created_at: retention.days.ago..)
   end
 
   def active_for_authentication?

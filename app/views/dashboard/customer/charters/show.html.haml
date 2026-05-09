@@ -1,9 +1,5 @@
 - content_for(:title, @charter.name)
 
-- completed = @charter.goals.count(&:status?)
-- total = @charter.goals.size
-- percentage = total.positive? ? (completed * 100.0 / total).round : 0
-
 .customer-dashboard
   = render 'dashboard/navigation'
 
@@ -25,15 +21,7 @@
         -# Progress Section
         .card.mb-4
           .card-body
-            .d-flex.justify-content-between.align-items-center.mb-2
-              %h6.mb-0 Progress
-              %span.text-muted #{completed}/#{total} goals completed
-            .progress{ style: 'height: 10px;' }
-              .progress-bar.bg-success{ role: 'progressbar',
-                                         style: "width: #{percentage}%",
-                                         'aria-valuenow': percentage,
-                                         'aria-valuemin': 0,
-                                         'aria-valuemax': 100 }
+            = render 'progress_bar', charter: @charter
 
         -# Goals Section
         .card

@@ -1,3 +1,5 @@
+@import "variables";
+
 html {
   min-height: 100%
 }
@@ -10,4 +12,8 @@ body {
   footer {
     margin-top: auto;
   }
+}
+
+.bg-off-white {
+  background-color: $off-white !important;
 }

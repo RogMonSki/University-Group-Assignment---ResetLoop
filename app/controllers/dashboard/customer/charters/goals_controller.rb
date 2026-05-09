@@ -48,11 +48,18 @@ module Dashboard
         end
 
         def render_turbo_stream
-          render turbo_stream: turbo_stream.replace(
-            @goal,
-            partial: 'dashboard/customer/charters/goal_item',
-            locals: { goal: @goal, charter: @charter }
-          )
+          render turbo_stream: [
+            turbo_stream.replace(
+              @goal,
+              partial: 'dashboard/customer/charters/goal_item',
+              locals: { goal: @goal, charter: @charter }
+            ),
+            turbo_stream.replace(
+              helpers.dom_id(@charter, :progress),
+              partial: 'dashboard/customer/charters/progress_bar',
+              locals: { charter: @charter }
+            )
+          ]
         end
       end
     end

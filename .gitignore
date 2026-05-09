@@ -2,6 +2,7 @@ node_modules
 log/development.log
 *.log
 log/*.log
+log/
 development.log
 package-lock.json
 yarn.lock

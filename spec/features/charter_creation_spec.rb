@@ -11,6 +11,7 @@ RSpec.describe 'Charter and Group Creation' do
     it 'shows Create Charter button when user has no solo charter' do
       visit dashboard_customer_path
       expect(page).to have_link('Create Charter')
+      expect(page).to have_content('Create goals here')
     end
 
     it 'does not show Create Charter when solo charter exists' do

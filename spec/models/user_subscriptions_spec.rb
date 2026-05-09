@@ -40,4 +40,14 @@ RSpec.describe UserSubscriptions do
       expect(subscription.retention_days).to eq(365)
     end
   end
+
+  describe '.MAX_RETENTION_DAYS' do
+    it 'equals 365' do
+      expect(described_class::MAX_RETENTION_DAYS).to eq(365)
+    end
+
+    it 'matches the largest retention value across all plans' do
+      expect(described_class::MAX_RETENTION_DAYS).to eq(described_class::RETENTION_DAYS.values.max)
+    end
+  end
 end

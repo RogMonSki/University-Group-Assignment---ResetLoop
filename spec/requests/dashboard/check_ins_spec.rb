@@ -324,7 +324,7 @@ RSpec.describe 'Dashboard::CheckIns' do
     end
 
     it 'respects offset parameter' do
-      old = create(:check_in, user: customer, check_in_type: :text, created_at: 1.week.ago)
+      old = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
       recent = create(:check_in, user: customer, check_in_type: :text, created_at: 1.day.ago)
       get dashboard_customer_check_ins_path, params: { offset: 1 }
       json = response.parsed_body
@@ -349,6 +349,38 @@ RSpec.describe 'Dashboard::CheckIns' do
       get dashboard_customer_check_ins_path
       json = response.parsed_body
       expect(json['check_ins'].length).to eq(1)
+    end
+
+    it 'hides check-ins older than the free plan retention period' do
+      create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
+      fresh = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins'].length).to eq(1)
+      expect(json['check_ins'].first['id']).to eq(fresh.id)
+    end
+
+    it 'does not delete check-ins older than the free plan retention period' do
+      create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
+      get dashboard_customer_check_ins_path
+      expect(CheckIn.where(user: customer).count).to eq(1)
+    end
+
+    it 'shows check-ins within the professional plan retention period' do
+      customer.user_subscriptions.update!(plan_name: :professional)
+      old = create(:check_in, user: customer, check_in_type: :text, created_at: 30.days.ago)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins'].length).to eq(1)
+      expect(json['check_ins'].first['id']).to eq(old.id)
+    end
+
+    it 'hides check-ins older than the professional plan retention period' do
+      customer.user_subscriptions.update!(plan_name: :professional)
+      create(:check_in, user: customer, check_in_type: :text, created_at: 91.days.ago)
+      get dashboard_customer_check_ins_path
+      json = response.parsed_body
+      expect(json['check_ins']).to be_empty
     end
   end
 
@@ -382,6 +414,44 @@ RSpec.describe 'Dashboard::CheckIns' do
       it 'redirects after flagging' do
         patch flag_dashboard_customer_check_in_path(check_in)
         expect(response).to have_http_status(:redirect)
+      end
+
+      it 'flags a check-in that has completed goals' do
+        goal = create(:goal, :for_charter, :completed)
+        check_in.goals << goal
+
+        patch flag_dashboard_customer_check_in_path(check_in)
+        expect(check_in.reload.flagged_for_deletion).to be true
+      end
+
+      it 'sends a deletion email when flagging an unflagged check-in' do
+        ActiveJob::Base.queue_adapter = :test
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.to have_enqueued_email(CheckInMailer, :deletion_notice).with(check_in)
+      end
+
+      it 'enqueues PurgeFlaggedCheckInsJob with a 24-hour delay when flagging' do
+        ActiveJob::Base.queue_adapter = :test
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.to have_enqueued_job(PurgeFlaggedCheckInsJob).with(check_in.id).at(be_within(5.seconds).of(24.hours.from_now))
+      end
+
+      it 'does not send an email when restoring a flagged check-in' do
+        ActiveJob::Base.queue_adapter = :test
+        check_in.update!(flagged_for_deletion: true)
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.not_to have_enqueued_email(CheckInMailer, :deletion_notice)
+      end
+
+      it 'does not enqueue PurgeFlaggedCheckInsJob when restoring a flagged check-in' do
+        ActiveJob::Base.queue_adapter = :test
+        check_in.update!(flagged_for_deletion: true)
+        expect do
+          patch flag_dashboard_customer_check_in_path(check_in)
+        end.not_to have_enqueued_job(PurgeFlaggedCheckInsJob)
       end
     end
 

@@ -36,6 +36,7 @@ class CheckIn < ApplicationRecord
 
   scope :this_week, -> { where(created_at: Time.current.beginning_of_week..) }
   scope :this_month, -> { where(created_at: Time.current.beginning_of_month..) }
+  scope :within_retention, ->(days) { where(created_at: days.days.ago..) }
 
   validates :check_in_type, presence: true
   validates :title, presence: true

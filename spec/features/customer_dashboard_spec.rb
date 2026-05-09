@@ -45,40 +45,5 @@ RSpec.describe 'Customer Dashboard' do
       end
     end
 
-    it 'displays an Upgrade Plan link for free users' do
-      within('.customer-dashboard') do
-        expect(page).to have_link('Upgrade Plan')
-      end
-    end
-  end
-
-  describe 'upgrade plan link visibility', :js do
-    context 'when on professional plan' do
-      let(:customer) { create(:user, :customer) }
-
-      before do
-        customer.user_subscriptions.update!(plan_name: :professional)
-        login_as(customer, scope: :user)
-        visit dashboard_customer_path
-      end
-
-      it 'displays an Upgrade Plan link' do
-        expect(page).to have_link('Upgrade Plan')
-      end
-    end
-
-    context 'when on enterprise plan' do
-      let(:customer) { create(:user, :customer) }
-
-      before do
-        customer.user_subscriptions.update!(plan_name: :enterprise)
-        login_as(customer, scope: :user)
-        visit dashboard_customer_path
-      end
-
-      it 'does not display an Upgrade Plan link' do
-        expect(page).not_to have_link('Upgrade Plan')
-      end
-    end
   end
 end

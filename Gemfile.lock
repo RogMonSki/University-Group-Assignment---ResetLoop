@@ -481,6 +481,7 @@ GEM
     websocket-extensions (0.1.5)
     whenever (1.1.2)
       chronic (>= 0.6.3)
+    will_paginate (4.0.1)
     xpath (3.2.0)
       nokogiri (~> 1.8)
     zeitwerk (2.7.5)
@@ -553,6 +554,7 @@ DEPENDENCIES
   uri (>= 1.0.4)
   web-console
   whenever
+  will_paginate (~> 4.0)
 
 BUNDLED WITH
    2.7.2

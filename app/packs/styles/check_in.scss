@@ -45,7 +45,7 @@ $orange-600: #ea580c;
 }
 
 .check-in-card {
-  background-color: white;
+  background-color: $off-white;
   border-radius: 1rem;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   overflow-y: auto;
@@ -61,7 +61,7 @@ $orange-600: #ea580c;
   align-items: center;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid $gray-200;
-  background: linear-gradient(to right, $amber-50, white);
+  background: linear-gradient(to right, $amber-50, $off-white);
 
   h4 {
     color: $gray-900;
@@ -91,7 +91,7 @@ $orange-600: #ea580c;
 }
 
 .check-in-type-btn {
-  background-color: white;
+  background-color: $off-white;
   color: $gray-600;
   border: 1px solid $gray-300;
   padding: 0.5rem 1rem;
@@ -273,7 +273,7 @@ $orange-600: #ea580c;
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: white;
+  background: $off-white;
   border: 4px solid $gray-300;
   cursor: pointer;
   transition: all 0.2s ease;
