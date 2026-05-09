@@ -48,7 +48,7 @@ RSpec.describe 'Admin Dashboard' do
 
       it 'renders the admin dashboard' do
         get dashboard_admin_path
-        expect(response.body).to include('admin-dashboard')
+        expect(response.body).to include('privileged-dashboard')
       end
 
       it 'contains the users section' do

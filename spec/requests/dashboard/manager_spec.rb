@@ -121,7 +121,7 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'renders the manager dashboard' do
         get dashboard_manager_path
-        expect(response.body).to include('manager-dashboard')
+        expect(response.body).to include('privileged-dashboard')
       end
 
       it 'contains traffic metrics section' do
@@ -154,7 +154,7 @@ RSpec.describe 'Manager Dashboard' do
       it 'contains check-in metrics section' do
         get dashboard_manager_path
         expect(response.body).to include('bi-clipboard-check')
-        expect(response.body).to include('Check-In Metrics')
+        expect(response.body).to include('check-in-stats')
         expect(response.body).to include('Total Check-Ins')
         expect(response.body).to include('Check-Ins by Timeframe')
       end
@@ -589,7 +589,7 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'renders the manager dashboard' do
         get dashboard_manager_path
-        expect(response.body).to include('manager-dashboard')
+        expect(response.body).to include('privileged-dashboard')
       end
     end
   end

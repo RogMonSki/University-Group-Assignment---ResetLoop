@@ -1,0 +1,15 @@
+- content_for(:title, dashboard_title)
+- tabs = dashboard_tabs
+
+.privileged-dashboard
+  = render 'dashboard/navigation'
+  .container-fluid.px-3.px-md-4.py-3
+    .row.mb-4
+      .col-12
+        %h1.h2= dashboard_title
+        %p.text-muted= dashboard_subtitle
+
+    - if tabs.any?
+      = render 'dashboard/privileged/accordion', tabs: tabs
+    - else
+      .alert.alert-warning No dashboard sections available.

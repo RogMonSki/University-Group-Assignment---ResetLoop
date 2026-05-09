@@ -4,10 +4,6 @@ module Dashboard
   module Manager
     # Handles the manager dashboard with analytics and reporting.
     class ManagerController < ApplicationController
-      def self.local_prefixes
-        super + ['dashboard/manager']
-      end
-
       include SubscriptionStats
       include RegistrationStats
       include CheckInStats
@@ -25,6 +21,7 @@ module Dashboard
         load_group_stats
         load_check_in_stats
         load_charter_stats
+        render 'dashboard/privileged/show'
       end
 
       private

@@ -3,9 +3,6 @@
 require 'rails_helper'
 
 RSpec.describe 'Admin Dashboard', :js do
-  # NOTE: Authorization is tested in request specs (spec/requests/dashboard/admin_spec.rb).
-  # These tests verify the dashboard structure and content.
-
   let(:admin) { create(:user, :admin) }
 
   before do
@@ -14,39 +11,48 @@ RSpec.describe 'Admin Dashboard', :js do
   end
 
   describe 'page structure' do
-    it 'renders the admin dashboard wrapper' do
-      expect(page).to have_css('.admin-dashboard')
+    it 'renders the privileged dashboard wrapper' do
+      expect(page).to have_css('.privileged-dashboard')
     end
 
     it 'displays a page heading' do
-      within('.admin-dashboard') do
+      within('.privileged-dashboard') do
         expect(page).to have_css('h1')
       end
     end
 
     it 'displays a descriptive subtitle' do
-      within('.admin-dashboard') do
+      within('.privileged-dashboard') do
         expect(page).to have_css('.text-muted')
       end
+    end
+
+    it 'renders accordion with sections' do
+      expect(page).to have_css('#dashboard-accordion')
+      expect(page).to have_css('summary', minimum: 1)
+    end
+
+    it 'shows the first section open by default' do
+      expect(page).to have_css('details[open]', count: 1)
     end
   end
 
   describe 'users section' do
     it 'displays a users card' do
-      within('.admin-dashboard') do
+      within('details#users') do
         expect(page).to have_css('.bi-people-fill')
         expect(page).to have_css('.list-group')
       end
     end
 
     it 'shows the current user in the list' do
-      within('.admin-dashboard') do
+      within('details#users') do
         expect(page).to have_content(admin.email)
       end
     end
 
     it 'shows user role badges' do
-      within('.admin-dashboard') do
+      within('details#users') do
         expect(page).to have_css('.badge')
       end
     end
@@ -56,40 +62,54 @@ RSpec.describe 'Admin Dashboard', :js do
     end
   end
 
-  describe 'registrations section' do
-    it 'displays a registrations card with icon' do
-      within('.admin-dashboard') do
-        expect(page).to have_css('.bi-person-plus-fill')
-      end
+  describe 'content section' do
+    before do
+      find('summary', text: 'Content').click
     end
 
-    it 'shows an empty state when no interests exist' do
-      within('.admin-dashboard') do
-        expect(page).to have_css('.card', minimum: 2)
-      end
+    it 'opens the content section' do
+      expect(page).to have_css('details#content[open]')
+      expect(page).to have_css('details[open]', count: 1)
     end
-  end
 
-  describe 'questions section' do
     it 'displays the FAQ management card' do
-      within('.admin-dashboard') do
+      within('details#content') do
         expect(page).to have_css('.bi-question-circle-fill')
-        expect(page).to have_css('.card', minimum: 3)
       end
     end
-  end
 
-  describe 'reviews section' do
-    it 'displays the reviews card with table' do
-      within('.admin-dashboard') do
+    it 'displays the reviews card' do
+      within('details#content') do
         expect(page).to have_css('.bi-chat-square-text')
       end
     end
   end
 
+  describe 'registrations section' do
+    before do
+      find('summary', text: 'Registrations').click
+    end
+
+    it 'displays a registrations card with icon' do
+      within('details#registrations') do
+        expect(page).to have_css('.bi-person-plus-fill')
+      end
+    end
+
+    it 'shows an empty state when no interests exist' do
+      within('details#registrations') do
+        expect(page).to have_css('.card')
+      end
+    end
+  end
+
   describe 'groups section' do
+    before do
+      find('summary', text: 'Groups').click
+    end
+
     it 'displays a groups card with table' do
-      within('.admin-dashboard') do
+      within('details#groups') do
         expect(page).to have_css('.bi-people-fill')
         expect(page).to have_css('table')
       end
@@ -100,6 +120,7 @@ RSpec.describe 'Admin Dashboard', :js do
         create(:group, name: 'Alpha Squad', owner: admin)
         create(:group, name: 'Beta Crew', owner: admin)
         visit dashboard_admin_path
+        find('summary', text: 'Groups').click
       end
 
       it 'displays all groups' do
@@ -112,13 +133,13 @@ RSpec.describe 'Admin Dashboard', :js do
       end
 
       it 'displays delete buttons for each group' do
-        within('.card', text: 'Groups') do
+        within('details#groups') do
           expect(page).to have_button('Delete', count: 2)
         end
       end
 
       it 'displays View Members buttons for each group' do
-        within('.card', text: 'Groups') do
+        within('details#groups') do
           expect(page).to have_button('View Members', count: 2)
         end
       end
@@ -138,8 +159,8 @@ RSpec.describe 'Admin Dashboard', :js do
       visit dashboard_admin_path
     end
 
-    it 'displays all users' do
-      within('.admin-dashboard') do
+    it 'displays all users in the users section' do
+      within('details#users') do
         expect(page).to have_content(admin.email)
         expect(page).to have_content(customer.email)
         expect(page).to have_content(manager.email)

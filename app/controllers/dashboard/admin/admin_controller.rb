@@ -4,22 +4,20 @@ module Dashboard
   module Admin
     # Handles the admin dashboard view and interest journey tracking.
     class AdminController < ApplicationController
-      def self.local_prefixes
-        super + ['dashboard/admin']
-      end
-
       before_action :authenticate_user!
 
       def show
         authorize! :show, :admin_dashboard
         load_dashboard_data
         load_check_ins
+        render 'dashboard/privileged/show'
       end
 
       def journey
         authorize! :show, :admin_dashboard
         @interest = Content::Interest.find(params[:id])
         @page_visits = Analytics::PageVisit.where(ip_address: @interest.ip_address).order(:created_at)
+        render 'dashboard/admin/journey'
       end
 
       private
