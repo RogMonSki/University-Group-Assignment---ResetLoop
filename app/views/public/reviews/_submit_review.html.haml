@@ -1,0 +1,24 @@
+.review-submission-wrapper.p-4.bg-off-white.rounded.shadow-sm
+  %h3.mb-3.fw-bold Share Your Experience
+  %p.text-muted.small.mb-4 Note: Your review will be moderated by an admin before appearing on the site.
+
+  = form_with(model: Content::Review.new, url: reviews_path, scope: :review, local: true, class: 'needs-validation') do |f|
+    .row
+      .col-md-6.mb-3
+        = f.label :name, "Name", class: "form-label fw-semibold"
+        = f.text_field :name, class: "form-control", placeholder: "e.g. John Doe", required: true
+
+      .col-md-6.mb-3
+        = f.label :rating, "Rating", class: "form-label fw-semibold"
+        = f.select :rating, options_for_select(1..5), { prompt: 'Select stars' }, class: "form-select", required: true
+
+    .mb-3
+      = f.label :review_title, "Review Title", class: "form-label fw-semibold"
+      = f.text_field :review_title, class: "form-control", placeholder: "Summarize your experience", required: true
+
+    .mb-3
+      = f.label :review, "Your Review", class: "form-label fw-semibold"
+      = f.text_area :review, class: "form-control", rows: 5, placeholder: "Provide your feedback on likes and dislikes.", required: true
+
+    .mt-4
+      = f.submit "Submit for Approval", class: "btn btn-primary-amber w-100 py-2 fw-bold"

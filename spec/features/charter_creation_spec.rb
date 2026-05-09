@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Charter and Group Creation', :js do
+RSpec.describe 'Charter and Group Creation' do
   let(:customer) { create(:user, :customer, name: 'Test User') }
 
   before { login_as(customer, scope: :user) }
@@ -33,11 +33,10 @@ RSpec.describe 'Charter and Group Creation', :js do
   end
 
   describe 'creating a solo charter' do
-    before { visit new_dashboard_charter_path }
+    before { visit new_dashboard_customer_charter_path }
 
     it 'shows no charter type selector' do
-      expect(page).not_to have_content('Solo Charter')
-      expect(page).not_to have_content('Group Charter')
+      expect(page).not_to have_field('Charter Type')
     end
 
     it 'starts with at least one goal field' do
@@ -63,7 +62,7 @@ RSpec.describe 'Charter and Group Creation', :js do
   end
 
   describe 'creating a group' do
-    before { visit new_dashboard_group_path }
+    before { visit new_dashboard_customer_group_path }
 
     it 'shows group name field' do
       expect(page).to have_field('Group Name')
@@ -74,8 +73,8 @@ RSpec.describe 'Charter and Group Creation', :js do
       click_button 'Create Group'
 
       expect(page).to have_content('Group created successfully')
-      expect(Group.last.name).to eq('Study Squad')
-      expect(Group.last.owner).to eq(customer)
+      expect(Core::Group.last.name).to eq('Study Squad')
+      expect(Core::Group.last.owner).to eq(customer)
     end
 
     it 'shows the group dashboard after creation' do
@@ -90,7 +89,7 @@ RSpec.describe 'Charter and Group Creation', :js do
   describe 'creating a group charter' do
     let!(:group) { create(:group, owner: customer) }
 
-    before { visit dashboard_group_path(group) }
+    before { visit dashboard_customer_group_path(group) }
 
     it 'shows Create Group Charter button for the leader' do
       expect(page).to have_link('Create Group Charter')
@@ -119,7 +118,7 @@ RSpec.describe 'Charter and Group Creation', :js do
   end
 
   describe 'dynamic goals management', :js do
-    before { visit new_dashboard_charter_path }
+    before { visit new_dashboard_customer_charter_path }
 
     it 'adds a new goal field when clicking Add Goal' do
       initial_count = all('.goal-fields').count
@@ -150,7 +149,7 @@ RSpec.describe 'Charter and Group Creation', :js do
 
     it 'joins a group via invite link when already logged in' do
       login_as(other_user, scope: :user)
-      visit join_dashboard_groups_path(token: group.invite_token)
+      visit join_dashboard_customer_groups_path(token: group.invite_token)
 
       expect(page).to have_content("You have joined #{group.name}")
       expect(group.reload.members).to include(other_user)
@@ -158,13 +157,13 @@ RSpec.describe 'Charter and Group Creation', :js do
 
     it 'shows the group dashboard after joining' do
       login_as(other_user, scope: :user)
-      visit join_dashboard_groups_path(token: group.invite_token)
+      visit join_dashboard_customer_groups_path(token: group.invite_token)
 
       expect(page).to have_content(group.name)
     end
 
     it 'shows alert for invalid invite token' do
-      visit join_dashboard_groups_path(token: 'invalid-token')
+      visit join_dashboard_customer_groups_path(token: 'invalid-token')
       expect(page).to have_content('Invalid or expired invite link')
     end
   end

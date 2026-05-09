@@ -47,8 +47,8 @@ module Dashboard
     def update_reminders
       authorize! :show, :account_settings
 
+      clean_reminder_params!
       if current_user.update(reminder_params)
-        strip_blank_reminder_days
         redirect_to dashboard_account_path, notice: 'Reminders were successfully updated.'
       else
         flash.now[:alert] = current_user.errors.full_messages.join(', ')
@@ -80,11 +80,12 @@ module Dashboard
       end
     end
 
-    def strip_blank_reminder_days
-      # Strip blank values from the array (SimpleForm hidden fields workaround)
-      return unless params.dig(:user, :reminder_days)
+    def clean_reminder_params!
+      return unless params[:user].respond_to?(:[]=)
 
-      current_user.update(reminder_days: params[:user][:reminder_days].compact_blank)
+      %i[reminder_days charter_reminder_days].each do |key|
+        params[:user][key] = Array(params[:user][key]).compact_blank
+      end
     end
 
     def mismatch_error(form, label)
@@ -93,7 +94,8 @@ module Dashboard
     end
 
     def reminder_params
-      params.expect(user: [:reminder_enabled, :reminder_time, { reminder_days: [] }])
+      params.expect(user: [:reminder_time, { reminder_days: [] }, :charter_reminder_time,
+                           { charter_reminder_days: [] }])
     end
   end
 end

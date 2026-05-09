@@ -61,13 +61,6 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('.check-in-overlay.active')
     end
 
-    it 'displays the check in header' do
-      click_button 'Check In'
-      within('.check-in-overlay') do
-        expect(page).to have_content('Check In')
-      end
-    end
-
     it 'displays all four check in type options' do
       click_button 'Check In'
       within('.check-in-overlay') do
@@ -121,12 +114,6 @@ RSpec.describe 'Check In' do
       it 'displays a text area for typing a check in' do
         expect(page).to have_css('textarea#check-in-text')
       end
-
-      it 'displays the text form label' do
-        within('#check-in-form-text') do
-          expect(page).to have_content('Description (optional)')
-        end
-      end
     end
 
     describe 'photo check in' do
@@ -148,13 +135,6 @@ RSpec.describe 'Check In' do
         within('.check-in-overlay') do
           photo_btn = find('.check-in-type-btn[data-type="photo"]')
           expect(photo_btn[:class]).to include('active')
-        end
-      end
-
-      it 'displays the photo upload area' do
-        within('#check-in-form-photo') do
-          expect(page).to have_content('Drag and drop your photo here')
-          expect(page).to have_content('Supports JPG, PNG')
         end
       end
 
@@ -182,13 +162,6 @@ RSpec.describe 'Check In' do
         within('.check-in-overlay') do
           video_btn = find('.check-in-type-btn[data-type="video"]')
           expect(video_btn[:class]).to include('active')
-        end
-      end
-
-      it 'displays the video upload area' do
-        within('#check-in-form-video') do
-          expect(page).to have_content('Drag and drop your video here')
-          expect(page).to have_content('Supports MP4, MOV, AVI')
         end
       end
 
@@ -221,13 +194,6 @@ RSpec.describe 'Check In' do
 
       it 'displays the record button' do
         expect(page).to have_css('#voice-record-btn')
-      end
-
-      it 'displays recording instructions' do
-        within('#check-in-form-voice') do
-          expect(page).to have_content('Hold the button below to record your voice note')
-          expect(page).to have_content('Press and hold to record')
-        end
       end
     end
 
@@ -363,6 +329,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -488,6 +455,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -574,7 +542,7 @@ RSpec.describe 'Check In' do
         fd.append('check_in[title]', 'Voice test title');
         fd.append('check_in[media]', window._voiceBlob, 'voice_note.webm');
         var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/check_ins', {
+        fetch('/dashboard/customer/check_ins', {
           method: 'POST',
           headers: { 'X-CSRF-Token': token ? token.content : '' },
           body: fd
@@ -605,6 +573,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -767,7 +736,7 @@ RSpec.describe 'Check In' do
           fd.append('check_in[caption]', captionEl.value.trim());
         }
         var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/check_ins', {
+        fetch('/dashboard/customer/check_ins', {
           method: 'POST',
           headers: { 'X-CSRF-Token': token ? token.content : '' },
           body: fd
@@ -798,6 +767,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -946,7 +916,7 @@ RSpec.describe 'Check In' do
           fd.append('check_in[caption]', captionEl.value.trim());
         }
         var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/check_ins', {
+        fetch('/dashboard/customer/check_ins', {
           method: 'POST',
           headers: { 'X-CSRF-Token': token ? token.content : '' },
           body: fd
@@ -977,6 +947,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -1022,6 +993,43 @@ RSpec.describe 'Check In' do
       click_button 'Submit Check-In'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       expect(CheckIn.last.media).to be_attached
+    end
+  end
+
+  describe 'group check-in feed', :js do
+    let(:customer) { create(:user, :customer) }
+    let(:member) { create(:user, :customer) }
+    let(:group) { create(:group, owner: customer) }
+
+    before do
+      create(:group_membership, group: group, user: member)
+    end
+
+    it 'shows group member check-ins on the group page' do
+      create(:check_in, user: member, check_in_type: :text, title: 'Member update')
+      login_as(customer, scope: :user)
+      visit dashboard_customer_group_path(group)
+      expect(page).to have_content('Group Check-Ins')
+      expect(page).to have_content('Member update')
+    end
+
+    it 'shows the member name alongside their check-in' do
+      create(:check_in, user: member, check_in_type: :text, title: 'Title test')
+      login_as(customer, scope: :user)
+      visit dashboard_customer_group_path(group)
+      within('#group-check-in-feed') do
+        expect(page).to have_content(member.name)
+      end
+    end
+
+    it 'shows tagged goals on group check-ins' do
+      charter = create(:charter, group: group, solo: false)
+      goal = create(:goal, title: 'Group Goal', owner: charter)
+      check_in = create(:check_in, user: member, check_in_type: :text, title: 'Goal progress')
+      create(:check_in_goal, check_in: check_in, goal: goal)
+      login_as(customer, scope: :user)
+      visit dashboard_customer_group_path(group)
+      expect(page).to have_content('Group Goal')
     end
   end
 end

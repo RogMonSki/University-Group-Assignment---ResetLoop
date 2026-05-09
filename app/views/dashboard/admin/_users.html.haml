@@ -3,12 +3,12 @@
     %h5.mb-0
       %i.bi-people-fill.me-2
       Users
-    %span.badge.bg-primary= @users.count
+    %span.badge.bg-primary= users.count
 
   .card-body
-    - if @users.any?
+    - if users.any?
       .list-group.list-group-flush
-        - @users.each do |user|
+        - users.each do |user|
           .list-group-item.d-flex.justify-content-between.align-items-center
             .user-info
               %strong= user.email
@@ -19,11 +19,11 @@
                 - if user.banned?
                   %span.badge.bg-dark Banned
             .user-actions
-              = link_to edit_dashboard_user_path(user), class: 'btn btn-sm btn-outline-secondary me-1', title: 'Edit' do
+              = link_to edit_dashboard_admin_user_path(user), class: 'btn btn-sm btn-outline-secondary me-1', title: 'Edit' do
                 %i.bi-pencil
-              = button_to ban_dashboard_user_path(user), method: :patch, class: "btn btn-sm me-1 #{user.banned? ? 'btn-outline-success' : 'btn-outline-warning'}", title: user.banned? ? 'Unban' : 'Ban', form: { data: { turbo_confirm: "Are you sure you want to #{user.banned? ? 'unban' : 'ban'} #{user.email}?" } } do
+              = button_to ban_dashboard_admin_user_path(user), method: :patch, class: "btn btn-sm me-1 #{user.banned? ? 'btn-outline-success' : 'btn-outline-warning'}", title: user.banned? ? 'Unban' : 'Ban', form: { data: { turbo_confirm: "Are you sure you want to #{user.banned? ? 'unban' : 'ban'} #{user.email}?" } }, data: { testid: user.banned? ? 'unban-user-btn' : 'ban-user-btn' } do
                 %i{ class: user.banned? ? 'bi-unlock' : 'bi-lock' }
-              = button_to dashboard_user_path(user), method: :delete, class: 'btn btn-sm btn-outline-danger', title: 'Delete', form: { data: { turbo_confirm: "Are you sure you want to delete #{user.email}?" } } do
+              = button_to dashboard_admin_user_path(user), method: :delete, class: 'btn btn-sm btn-outline-danger', title: 'Delete', form: { data: { turbo_confirm: "Are you sure you want to delete #{user.email}?" } } do
                 %i.bi-trash
     - else
       .text-center.text-muted.py-4
@@ -31,6 +31,6 @@
         %p No users found
 
   .card-footer.bg-transparent
-    = link_to new_dashboard_user_path, class: 'btn btn-primary btn-sm' do
+    = link_to new_dashboard_admin_user_path, class: 'btn btn-primary btn-sm', data: { testid: 'add-user-link' } do
       %i.bi-plus-lg.me-1
       Add User

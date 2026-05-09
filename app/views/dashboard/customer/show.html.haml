@@ -1,6 +1,6 @@
 - content_for(:title, 'Customer Dashboard')
 
-.customer-dashboard
+.customer-dashboard{ data: { testid: 'customer-dashboard' } }
   = render 'dashboard/navigation'
   .container-fluid
     .row
@@ -14,34 +14,33 @@
               New features and capabilities
 
             .mt-4
-              .d-flex.justify-content-center.gap-3
+              .d-flex.justify-content-center.gap-3.align-items-start
                 - unless @solo_charter
-                  = link_to new_dashboard_charter_path, class: 'btn btn-primary-amber' do
-                    %i.bi-journal-plus.me-2
-                    Create Charter
+                  .text-center
+                    = link_to new_dashboard_customer_charter_path, class: 'btn btn-primary-amber', data: { testid: 'create-charter-link' } do
+                      %i.bi-journal-plus.me-2
+                      Create Charter
+                    %small.text-muted.d-block.mt-1 Create goals here
                 - if @user_groups.empty?
-                  = link_to new_dashboard_group_path, class: 'btn btn-primary-amber' do
+                  = link_to new_dashboard_customer_group_path, class: 'btn btn-primary-amber', data: { testid: 'create-group-link' } do
                     %i.bi-people-fill.me-2
                     Create Group
                 - else
-                  = link_to dashboard_groups_path, class: 'btn btn-primary-amber' do
+                  = link_to dashboard_customer_groups_path, class: 'btn btn-primary-amber', data: { testid: 'my-groups-link' } do
                     %i.bi-people-fill.me-2
                     My Groups
-                %button.btn.btn-primary-amber#check-in-btn{ type: 'button' }
+                %button.btn.btn-primary-amber#check-in-btn{ type: 'button', data: { testid: 'check-in-btn' } }
                   %i.bi-journal-check.me-2
                   Check In
-                = link_to dashboard_account_path, class: 'btn btn-primary-amber' do
+                = link_to dashboard_account_path, class: 'btn btn-primary-amber', data: { testid: 'account-settings-link' } do
                   %i.bi-gear.me-2
                   Account Settings
-                - if current_user.user_subscriptions&.free?
-                  = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber' do
-                    %i.bi-arrow-up-circle.me-2
-                    Upgrade Plan
+
 
               - if @solo_charter
                 .row.justify-content-center.my-4
                   .col-md-8
-                    = render 'dashboard/charters/solo_charter_card', solo_charter: @solo_charter
+                    = render 'dashboard/customer/charters/solo_charter_card', solo_charter: @solo_charter
 
     - if @check_ins.present?
       .row.justify-content-center.mt-4
@@ -49,7 +48,7 @@
           %h4.mb-3
             %i.bi-journal-check.me-2
             Your Check-Ins
-          .list-group#check-in-feed
+          .list-group#check-in-feed{ 'data-offset' => @check_ins.length, 'data-total' => @total_check_ins }
             - @check_ins.each do |check_in|
               .list-group-item.d-flex.align-items-start.gap-3.py-3
                 .check-in-type-icon
@@ -83,53 +82,19 @@
                         %span.badge.check-in-goal-tag.me-1
                           %i.bi-flag-fill.me-1
                           = goal.title
+          - if @total_check_ins > @check_ins.length
+            .text-center.mt-3
+              %button.btn.btn-outline-amber#load-more-check-ins{ type: 'button', 'data-offset' => @check_ins.length }
+                %i.bi-arrow-down.me-2
+                Load More
 
     .row.justify-content-center.mt-4
       .col-md-10
-        .card.border-amber.shadow-sm
-          .card-body
-            %h4.card-title.mb-4
-              %i.bi-alarm.me-2.text-primary
-              Check-in Reminders
-
-            - if current_user.reminder_enabled
-              .alert.alert-light.border.d-flex.justify-content-between.align-items-center.mb-4
-                .d-flex.align-items-center.gap-3
-                  = form_with model: current_user, url: update_reminders_dashboard_customer_path, method: :patch, class: 'm-0' do |f|
-                    .form-check.form-switch.m-0.fs-4
-                      = f.check_box :reminder_enabled, class: 'form-check-input', onchange: 'this.form.submit();', style: 'cursor: pointer;', title: 'Toggle Reminder'
-                  %div
-                    %strong.fs-5= current_user.reminder_time&.strftime('%p %I:%M')
-                    %span.text-muted.ms-2= current_user.reminder_frequency.to_s.humanize.titleize
-
-                = button_to update_reminders_dashboard_customer_path(user: { reminder_enabled: false, reminder_frequency: '', reminder_time: nil }), method: :patch, class: 'btn btn-outline-danger btn-sm' do
-                  %i.bi-trash
-                  Delete
-
-              %hr.text-muted
-
-            = form_with model: current_user, url: update_reminders_dashboard_customer_path, method: :patch do |f|
-              = f.hidden_field :reminder_enabled, value: true
-
-              .row.g-3.align-items-end
-                .col-md-5
-                  = f.label :reminder_frequency, "Frequency", class: 'form-label text-muted small mb-1'
-                  = f.select :reminder_frequency, [['Daily', 'daily'], ['Every 2 Days', 'every_2_days'], ['Weekly', 'weekly'], ['Monthly', 'monthly']], {}, class: 'form-select'
-
-                .col-md-4
-                  = f.label :reminder_time, "Time", class: 'form-label text-muted small mb-1'
-                  = f.time_field :reminder_time, class: 'form-control', value: current_user.reminder_time&.strftime('%H:%M') || '09:00'
-
-                .col-md-3
-                  = f.submit "Save Preferences", class: 'btn btn-primary-amber w-100'
-
-            .row.justify-content-center.mt-4
-              .col-md-8
-                .alert.alert-info.d-flex.align-items-center
-                  %i.bi-info-circle-fill.me-3.fs-4
-                  .alert-content
-                    %strong Coming Soon:
-                    %span.ms-1
-                      Usage analytics, support tickets, and more.
+        .alert.alert-info.d-flex.align-items-center{ data: { testid: 'coming-soon-alert' } }
+          %i.bi-info-circle-fill.me-3.fs-4
+          .alert-content
+            %strong Coming Soon:
+            %span.ms-1
+              Usage analytics, support tickets, and more.
 
 = render 'check_in_overlay'

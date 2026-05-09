@@ -20,88 +20,11 @@ RSpec.describe 'Pages' do
       expect(response.content_type).to include('text/html')
     end
 
-    it 'contains the navigation' do
-      expect(response.body).to include('landingNav')
-      expect(response.body).to include('navbar-brand')
-      expect(response.body).to include('nav-link')
-    end
-
-    it 'contains the hero section' do
-      expect(response.body).to include('hero-section')
-      expect(response.body).to include('hero-title')
-      expect(response.body).to include('hero-subtitle')
-    end
-
-    it 'contains the features section with feature cards' do
-      expect(response.body).to include('features-section')
-      expect(response.body).to include('feature-card')
-      expect(response.body).to include('feature-title')
-      expect(response.body).to include('feature-description')
-    end
-
-    it 'contains share functionality for features' do
-      expect(response.body).to include('feature-share')
-      expect(response.body).to include('twitter.com/intent/tweet')
-      expect(response.body).to include('linkedin.com/sharing/share-offsite')
-      expect(response.body).to include('mailto:')
-    end
-
-    it 'contains the stats section with stat items' do
-      expect(response.body).to include('stats-section')
-      expect(response.body).to include('stat-item')
-      expect(response.body).to include('stat-number')
-      expect(response.body).to include('stat-label')
-    end
-
-    it 'contains the testimonials section' do
-      expect(response.body).to include('testimonials-section')
-    end
-
-    it 'renders created reviews in the testimonials section' do
-      3.times do |i|
-        Review.create!(
-          user: reviewer,
-          name: "Reviewer #{i}",
-          review_title: "Review Title #{i}",
-          review: "Test review content #{i}",
-          rating: 5,
-          visibility: true,
-          priority: i + 1
-        )
+    it 'renders all major landing page sections' do
+      %w[hero-section features-section stats-section testimonials-section pricing-section faq-section
+         cta-section].each do |section|
+        expect(response.body).to include("data-testid=\"#{section}\"")
       end
-      get root_path
-
-      expect(response.body).to include('testimonial-card')
-      expect(response.body).to include('testimonial-text')
-    end
-
-    it 'contains the pricing section with pricing cards' do
-      expect(response.body).to include('pricing-section')
-      expect(response.body).to include('pricing-card')
-      expect(response.body).to include('pricing-name')
-      expect(response.body).to include('price-amount')
-      expect(response.body).to include('pricing-features')
-    end
-
-    it 'contains the FAQ section with accordion' do
-      expect(response.body).to include('faq-section')
-      expect(response.body).to include('faq-accordion')
-    end
-
-    it 'contains the CTA section' do
-      expect(response.body).to include('cta-section')
-      expect(response.body).to include('cta-title')
-    end
-
-    it 'contains the footer with social links' do
-      expect(response.body).to include('landing-footer')
-      expect(response.body).to include('footer-social')
-    end
-
-    it 'contains footer share links' do
-      expect(response.body).to include('twitter.com/intent/tweet')
-      expect(response.body).to include('linkedin.com/sharing/share-offsite')
-      expect(response.body).to include('mailto:')
     end
   end
 

@@ -1,0 +1,31 @@
+.dashboard-accordion#dashboard-accordion
+  - tabs.each_with_index do |tab, index|
+    %details.dashboard-accordion-item{ id: tab[:id], open: ('open' if index.zero?) }
+      %summary.dashboard-accordion-header
+        %i{ class: "#{tab[:icon]} me-2" }
+        = tab[:label]
+        %span.accordion-arrow.ms-auto
+          %i.bi-chevron-down
+      .dashboard-accordion-body
+        .row.justify-content-center
+          - tab[:cards].each do |card|
+            - col_class = "col-12 #{card[:cols] || 'col-lg-7'} mb-4"
+            %div{ class: col_class }
+              = render card[:partial], **resolve_card_locals(card)
+
+:javascript
+  (function() {
+    var accordion = document.getElementById('dashboard-accordion');
+    if (!accordion) return;
+    accordion.addEventListener('click', function(e) {
+      var summary = e.target.closest('summary');
+      if (!summary) return;
+      var clicked = summary.parentElement;
+      // Close siblings in this accordion on next tick (after native open)
+      setTimeout(function() {
+        accordion.querySelectorAll('details[open]').forEach(function(d) {
+          if (d !== clicked) d.open = false;
+        });
+      }, 0);
+    });
+  })();

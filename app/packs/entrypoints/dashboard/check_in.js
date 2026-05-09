@@ -5,6 +5,93 @@ export function initCheckIn() {
 
   if (!overlay || !openBtn) return;
 
+  // ─── Load More check-ins ─────────────────────────────────────────────────
+  var loadMoreBtn = document.getElementById('load-more-check-ins');
+  var checkInFeed = document.getElementById('check-in-feed');
+
+  if (loadMoreBtn && checkInFeed) {
+    loadMoreBtn.addEventListener('click', function () {
+      var offset = parseInt(loadMoreBtn.getAttribute('data-offset'), 10);
+      loadMoreBtn.disabled = true;
+      loadMoreBtn.textContent = 'Loading...';
+
+      fetch('/dashboard/customer/check_ins?offset=' + offset, {
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          data.check_ins.forEach(function (ci) {
+            var item = document.createElement('div');
+            item.className = 'list-group-item d-flex align-items-start gap-3 py-3';
+            item.innerHTML = checkInItemHtml(ci);
+            checkInFeed.appendChild(item);
+          });
+
+          var newOffset = offset + data.check_ins.length;
+          loadMoreBtn.setAttribute('data-offset', newOffset);
+
+          if (!data.has_more) {
+            loadMoreBtn.remove();
+          } else {
+            loadMoreBtn.disabled = false;
+            loadMoreBtn.innerHTML = '<i class="bi-arrow-down me-2"></i>Load More';
+          }
+        })
+        .catch(function () {
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.innerHTML = '<i class="bi-arrow-down me-2"></i>Load More';
+        });
+    });
+  }
+
+  function checkInItemHtml(ci) {
+    var typeIcon = '';
+    switch (ci.check_in_type) {
+      case 'video': typeIcon = '<i class="bi-camera-video-fill fs-4 text-primary"></i>'; break;
+      case 'text': typeIcon = '<i class="bi-chat-text-fill fs-4 text-primary"></i>'; break;
+      case 'photo': typeIcon = '<i class="bi-camera-fill fs-4 text-primary"></i>'; break;
+      case 'voice': typeIcon = '<i class="bi-mic-fill fs-4 text-primary"></i>'; break;
+    }
+
+    var mediaHtml = '';
+    if (ci.media_url) {
+      if (ci.check_in_type === 'video') {
+        mediaHtml = '<video class="rounded" controls preload="metadata"><source src="' + ci.media_url + '"></video>';
+      } else if (ci.check_in_type === 'voice') {
+        mediaHtml = '<audio class="w-100" controls preload="metadata"><source src="' + ci.media_url + '"></audio>';
+      } else if (ci.check_in_type === 'photo') {
+        mediaHtml = '<img class="rounded img-fluid mt-2 check-in-photo" src="' + ci.media_url + '" alt="Check-in photo">';
+      }
+    }
+
+    var captionHtml = ci.caption ? '<p class="mb-2 text-muted">' + escapeHtml(ci.caption) + '</p>' : '';
+    var goalsHtml = '';
+    if (ci.goals && ci.goals.length > 0) {
+      goalsHtml = '<div class="check-in-tagged-goals mt-2">' +
+        ci.goals.map(function (g) {
+          return '<span class="badge check-in-goal-tag me-1"><i class="bi-flag-fill me-1"></i>' + escapeHtml(g.title) + '</span>';
+        }).join('') + '</div>';
+    }
+
+    return '<div class="check-in-type-icon">' + typeIcon + '</div>' +
+      '<div class="flex-grow-1">' +
+        '<div class="d-flex justify-content-between align-items-center mb-1">' +
+          '<span class="badge rounded-pill bg-amber">' + ci.check_in_type.charAt(0).toUpperCase() + ci.check_in_type.slice(1) + '</span>' +
+          '<small class="text-muted">' + ci.created_at + '</small>' +
+        '</div>' +
+        '<p class="fw-semibold mb-1">' + escapeHtml(ci.title) + '</p>' +
+        captionHtml +
+        mediaHtml +
+        goalsHtml +
+      '</div>';
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
   // ─── Shared camera state ─────────────────────────────────────────────────
 
   var activeCameraStream = null;
@@ -294,7 +381,7 @@ export function initCheckIn() {
             var overlay = document.getElementById('check-in-overlay');
             if (overlay) overlay.classList.remove('active');
             resetPhotoForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -704,7 +791,7 @@ export function initCheckIn() {
           setTimeout(function () {
             overlay.classList.remove('active');
             resetVideoForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -744,7 +831,7 @@ export function initCheckIn() {
           setTimeout(function () {
             overlay.classList.remove('active');
             resetTextForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -843,7 +930,7 @@ export function initCheckIn() {
           setTimeout(function () {
             overlay.classList.remove('active');
             resetVoiceForm();
-            window.location.reload();
+            Turbo.visit(window.location.href, { action: 'replace' });
           }, 1500);
         },
         onError: function (message) {
@@ -930,9 +1017,9 @@ export function initCheckIn() {
       formData.append('check_in[complete_goal_ids][]', id);
     });
 
-    fetch('/dashboard/check_ins', {
+    fetch('/dashboard/customer/check_ins', {
       method: 'POST',
-      headers: { 'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content },
+      headers: { 'X-CSRF-Token': (document.querySelector('[name="csrf-token"]') || {}).content || '' },
       body: formData
     })
     .then(function (response) {

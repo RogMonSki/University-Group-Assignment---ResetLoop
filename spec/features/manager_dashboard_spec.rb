@@ -3,126 +3,50 @@
 require 'rails_helper'
 
 RSpec.describe 'Manager Dashboard', :js do
-  # NOTE: Authorization is tested in request specs (spec/requests/dashboard/manager_spec.rb).
-  # These tests verify the dashboard structure and content.
-
   let(:manager) { create(:user, :manager) }
 
   before do
-    # Create hover events
-    FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
-    FeatureEvent.create!(feature_name: 'Enterprise Security', event_type: 'hover', duration: 1200)
-    FeatureEvent.create!(feature_name: 'Advanced Analytics', event_type: 'hover', duration: 1800)
+    create(:feature_event, feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
+    create(:feature_event, feature_name: 'Enterprise Security', event_type: 'hover', duration: 1200)
+    create(:feature_event, feature_name: 'Advanced Analytics', event_type: 'hover', duration: 1800)
 
-    # Create share events
-    FeatureEvent.create!(feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
-    FeatureEvent.create!(feature_name: 'Enterprise Security', event_type: 'share', platform: 'LinkedIn')
-    FeatureEvent.create!(feature_name: 'Advanced Analytics', event_type: 'share', platform: 'Email')
+    create(:feature_event, feature_name: 'Lightning Fast', event_type: 'share', platform: 'Twitter/X')
+    create(:feature_event, feature_name: 'Enterprise Security', event_type: 'share', platform: 'LinkedIn')
+    create(:feature_event, feature_name: 'Advanced Analytics', event_type: 'share', platform: 'Email')
 
     login_as(manager, scope: :user)
     visit dashboard_manager_path
   end
 
   describe 'page structure' do
-    it 'renders the manager dashboard wrapper' do
-      expect(page).to have_css('.manager-dashboard')
+    it 'renders the privileged dashboard' do
+      expect(page).to have_css('[data-testid="privileged-dashboard"]')
     end
 
-    it 'displays a page heading' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('h1')
-      end
+    it 'renders the accordion with searchable sections' do
+      expect(page).to have_css('#dashboard-accordion')
+      expect(page).to have_css('details', minimum: 1)
     end
 
-    it 'displays a descriptive subtitle' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.text-muted')
-      end
+    it 'shows the first section open by default' do
+      expect(page).to have_css('details[open]', count: 1)
     end
   end
 
-  describe 'traffic metrics section' do
-    it 'displays traffic metrics section with heading' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('h4', minimum: 1)
-        expect(page).to have_css('.bi-graph-up')
-      end
+  describe 'navigation' do
+    it 'does not show the Admin Dashboard button' do
+      expect(page).not_to have_link('Admin Dashboard')
     end
 
-    it 'displays chart and location cards' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.card', minimum: 2)
-        expect(page).to have_css('.bi-calendar-week')
-      end
-    end
-
-    it 'shows a geographic data section' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-globe')
-      end
+    it 'does not show the Manager Dashboard button' do
+      expect(page).not_to have_link('Manager Dashboard')
     end
   end
 
-  describe 'registration metrics section' do
-    it 'displays the registration metrics section with icon' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-person-plus')
-      end
-    end
-
-    it 'displays registration section cards' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-person-lines-fill')
-      end
-    end
-  end
-
-  describe 'subscription metrics section' do
-    it 'displays the subscription metrics section with icon' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-people')
-      end
-    end
-
-    it 'displays subscription stats card' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.subscription-stats')
-        expect(page).to have_css('.subscription-tier', minimum: 1)
-      end
-    end
-  end
-
-  describe 'engagement metrics section' do
-    it 'displays the engagement metrics section with icon' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-hand-index-thumb')
-      end
-    end
-
-    it 'displays feature interest data from created events' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.feature-list')
-        expect(page).to have_css('.feature-row', minimum: 1)
-      end
-    end
-
-    it 'displays feature share data' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.share-stats')
-        expect(page).to have_css('.share-row', minimum: 1)
-      end
-    end
-
-    it 'displays feature share section' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-share')
-      end
-    end
-
-    it 'displays pricing interest section' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.pricing-stats')
-        expect(page).to have_css('.pricing-tier', minimum: 1)
+  describe 'dashboard sections' do
+    it 'renders expected section IDs' do
+      %w[traffic registrations subscriptions engagement groups check_ins charters].each do |id|
+        expect(page).to have_css("details##{id}")
       end
     end
   end
@@ -134,23 +58,18 @@ RSpec.describe 'Manager Dashboard', :js do
       create(:group, owner: owner, user_count: 5)
 
       visit dashboard_manager_path
-    end
-
-    it 'displays the group metrics section with icon' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-people-fill')
-      end
+      find('summary', text: 'Groups').click
     end
 
     it 'displays the total groups card' do
-      within('.manager-dashboard') do
+      within('details#groups') do
         expect(page).to have_content('Total Groups')
         expect(page).to have_content('2')
       end
     end
 
     it 'displays the groups by size card' do
-      within('.manager-dashboard') do
+      within('details#groups') do
         expect(page).to have_content('Groups by Size')
         expect(page).to have_css('.group-size-row', minimum: 1)
       end
@@ -166,25 +85,64 @@ RSpec.describe 'Manager Dashboard', :js do
       create(:check_in, :photo, user: customer)
 
       visit dashboard_manager_path
-    end
-
-    it 'displays the check-in metrics section with icon' do
-      within('.manager-dashboard') do
-        expect(page).to have_css('.bi-clipboard-check')
-      end
+      find('summary', text: 'Check-ins').click
     end
 
     it 'displays the total check-ins card' do
-      within('.manager-dashboard') do
+      within('details#check_ins') do
         expect(page).to have_css('.check-in-stats')
         expect(page).to have_css('.check-in-type-row', minimum: 1)
       end
     end
 
     it 'displays the check-ins by timeframe card' do
-      within('.manager-dashboard') do
+      within('details#check_ins') do
         expect(page).to have_css('.check-in-week-row', minimum: 1)
         expect(page).to have_css('.check-in-month-row', minimum: 1)
+      end
+    end
+
+    it 'displays the check-in date filter form' do
+      within('details#check_ins') do
+        expect(page).to have_field('check_in_start_date')
+        expect(page).to have_field('check_in_end_date')
+        expect(page).to have_button('Filter')
+      end
+    end
+  end
+
+  describe 'charter metrics section' do
+    before do
+      create(:charter, created_at: 1.week.ago)
+      visit dashboard_manager_path
+      find('summary', text: 'Charters').click
+    end
+
+    it 'displays the charter date filter form' do
+      within('details#charters') do
+        expect(page).to have_field('charter_start_date')
+        expect(page).to have_field('charter_end_date')
+        expect(page).to have_button('Filter')
+      end
+    end
+  end
+
+  describe 'when logged in as admin' do
+    let(:admin) { create(:user, :admin) }
+
+    before do
+      logout(:user)
+      login_as(admin, scope: :user)
+      visit dashboard_manager_path
+    end
+
+    describe 'navigation' do
+      it 'shows the Admin Dashboard button' do
+        expect(page).to have_link('Admin Dashboard')
+      end
+
+      it 'does not show the Manager Dashboard button' do
+        expect(page).not_to have_link('Manager Dashboard')
       end
     end
   end

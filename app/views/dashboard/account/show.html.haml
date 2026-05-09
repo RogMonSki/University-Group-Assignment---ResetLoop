@@ -1,16 +1,16 @@
 - content_for(:title, 'Account Settings')
 
-.account-settings
+.account-settings{ data: { testid: 'account-settings' } }
   .container-fluid
-    .row.justify-content-center
+    .row.justify-content-center.p-5
       .col-md-8
-        = link_to dashboard_customer_path, class: 'btn btn-secondary mb-3' do
+        = link_to dashboard_customer_path, class: 'btn btn-secondary mb-3', data: { testid: 'back-to-dashboard-link' } do
           %i.bi-arrow-left.me-1
           Back to Dashboard
         %h1.h2 Account Settings
         %p.text-muted Manage your account details
 
-    .row.justify-content-center
+    .row.justify-content-center.p-5
       .col-md-8
         .card.mb-3
           .card-header
@@ -19,7 +19,7 @@
               Name
           .card-body.d-flex.justify-content-between.align-items-center
             %span= current_user.name.present? ? current_user.name : 'Not set'
-            = link_to edit_name_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+            = link_to edit_name_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-name-link' } do
               %i.bi-pencil.me-1
               Change
 
@@ -30,7 +30,7 @@
               Email
           .card-body.d-flex.justify-content-between.align-items-center
             %span= current_user.email
-            = link_to edit_email_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+            = link_to edit_email_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-email-link' } do
               %i.bi-pencil.me-1
               Change
 
@@ -41,44 +41,47 @@
               Password
           .card-body.d-flex.justify-content-between.align-items-center
             %span ************
-            = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm' do
+            = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-password-link' } do
               %i.bi-pencil.me-1
               Change
 
         .card.mb-3
-          .card-body
-            .d-flex.justify-content-between.align-items-start.flex-wrap.gap-3
-              .me-3
-                %p.text-muted.mb-1 Current Plan
-                %h5.mb-0.text-capitalize
-                  = current_user.user_subscriptions&.plan_name || 'No Active Plan'
-              = link_to cancel_dashboard_customer_path, class: 'btn btn-outline-danger btn-sm' do
-                %i.bi-x-circle.me-1
-                Cancel Plan
-            %hr.my-3
-            .row.g-3
-              .col-md-6
-                .p-3.bg-light.rounded
-                  %p.text-muted.mb-1 Billing Start
-                  %span.fw-semibold
-                    = current_user.user_subscriptions&.started_at&.strftime('%Y-%m-%d') || 'N/A'
-              .col-md-6
-                .p-3.bg-light.rounded
-                  %p.text-muted.mb-1 Billing Expiry
-                  %span.fw-semibold
-                    = current_user.user_subscriptions&.expires_at&.strftime('%Y-%m-%d') || 'N/A'
+          .card-header
+            %h5.mb-0
+              %i.bi-credit-card.me-2
+              Billing
+          .card-body.d-flex.justify-content-between.align-items-center
+            %span
+              Plan:
+              %strong.text-capitalize= current_user.user_subscriptions&.plan_name || 'No Active Plan'
+            .d-flex.gap-2
+              - unless current_user.user_subscriptions&.enterprise?
+                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'upgrade-plan-link' } do
+                  %i.bi-arrow-up-circle.me-1
+                  Upgrade Plan
+              = link_to dashboard_billing_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'manage-billing-link' } do
+                %i.bi-pencil.me-1
+                Manage
         -# Add this section to your app/views/dashboard/account/show.html.haml
 
         .card.mt-4
           .card-body
-            %h3.card-title Daily Reminders
-            %p
-              Status: 
-              %strong= current_user.reminder_status
+            %h3.card-title Reminders
 
-            - if current_user.reminder_enabled?
-              %p
-                Days: 
-                %strong= current_user.reminder_days&.reject(&:blank?)&.join(', ') || 'Everyday'
+            .mb-3
+              %p.text-muted.mb-1 Check-in Reminders
+              %p.mb-0
+                %strong= current_user.reminder_status
+                - if current_user.reminder_days.present?
+                  %span.text-muted.ms-1
+                    = current_user.reminder_days.reject(&:blank?).join(', ')
+
+            .mb-3
+              %p.text-muted.mb-1 Charter Reminders
+              %p.mb-0
+                %strong= current_user.charter_reminder_status
+                - if current_user.charter_reminder_days.present?
+                  %span.text-muted.ms-1
+                    = current_user.charter_reminder_days.reject(&:blank?).join(', ')
 
             = link_to 'Edit Reminders', edit_reminders_dashboard_account_path, class: 'btn btn-sm btn-outline-primary'

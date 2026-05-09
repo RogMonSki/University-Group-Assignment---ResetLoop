@@ -18,8 +18,7 @@ RSpec.describe 'Account Settings' do
 
       it 'navigates to account settings when clicked' do
         click_link 'Account Settings'
-        expect(page).to have_content('Account Settings')
-        expect(page).to have_content('Manage your account details')
+        expect(page).to have_css('[data-testid="account-settings"]')
       end
     end
 
@@ -58,31 +57,52 @@ RSpec.describe 'Account Settings' do
       visit dashboard_account_path
     end
 
-    it 'displays the user name' do
-      expect(page).to have_content('Test Customer')
+    it 'displays the account settings page' do
+      expect(page).to have_css('[data-testid="account-settings"]')
     end
 
-    it 'displays the user email' do
-      expect(page).to have_content('testcustomer@example.com')
+    it 'displays change links for name, email, and password' do
+      expect(page).to have_css('[data-testid="change-name-link"]')
+      expect(page).to have_css('[data-testid="change-email-link"]')
+      expect(page).to have_css('[data-testid="change-password-link"]')
     end
 
-    it 'displays masked password' do
-      expect(page).to have_content('************')
+    it 'displays a link to billing' do
+      expect(page).to have_css('[data-testid="manage-billing-link"]')
     end
 
-    it 'displays change buttons for each field' do
-      within('.account-settings') do
-        expect(page).to have_link('Change', count: 3)
+    it 'navigates back to dashboard' do
+      find('[data-testid="back-to-dashboard-link"]').click
+      expect(page).to have_css('[data-testid="customer-dashboard"]')
+    end
+  end
+
+  describe 'upgrade plan link visibility', :js do
+    context 'when on free plan' do
+      let(:customer) { create(:user, :customer) }
+
+      before do
+        login_as(customer, scope: :user)
+        visit dashboard_account_path
+      end
+
+      it 'displays an Upgrade Plan link' do
+        expect(page).to have_css('[data-testid="upgrade-plan-link"]')
       end
     end
 
-    it 'displays a back button to the dashboard' do
-      expect(page).to have_link('Back to Dashboard')
-    end
+    context 'when on enterprise plan' do
+      let(:customer) { create(:user, :customer) }
 
-    it 'navigates back to dashboard when back button is clicked' do
-      click_link 'Back to Dashboard'
-      expect(page).to have_content('Customer Dashboard')
+      before do
+        customer.user_subscriptions.update!(plan_name: :enterprise)
+        login_as(customer, scope: :user)
+        visit dashboard_account_path
+      end
+
+      it 'does not display an Upgrade Plan link' do
+        expect(page).not_to have_css('[data-testid="upgrade-plan-link"]')
+      end
     end
   end
 

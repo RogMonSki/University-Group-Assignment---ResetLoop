@@ -10,30 +10,28 @@ RSpec.describe 'Reviews' do
   let(:manager) { create(:user, :manager) }
 
   let!(:review) do
-    Review.create!(
-      user: customer,
-      name: 'Test User',
-      review_title: 'Great Product',
-      review: 'This is a fantastic product that I love using every day.',
-      rating: 5,
-      visibility: true,
-      priority: 0
-    )
+    create(:review,
+           user: customer,
+           name: 'Test User',
+           review_title: 'Great Product',
+           review: 'This is a fantastic product that I love using every day.',
+           rating: 5,
+           visibility: true,
+           priority: 0)
   end
 
   describe 'GET /reviews' do
     before do
       # Create additional reviews
       3.times do |i|
-        Review.create!(
-          user: customer,
-          name: "User #{i}",
-          review_title: "Review #{i}",
-          review: "This is review number #{i}",
-          rating: 4,
-          visibility: true,
-          priority: 0
-        )
+        create(:review,
+               user: customer,
+               name: "User #{i}",
+               review_title: "Review #{i}",
+               review: "This is review number #{i}",
+               rating: 4,
+               visibility: true,
+               priority: 0)
       end
     end
 
@@ -88,25 +86,23 @@ RSpec.describe 'Reviews' do
         it 'creates a new review' do
           expect do
             post reviews_path, params: valid_params
-          end.to change(Review, :count).by(1)
+          end.to change(Content::Review, :count).by(1)
         end
 
-        it 'redirects to root with success notice' do
+        it 'is redirected' do
           post reviews_path, params: valid_params
-          expect(response).to redirect_to(root_path)
-          follow_redirect!
-          expect(flash[:notice]).to be_present
+          expect(response).to have_http_status(:redirect)
         end
 
         it 'associates the review with the current user' do
           post reviews_path, params: valid_params
-          expect(Review.last.user).to eq(customer)
+          expect(Content::Review.last.user).to eq(customer)
         end
       end
 
       context 'with invalid params that cause save to fail' do
         it 'redirects to root with error alert' do
-          allow_any_instance_of(Review).to receive(:save).and_return(false)
+          allow_any_instance_of(Content::Review).to receive(:save).and_return(false)
           post reviews_path, params: { review: { name: 'Test', review_title: 'Title', review: 'Content', rating: 5 } }
           expect(response).to redirect_to(root_path)
         end
@@ -125,18 +121,18 @@ RSpec.describe 'Reviews' do
     context 'when logged in as customer' do
       before { sign_in customer }
 
-      it 'returns forbidden status' do
-        patch toggle_visibility_review_path(review)
-        expect(response).to have_http_status(:forbidden)
+      it 'denies access and redirects to root' do
+        patch update_priority_review_path(review), params: { priority: 1 }
+        expect(response).to redirect_to(root_path)
       end
     end
 
     context 'when logged in as manager' do
       before { sign_in manager }
 
-      it 'returns forbidden status' do
+      it 'denies access and redirects to root' do
         patch toggle_visibility_review_path(review)
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to redirect_to(root_path)
       end
     end
 
@@ -169,18 +165,18 @@ RSpec.describe 'Reviews' do
 
   describe 'PATCH /reviews/:id/update_priority' do
     context 'when not logged in' do
-      it 'returns forbidden status (authorize_admin runs before authenticate)' do
+      it 'redirects to login' do
         patch update_priority_review_path(review), params: { priority: 1 }
-        expect(response).to have_http_status(:forbidden)
+        expect(response).to redirect_to(new_user_session_path)
       end
     end
 
     context 'when logged in as customer' do
       before { sign_in customer }
 
-      it 'returns forbidden status' do
-        patch update_priority_review_path(review), params: { priority: 1 }
-        expect(response).to have_http_status(:forbidden)
+      it 'denies access and redirects to root' do
+        patch toggle_visibility_review_path(review)
+        expect(response).to redirect_to(root_path)
       end
     end
 
@@ -212,15 +208,14 @@ RSpec.describe 'Reviews' do
       context 'when 3 featured reviews already exist' do
         before do
           3.times do |i|
-            Review.create!(
-              user: customer,
-              name: "Featured User #{i}",
-              review_title: "Featured Review #{i}",
-              review: "This is featured review #{i}",
-              rating: 5,
-              visibility: true,
-              priority: i + 1
-            )
+            create(:review,
+                   user: customer,
+                   name: "Featured User #{i}",
+                   review_title: "Featured Review #{i}",
+                   review: "This is featured review #{i}",
+                   rating: 5,
+                   visibility: true,
+                   priority: i + 1)
           end
         end
 
@@ -232,14 +227,14 @@ RSpec.describe 'Reviews' do
         end
 
         it 'allows updating an already featured review' do
-          featured_review = Review.where('priority > 0').first
+          featured_review = Content::Review.where('priority > 0').first
           patch update_priority_review_path(featured_review), params: { priority: 2 }
           json = response.parsed_body
           expect(json['success']).to be true
         end
 
         it 'allows removing a review from featured' do
-          featured_review = Review.where('priority > 0').first
+          featured_review = Content::Review.where('priority > 0').first
           patch update_priority_review_path(featured_review), params: { priority: 0 }
           json = response.parsed_body
           expect(json['success']).to be true

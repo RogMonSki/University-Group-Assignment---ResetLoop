@@ -1,4 +1,4 @@
-%footer.landing-footer
+%footer.landing-footer{ data: { testid: 'landing-footer' } }
   .container
     .row.g-4
       .col-lg-4.col-md-6
@@ -50,9 +50,9 @@
         © #{Date.current.year} ResetLoop Project. All rights reserved.
       .footer-social
         %span.share-label Share:
-        = link_to "https://twitter.com/intent/tweet?text=Check out ResetLoop Project&url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer' do
+        = link_to "https://twitter.com/intent/tweet?text=#{CGI.escape('Check out ResetLoop Project')}&url=#{CGI.escape(request.original_url)}", target: '_blank', rel: 'noopener noreferrer' do
           %i.bi-twitter-x
-        = link_to "https://www.linkedin.com/sharing/share-offsite/?url=#{request.original_url}", target: '_blank', rel: 'noopener noreferrer' do
+        = link_to "https://www.linkedin.com/shareArticle?mini=true&url=#{CGI.escape(request.original_url)}&title=#{CGI.escape('ResetLoop Project')}&summary=#{CGI.escape('Check out ResetLoop Project')}", target: '_blank', rel: 'noopener noreferrer' do
           %i.bi-linkedin
-        = link_to "mailto:?subject=Check out ResetLoop Project&body=Check it out: #{request.original_url}" do
+        = link_to "mailto:?subject=#{CGI.escape('Check out ResetLoop Project')}&body=#{CGI.escape('Check it out: ' + request.original_url)}" do
           %i.bi-envelope-fill

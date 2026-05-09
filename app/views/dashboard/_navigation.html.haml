@@ -1,8 +1,9 @@
 - if current_user.privileged?
   .container.py-3
-    %ul.nav.d-flex.flex-row.flex-wrap.justify-content-center.gap-2         
-      - if current_user.admin?
+    %ul.nav.d-flex.flex-row.flex-wrap.justify-content-center.gap-2
+      - if current_user.admin? && !admin_dashboard?
         %li.nav-item
           = link_to 'Admin Dashboard', '/dashboard/admin', class: 'btn btn-primary-amber'
-      %li.nav-item
-        = link_to 'Manager Dashboard', '/dashboard/manager', class: 'btn btn-primary-amber'
+      - unless manager_dashboard?
+        %li.nav-item
+          = link_to 'Manager Dashboard', '/dashboard/manager', class: 'btn btn-primary-amber'

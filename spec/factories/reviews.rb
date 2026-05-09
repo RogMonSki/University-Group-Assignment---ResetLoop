@@ -25,7 +25,11 @@
 #  fk_rails_...  (user_id => users.id)
 #
 FactoryBot.define do
-  factory :review do
-    review_title { 'MyText' }
+  factory :review, class: 'Content::Review' do
+    sequence(:name) { |n| "Reviewer #{n}" }
+    sequence(:review_title) { |n| "Review Title #{n}" }
+    review { 'This is a test review with enough content.' }
+    rating { 5 }
+    association :user
   end
 end

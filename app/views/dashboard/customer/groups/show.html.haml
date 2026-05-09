@@ -1,0 +1,150 @@
+- content_for(:title, @group.name)
+- is_leader = @group.owner == current_user
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center
+          .d-flex.align-items-center.gap-2
+            = link_to dashboard_customer_groups_path, class: 'btn btn-outline-amber btn-sm' do
+              %i.bi-arrow-left
+            %h1.h3.mb-0= @group.name
+            - if is_leader
+              %span.badge.bg-amber Leader
+            - else
+              %span.badge.bg-secondary Member
+
+    .row.justify-content-center
+      .col-lg-8
+
+        -# Charter Section
+        .card.mb-4
+          .card-header.d-flex.justify-content-between.align-items-center
+            %h5.mb-0
+              %i.bi-journal-text.me-2
+              Group Charter
+          .card-body
+            - if @group.charter
+              - charter = @group.charter
+              - completed = charter.completed_goals_count
+              - total = charter.total_goals_count
+              - percentage = charter.progress_percentage
+
+              .d-flex.justify-content-between.align-items-center.mb-3
+                %h5.mb-0= charter.name
+                = link_to dashboard_customer_group_group_charter_path(@group), class: 'btn btn-sm btn-primary-amber' do
+                  %i.bi-eye.me-1
+                  View Charter
+
+              - if total.positive?
+                .d-flex.justify-content-between.align-items-center.mb-2
+                  %small.text-muted #{completed}/#{total} goals completed
+                  %small.text-muted #{percentage}%
+                .progress{ style: 'height: 8px;' }
+                  .progress-bar.bg-success{ role: 'progressbar',
+                                             style: "width: #{percentage}%",
+                                             'aria-valuenow': percentage,
+                                             'aria-valuemin': 0,
+                                             'aria-valuemax': 100 }
+              - else
+                %small.text-muted No goals added yet.
+
+            - elsif is_leader
+              .text-center.py-3
+                %p.text-muted.mb-3 Your group doesn't have a charter yet. Create one to track shared goals.
+                = link_to new_dashboard_customer_group_group_charter_path(@group), class: 'btn btn-primary-amber' do
+                  %i.bi-journal-plus.me-2
+                  Create Group Charter
+            - else
+              .text-center.py-3
+                %p.text-muted.mb-0 No charter created yet. The group leader will create one.
+
+        -# Group Check-Ins Section
+        - if @group_check_ins.present?
+          .card.mb-4
+            .card-header
+              %h5.mb-0
+                %i.bi-journal-check.me-2
+                Group Check-Ins
+            .card-body
+              .list-group#group-check-in-feed
+                - @group_check_ins.each do |check_in|
+                  .list-group-item.d-flex.align-items-start.gap-3.py-3
+                    .check-in-type-icon
+                      - case check_in.check_in_type
+                      - when 'video'
+                        %i.bi-camera-video-fill.fs-4.text-primary
+                      - when 'text'
+                        %i.bi-chat-text-fill.fs-4.text-primary
+                      - when 'photo'
+                        %i.bi-camera-fill.fs-4.text-primary
+                      - when 'voice'
+                        %i.bi-mic-fill.fs-4.text-primary
+                    .flex-grow-1
+                      .d-flex.justify-content-between.align-items-center.mb-1
+                        %div
+                          %span.badge.rounded-pill.bg-amber.me-1= check_in.check_in_type.capitalize
+                          %small.text-muted= check_in.user.name
+                        %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                      %p.fw-semibold.mb-1= check_in.title
+                      - if check_in.caption.present?
+                        %p.mb-2.text-muted= check_in.caption
+                      - if check_in.video? && check_in.media.attached?
+                        %video.rounded{ controls: true, preload: 'metadata' }
+                          %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+                      - if check_in.voice? && check_in.media.attached?
+                        %audio.w-100{ controls: true, preload: 'metadata' }
+                          %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+                      - if check_in.photo? && check_in.media.attached?
+                        %img.rounded.img-fluid.mt-2.check-in-photo{ src: url_for(check_in.media), alt: 'Check-in photo' }
+                      - if check_in.goals.any?
+                        .check-in-tagged-goals.mt-2
+                          - check_in.goals.each do |goal|
+                            %span.badge.check-in-goal-tag.me-1
+                              %i.bi-flag-fill.me-1
+                              = goal.title
+
+        -# Members Section
+        .card.mb-4
+          .card-header.d-flex.justify-content-between.align-items-center
+            %h5.mb-0
+              %i.bi-people.me-2
+              Members
+              %span.badge.bg-secondary.ms-2= "#{@group.user_count} / #{@group.member_limit}"
+          .card-body
+            .list-group.list-group-flush
+              -# Owner row
+              .list-group-item.d-flex.justify-content-between.align-items-center
+                .d-flex.align-items-center.gap-2
+                  %i.bi-person-circle.fs-5.text-primary
+                  %span= @group.owner.name
+                %span.badge.bg-amber Leader
+
+              -# Member rows
+              - @group.members.each do |member|
+                .list-group-item.d-flex.justify-content-between.align-items-center
+                  .d-flex.align-items-center.gap-2
+                    %i.bi-person.fs-5.text-muted
+                    %span= member.name
+                  - if is_leader
+                    = button_to remove_member_dashboard_customer_group_path(@group, user_id: member.id),
+                                method: :delete,
+                                class: 'btn btn-sm btn-outline-danger',
+                                data: { confirm: "Remove #{member.name} from the group?" } do
+                      %i.bi-x-lg
+
+        -# Invite Section (leader only)
+        - if is_leader
+          .card
+            .card-header
+              %h5.mb-0
+                %i.bi-link-45deg.me-2
+                Invite Members
+            .card-body
+              %p.text-muted Share this link to invite people to join your group.
+              = link_to invite_dashboard_customer_group_path(@group), class: 'btn btn-outline-amber' do
+                %i.bi-share.me-2
+                View Invite Link

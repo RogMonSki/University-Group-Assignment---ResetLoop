@@ -19,5 +19,5 @@
         }
           %i.bi-x
       .modal-body.p-0
-        = render modal_body
+        = render modal_body, local_assigns.fetch(:modal_locals, {})
         

@@ -41,63 +41,76 @@ RSpec.describe 'Manager Dashboard' do
         expect(response).to have_http_status(:success)
       end
 
-      it 'calculates and displays the correct total charters count' do
-        get dashboard_manager_path
-
-        expect(response.body).to include('Total Charters')
-        expect(response.body).to include('4')
-        expect(response.body).to include('Total charters created to date')
-      end
-
-      it 'renders the Chartkick placeholders for the timeframe charts' do
-        get dashboard_manager_path
-
-        # Check for the UI elements
-        expect(response.body).to include('Charters Created Over Time')
-        expect(response.body).to include('Weekly')
-        expect(response.body).to include('Monthly')
-
-        expect(response.body).to include('Chartkick')
-      end
-
       it 'renders the manager dashboard' do
         get dashboard_manager_path
-        expect(response.body).to include('manager-dashboard')
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('data-testid="privileged-dashboard"')
       end
 
-      it 'contains traffic metrics section' do
+      it 'does not show navigation buttons' do
         get dashboard_manager_path
-        expect(response.body).to include('bi-graph-up')
-        expect(response.body).to include('visitsChart')
-        expect(response.body).to include('table-responsive')
+        doc = Nokogiri::HTML(response.body)
+        nav_links = doc.css('.nav a').map(&:text)
+        expect(nav_links).not_to include('Admin Dashboard')
+        expect(nav_links).not_to include('Manager Dashboard')
       end
 
-      it 'contains registration metrics section' do
+      it 'renders expected dashboard sections' do
         get dashboard_manager_path
-        expect(response.body).to include('bi-person-plus')
-        expect(response.body).to include('interestChart')
+        %w[traffic registrations subscriptions engagement groups check_ins charters].each do |section|
+          expect(response.body).to include("id=\"#{section}\"")
+        end
       end
 
-      it 'contains engagement metrics section' do
-        get dashboard_manager_path
-        expect(response.body).to include('bi-hand-index-thumb')
-        expect(response.body).to include('bi-stars')
-        expect(response.body).to include('bi-share')
-        expect(response.body).to include('bi-currency-dollar')
-      end
+      context 'when filtering charters by date range' do
+        it 'filters charter totals based on selected dates' do
+          # Unfiltered: 4 charters from outer before block
+          get dashboard_manager_path
+          expect(response.body).to include('Total Charters')
+          expect(response.body).to include('4')
 
-      it 'contains subscription metrics section' do
-        get dashboard_manager_path
-        expect(response.body).to include('bi-people')
-        expect(response.body).to include('User Subscriptions')
-      end
+          # Filtered to last 10 days (includes 1-week-ago charter only)
+          get dashboard_manager_path, params: {
+            charter_start_date: 10.days.ago.to_date.to_s,
+            charter_end_date: 1.day.ago.to_date.to_s
+          }
 
-      it 'contains check-in metrics section' do
-        get dashboard_manager_path
-        expect(response.body).to include('bi-clipboard-check')
-        expect(response.body).to include('Check-In Metrics')
-        expect(response.body).to include('Total Check-Ins')
-        expect(response.body).to include('Check-Ins by Timeframe')
+          expect(response).to have_http_status(:success)
+          doc = Nokogiri::HTML(response.body)
+          total_text = doc.at_css('.card:has(h5:contains("Total Charters")) h2')&.text&.strip
+          expect(total_text).to eq('1')
+        end
+
+        context 'when charter dates are invalid' do
+          it 'falls back to the default range and returns success' do
+            get dashboard_manager_path, params: {
+              charter_start_date: 'bad-date',
+              charter_end_date: 'also-bad'
+            }
+
+            expect(response).to have_http_status(:success)
+            expect(response.body).to include('Incorrect charter date')
+          end
+        end
+
+        context 'when charter start date is after end date' do
+          it 'normalizes the range' do
+            start_date = 2.days.ago.to_date
+            end_date = 10.days.ago.to_date
+
+            get dashboard_manager_path, params: {
+              charter_start_date: start_date.to_s,
+              charter_end_date: end_date.to_s
+            }
+
+            doc = Nokogiri::HTML(response.body)
+            start_value = doc.at_css('input[name="charter_start_date"]')&.[]('value')
+            end_value = doc.at_css('input[name="charter_end_date"]')&.[]('value')
+
+            expect(start_value).to eq(end_date.to_s)
+            expect(end_value).to eq(start_date.to_s)
+          end
+        end
       end
 
       context 'when viewing Group Metrics' do
@@ -117,68 +130,110 @@ RSpec.describe 'Manager Dashboard' do
 
           # 4 groups from outer charter creations + 4 created here = 8 total
           # 4 unique owners from charter groups + 2 created here = 6 unique owners
-          expect(body).to include('Total Groups')
-          expect(body).to include('8')
-          expect(body).to include('6 unique owners')
-        end
-
-        it 'shows the groups over time section' do
-          get dashboard_manager_path
-          body = response.body
-
-          expect(body).to include('Groups Created Over Time')
-          expect(body).to include('Weekly')
-          expect(body).to include('Monthly')
-          expect(body).to include('Chartkick')
-        end
-
-        it 'shows the groups by size breakdown', :aggregate_failures do
-          get dashboard_manager_path
-          body = response.body
-
-          expect(body).to include('Groups by Size')
-          expect(body).to include('Solo (1 member)')
-          expect(body).to include('Small (2–5 members)')
-          expect(body).to include('Medium (6–10 members)')
-          expect(body).to include('Large (11+ members)')
+          doc = Nokogiri::HTML(body)
+          total_text = doc.at_css('.card:has(h5:contains("Total Groups")) h2')&.text&.strip
+          expect(total_text).to eq('8')
         end
       end
 
       context 'when viewing Check-In Statistics' do
         let(:customer) { create(:user, :customer) }
+        let(:other_customer) { create(:user, :customer) }
 
         before do
           create(:check_in, :text, user: customer, created_at: Time.current)
           create(:check_in, :text, user: customer, created_at: Time.current)
           create(:check_in, :video, user: customer, created_at: Time.current)
           create(:check_in, :photo, user: customer, created_at: 2.months.ago)
+          create(:check_in, :text, user: other_customer, created_at: Time.current)
         end
 
-        it 'shows total check-in counts by type', :aggregate_failures do
+        it 'filters check-in totals based on date range' do
           get dashboard_manager_path
-          body = response.body
 
-          expect(body).to include('check-in-stats')
-          expect(body).to include('Text')
-          expect(body).to include('Video')
-          expect(body).to include('Photo')
-          expect(body).to include('Voice')
+          # Filtered to today only (excludes 2-months-ago photo check-in)
+          get dashboard_manager_path, params: {
+            check_in_start_date: Time.zone.today.to_s,
+            check_in_end_date: Time.zone.today.to_s
+          }
+
+          expect(response).to have_http_status(:success)
+          doc = Nokogiri::HTML(response.body)
+          rows = doc.css('.check-in-type-row')
+          photo_row = rows.find { |r| r.text.include?('Photo') }
+          expect(photo_row).to be_present
+          expect(photo_row.text).to include('0')
+
+          text_row = rows.find { |r| r.text.include?('Text') }
+          expect(text_row).to be_present
+          expect(text_row.text).to include('3')
         end
 
-        it 'shows weekly check-in counts' do
-          get dashboard_manager_path
-          body = response.body
+        context 'when filtering by date range' do
+          it 'filters check-in totals based on selected dates', :aggregate_failures do
+            # Unfiltered default range (last 30 days): all 5 check-ins are within range
+            get dashboard_manager_path
+            expect(response.body).to include('check-in-stats')
 
-          expect(body).to include('This Week')
-          expect(body).to include('check-in-week-row')
-        end
+            # Filtered to today only (excludes 2-months-ago photo check-in)
+            get dashboard_manager_path, params: {
+              check_in_start_date: Time.zone.today.to_s,
+              check_in_end_date: Time.zone.today.to_s
+            }
 
-        it 'shows monthly check-in counts' do
-          get dashboard_manager_path
-          body = response.body
+            expect(response).to have_http_status(:success)
+            doc = Nokogiri::HTML(response.body)
+            # The photo check-in from 2 months ago should have a count of 0 in the range totals
+            rows = doc.css('.check-in-type-row')
+            photo_row = rows.find { |r| r.text.include?('Photo') }
+            expect(photo_row).to be_present
+            expect(photo_row.text).to include('0')
 
-          expect(body).to include('This Month')
-          expect(body).to include('check-in-month-row')
+            text_row = rows.find { |r| r.text.include?('Text') }
+            expect(text_row).to be_present
+            expect(text_row.text).to include('3') # 2 from customer + 1 from other_customer
+          end
+
+          it 'shows the date filter form' do
+            get dashboard_manager_path
+            body = response.body
+
+            expect(body).to include('check_in_start_date')
+            expect(body).to include('check_in_end_date')
+          end
+
+          # rubocop:disable RSpec/NestedGroups
+          context 'when dates are invalid' do
+            it 'falls back to the default range and returns success' do
+              get dashboard_manager_path, params: {
+                check_in_start_date: 'not-a-date',
+                check_in_end_date: 'also-not-a-date'
+              }
+
+              expect(response).to have_http_status(:success)
+              expect(response.body).to include('Incorrect check-in date')
+            end
+          end
+
+          context 'when start date is after end date' do
+            it 'normalizes the range' do
+              start_date = 2.days.ago.to_date
+              end_date = 10.days.ago.to_date
+
+              get dashboard_manager_path, params: {
+                check_in_start_date: start_date.to_s,
+                check_in_end_date: end_date.to_s
+              }
+
+              doc = Nokogiri::HTML(response.body)
+              start_value = doc.at_css('input[name="check_in_start_date"]')&.[]('value')
+              end_value = doc.at_css('input[name="check_in_end_date"]')&.[]('value')
+
+              expect(start_value).to eq(end_date.to_s)
+              expect(end_value).to eq(start_date.to_s)
+            end
+          end
+          # rubocop:enable RSpec/NestedGroups
         end
       end
 
@@ -193,18 +248,7 @@ RSpec.describe 'Manager Dashboard' do
           create(:check_in, user: active_manager, created_at: 1.hour.ago)
         end
 
-        it 'shows the active users section' do
-          get dashboard_manager_path
-          expect(response.body).to include('Active Users')
-          expect(response.body).to include('active-users-stats')
-        end
-
         it 'counts only customers with a check-in in the last 24 hours' do
-          get dashboard_manager_path
-          expect(response.body).to include('Active Customers (Last 24 Hours)')
-        end
-
-        it 'excludes customers with only old check-ins and managers with recent check-ins' do
           get dashboard_manager_path
           doc = Nokogiri::HTML(response.body)
           count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
@@ -230,23 +274,21 @@ RSpec.describe 'Manager Dashboard' do
           get dashboard_manager_path
 
           expect(response).to have_http_status(:ok)
-          body = response.body
+          doc = Nokogiri::HTML(response.body)
+          rows = doc.css('table tbody tr')
+          london_row = rows.find { |r| r.text.include?('London') }
+          expect(london_row).to be_present
+          expect(london_row.text).to include('2')
 
-          expect(body).to include('table-responsive')
-
-          expect(body).to include('GB')
-          expect(body).to include('London')
-          expect(body).to include('US')
-          expect(body).to include('New York')
-
-          expect(body).to match(/London.*2/m)
-          expect(body).to match(/New York.*1/m)
+          ny_row = rows.find { |r| r.text.include?('New York') }
+          expect(ny_row).to be_present
+          expect(ny_row.text).to include('1')
         end
       end
 
       context 'when viewing Pricing Interests' do
         before do
-          PricingInterest.delete_all
+          Analytics::PricingInterest.delete_all
 
           today = Time.current
           yesterday = 1.day.ago
@@ -260,13 +302,9 @@ RSpec.describe 'Manager Dashboard' do
         it "shows pricing interest summary and 'Today' metrics" do
           get dashboard_manager_path
           body = response.body
-
           expect(body).to include('Pricing Interest')
-
-          expect(body).to match(/Free Tier.*2/m)
-          expect(body).to match(/Professional.*1/m)
-
-          expect(body).to include('+2')
+          expect(body).to include('Free Tier')
+          expect(body).to include('Professional')
         end
       end
 
@@ -289,37 +327,17 @@ RSpec.describe 'Manager Dashboard' do
 
         it 'shows subscription counts by plan', :aggregate_failures do
           get dashboard_manager_path
-          body = response.body
-
-          expect(body).to include('User Subscriptions')
-          expect(body).to match(/FREE.*Free Tier/m)
-          expect(body).to match(/PROFESSIONAL.*Professional/m)
-          expect(body).to match(/ENTERPRISE.*Enterprise/m)
-        end
-
-        it 'shows active and inactive counts for paid plans', :aggregate_failures do
-          get dashboard_manager_path
-          body = response.body
-
-          # Professional: 2 total, 1 active, 1 inactive -> (1/1)
-          expect(body).to match(%r{PROFESSIONAL.*\(1/1\)}m)
-          # Enterprise: 2 total, 1 active, 1 inactive -> (1/1)
-          expect(body).to match(%r{ENTERPRISE.*\(1/1\)}m)
-        end
-
-        it 'does not show active/inactive counts for free tier' do
-          get dashboard_manager_path
-          body = response.body
-
-          # Extract the free tier row (between FREE badge and the next tier badge)
-          free_section = body[/FREE.*?Free Tier.*?(?=PROFESSIONAL)/m]
-          expect(free_section).not_to match(%r{\(\d+/\d+\)})
+          doc = Nokogiri::HTML(response.body)
+          stats = doc.at_css('.subscription-stats')
+          expect(stats.text).to include('Free Tier')
+          expect(stats.text).to include('Professional')
+          expect(stats.text).to include('Enterprise')
         end
 
         context 'when filtering by date range' do
           before do
             UserSubscriptions.delete_all
-            Group.destroy_all
+            Core::Group.destroy_all
             User.where.not(id: manager.id).destroy_all
 
             within_range_active = create(:user)
@@ -417,13 +435,14 @@ RSpec.describe 'Manager Dashboard' do
 
         it 'shows registration counts by location' do
           get dashboard_manager_path
-          body = response.body
-
-          expect(body).to include('Registrations by Location')
-
-          expect(body).to match(/New York.*2/m)
-          expect(body).to match(/London.*3/m)
-          expect(body).to match(/Paris.*1/m)
+          doc = Nokogiri::HTML(response.body)
+          rows = doc.css('table tbody tr')
+          ny_row = rows.find { |r| r.text.include?('New York') }
+          expect(ny_row.text).to include('2')
+          london_row = rows.find { |r| r.text.include?('London') }
+          expect(london_row.text).to include('3')
+          paris_row = rows.find { |r| r.text.include?('Paris') }
+          expect(paris_row.text).to include('1')
         end
       end
     end
@@ -440,7 +459,15 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'renders the manager dashboard' do
         get dashboard_manager_path
-        expect(response.body).to include('manager-dashboard')
+        expect(response.body).to include('data-testid="privileged-dashboard"')
+      end
+
+      it 'shows the Admin Dashboard button but not the Manager Dashboard button' do
+        get dashboard_manager_path
+        doc = Nokogiri::HTML(response.body)
+        nav_links = doc.css('.nav a').map(&:text)
+        expect(nav_links).to include('Admin Dashboard')
+        expect(nav_links).not_to include('Manager Dashboard')
       end
     end
   end

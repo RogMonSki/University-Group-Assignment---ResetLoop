@@ -9,9 +9,9 @@ RSpec.describe 'Interests' do
 
   describe 'GET /interests/new' do
     context 'when not logged in' do
-      it 'redirects to login' do
+      it 'returns a successful response' do
         get new_interests_path
-        expect(response).to redirect_to(new_user_session_path)
+        expect(response).to have_http_status(:success)
       end
     end
 
@@ -32,9 +32,16 @@ RSpec.describe 'Interests' do
 
   describe 'POST /interests' do
     context 'when not logged in' do
-      it 'redirects to login' do
+      it 'creates a new interest record' do
+        expect do
+          post interests_path, params: { interest: { email: 'test@example.com' } }
+        end.to change(Content::Interest, :count).by(1)
+      end
+
+      it 'redirects to root path with success notice' do
         post interests_path, params: { interest: { email: 'test@example.com' } }
-        expect(response).to redirect_to(new_user_session_path)
+        expect(response).to redirect_to(root_path)
+        expect(flash[:notice]).to eq('Successfully registered interest. Thank you!')
       end
     end
 
@@ -56,30 +63,30 @@ RSpec.describe 'Interests' do
         it 'creates a new interest record' do
           expect do
             post interests_path, params: valid_params
-          end.to change(Interest, :count).by(1)
+          end.to change(Content::Interest, :count).by(1)
         end
 
-        it 'redirects to dashboard with success notice' do
+        it 'redirects to root path with success notice' do
           post interests_path, params: valid_params
-          expect(response).to redirect_to(dashboard_path)
+          expect(response).to redirect_to(root_path)
         end
 
         it 'saves the interest details' do
           post interests_path, params: valid_params
-          interest = Interest.last
+          interest = Content::Interest.last
           expect(interest.email).to eq('test@example.com')
           expect(interest.username).to eq('testuser')
         end
 
         it 'stores the IP address' do
           post interests_path, params: valid_params
-          expect(Interest.last.ip_address).to be_present
+          expect(Content::Interest.last.ip_address).to be_present
         end
       end
 
       context 'when save fails' do
         it 'redirects to new_interests_path with alert' do
-          allow_any_instance_of(Interest).to receive(:save).and_return(false)
+          allow_any_instance_of(Content::Interest).to receive(:save).and_return(false)
 
           post interests_path, params: { interest: { email: 'test@example.com' } }
           expect(response).to redirect_to(new_interests_path)

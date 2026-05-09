@@ -8,7 +8,7 @@ RSpec.describe 'Customer Dashboard' do
   # request specs (spec/requests/dashboard/customer_spec.rb).
   # These tests verify the dashboard structure when accessed directly.
 
-  describe 'dashboard content', :js do
+  describe 'dashboard UI behavior', :js do
     let(:customer) { create(:user, :customer) }
 
     before do
@@ -16,32 +16,48 @@ RSpec.describe 'Customer Dashboard' do
       visit dashboard_customer_path
     end
 
-    it 'renders the customer dashboard wrapper' do
-      expect(page).to have_css('.customer-dashboard')
+    it 'renders the customer dashboard' do
+      expect(page).to have_css('[data-testid="customer-dashboard"]')
     end
 
-    it 'displays a page heading' do
-      within('.customer-dashboard') do
-        expect(page).to have_css('h3')
+    it 'displays the check in button' do
+      expect(page).to have_css('[data-testid="check-in-btn"]')
+    end
+
+    it 'displays the account settings link' do
+      expect(page).to have_css('[data-testid="account-settings-link"]')
+    end
+
+    context 'when user has no solo charter' do
+      it 'shows the Create Charter link' do
+        expect(page).to have_css('[data-testid="create-charter-link"]')
+      end
+
+      it 'shows the Create Group link' do
+        expect(page).to have_css('[data-testid="create-group-link"]')
       end
     end
 
-    it 'displays a descriptive subtitle' do
-      within('.customer-dashboard') do
-        expect(page).to have_css('.text-muted')
+    context 'when user has a solo charter' do
+      before do
+        create(:charter, :solo, user: customer)
+        visit dashboard_customer_path
+      end
+
+      it 'does not show the Create Charter link' do
+        expect(page).not_to have_css('[data-testid="create-charter-link"]')
       end
     end
 
-    it 'displays a welcome card' do
-      within('.customer-dashboard') do
-        expect(page).to have_css('.card')
-        expect(page).to have_css('h3')
+    context 'when user belongs to a group' do
+      before do
+        create(:group, owner: customer)
+        visit dashboard_customer_path
       end
-    end
 
-    it 'displays an informational alert about upcoming features' do
-      within('.customer-dashboard') do
-        expect(page).to have_css('.alert.alert-info')
+      it 'shows My Groups instead of Create Group' do
+        expect(page).to have_css('[data-testid="my-groups-link"]')
+        expect(page).not_to have_css('[data-testid="create-group-link"]')
       end
     end
   end

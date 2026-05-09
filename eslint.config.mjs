@@ -8,5 +8,5 @@ export default defineConfig([
      files: ["app/packs/**/*.js"],
      plugins: { js }, 
      extends: ["js/recommended"], 
-     languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+      languageOptions: { globals: { ...globals.browser, ...globals.node, Turbo: "readonly" } } },
 ]);

@@ -15,7 +15,7 @@
         Clicks on pricing table Call-to-Action buttons.
 
     .pricing-stats.mt-3
-      - PricingInterest::PLANS.each do |plan|
+      - Analytics::PricingInterest::PLANS.each do |plan|
         - count = counts[plan] || 0
         - badge_class = badge_classes[plan] || 'bg-light text-dark'
         - label = plan_labels[plan] || plan.titleize

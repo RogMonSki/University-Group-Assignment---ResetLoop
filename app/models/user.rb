@@ -6,6 +6,8 @@
 #
 #  id                     :bigint           not null, primary key
 #  banned                 :boolean
+#  charter_reminder_days  :text
+#  charter_reminder_time  :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  current_sign_in_at     :datetime
 #  current_sign_in_ip     :string
 #  email                  :string           default(""), not null
@@ -17,8 +19,6 @@
 #  name                   :string
 #  remember_created_at    :datetime
 #  reminder_days          :text
-#  reminder_enabled       :boolean          default(FALSE)
-#  reminder_frequency     :string
 #  reminder_time          :time             default(2000-01-01 09:00:00.000000000 GMT +00:00)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -50,6 +50,7 @@ class User < ApplicationRecord
          :trackable, :lockable
 
   serialize :reminder_days, coder: JSON
+  serialize :charter_reminder_days, coder: JSON
 
   belongs_to :ahoy_visit,
              class_name: 'Ahoy::Visit',
@@ -59,16 +60,16 @@ class User < ApplicationRecord
            class_name: 'Ahoy::Event',
            dependent: :nullify
 
-  has_many :owned_groups, class_name: 'Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
+  has_many :owned_groups, class_name: 'Core::Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
   has_one :solo_charter, -> { where(solo: true) },
           class_name: 'Charter',
           foreign_key: 'user_id',
           dependent: :destroy,
           inverse_of: :user
-  has_many :group_memberships, dependent: :destroy
+  has_many :group_memberships, class_name: 'Core::GroupMembership', dependent: :destroy
   has_many :joined_groups, through: :group_memberships, source: :group
 
-  has_many :reviews, dependent: :destroy
+  has_many :reviews, class_name: 'Content::Review', dependent: :destroy
   has_many :check_ins, dependent: :destroy
   has_one :user_subscriptions, dependent: :destroy
   after_create :create_default_subscription
@@ -82,10 +83,23 @@ class User < ApplicationRecord
       .distinct
   }
 
-  validates :reminder_time, presence: true, if: :reminder_enabled?
+  validates :reminder_time, presence: true, if: -> { reminder_days.present? }
+  validates :charter_reminder_time, presence: true, if: -> { charter_reminder_days.present? }
 
   def reminder_status
-    reminder_enabled ? "On (at #{reminder_time.strftime('%H:%M')})" : 'Off'
+    if reminder_days.present?
+      "On (at #{reminder_time.strftime('%H:%M')})"
+    else
+      'Off'
+    end
+  end
+
+  def charter_reminder_status
+    if charter_reminder_days.present?
+      "On (at #{charter_reminder_time.strftime('%H:%M')})"
+    else
+      'Off'
+    end
   end
 
   def privileged?
@@ -112,10 +126,13 @@ class User < ApplicationRecord
   end
 
   def purge_expired_check_ins
-    # return unless user_subscriptions&.retention_days
-    days_to_keep = user_subscriptions&.retention_days || 30
-    # check_ins.where(created_at: ...user_subscriptions.retention_days.days.ago).destroy_all
-    check_ins.where(created_at: ...days_to_keep.days.ago).destroy_all
+    days_to_keep = UserSubscriptions::MAX_RETENTION_DAYS
+    check_ins.where(created_at: ..days_to_keep.days.ago).destroy_all
+  end
+
+  def visible_check_ins
+    retention = user_subscriptions&.retention_days || 7
+    check_ins.where(created_at: retention.days.ago..)
   end
 
   def active_for_authentication?

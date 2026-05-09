@@ -45,7 +45,7 @@ $orange-600: #ea580c;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: white;
+  background-color: $off-white;
   color: $amber-700;
   border: 1px solid $gray-200;
   padding: 0.75rem 1.5rem;
@@ -61,7 +61,7 @@ $orange-600: #ea580c;
 }
 
 .testimonial-modal {
-  background: linear-gradient(to bottom, $gray-50, white);
+  background: linear-gradient(to bottom, $gray-50, $off-white);
 
   // custom scroll bar
   .scrollable-review-sidebar {
@@ -236,7 +236,7 @@ $orange-600: #ea580c;
 .landing-page {
   // Hero Section
   .hero-section {
-    background: linear-gradient(to bottom, $amber-50, $orange-50, white);
+    background: linear-gradient(to bottom, $amber-50, $orange-50, $off-white);
     padding: 5rem 0;
 
     @media (max-width: 768px) {
@@ -300,7 +300,7 @@ $orange-600: #ea580c;
   // Features Section
   .features-section {
     padding: 5rem 0;
-    background-color: white;
+    background-color: $off-white;
 
     .section-badge {
       display: inline-flex;
@@ -336,7 +336,7 @@ $orange-600: #ea580c;
   }
 
   .feature-card {
-    background-color: white;
+    background-color: $off-white;
     border: 1px solid $gray-200;
     border-radius: 1rem;
     padding: 1.5rem;
@@ -436,7 +436,7 @@ $orange-600: #ea580c;
   // Testimonials Section
   .testimonials-section {
     padding: 5rem 0;
-    background: linear-gradient(to bottom, $gray-50, white);
+    background: linear-gradient(to bottom, $gray-50, $off-white);
 
     .section-title {
       font-size: 2.25rem;
@@ -459,7 +459,7 @@ $orange-600: #ea580c;
   }
 
   .testimonial-card {
-    background-color: white;
+    background-color: $off-white;
     border: 1px solid $gray-200;
     border-radius: 1rem;
     padding: 1.5rem;
@@ -529,7 +529,7 @@ $orange-600: #ea580c;
   // FAQ Section
   .faq-section {
     padding: 5rem 0;
-    background-color: white;
+    background-color: $off-white;
 
     .section-badge {
       display: inline-flex;
@@ -636,7 +636,7 @@ $orange-600: #ea580c;
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background-color: white;
+      background-color: $off-white;
       color: $amber-700;
       padding: 0.875rem 2rem;
       border-radius: 0.5rem;
@@ -656,7 +656,7 @@ $orange-600: #ea580c;
   // Pricing Section
   .pricing-section {
     padding: 5rem 0;
-    background: linear-gradient(to bottom, $amber-50, white);
+    background: linear-gradient(to bottom, $amber-50, $off-white);
 
     .section-badge {
       display: inline-flex;
@@ -692,7 +692,7 @@ $orange-600: #ea580c;
   }
 
   .pricing-card {
-    background-color: white;
+    background-color: $off-white;
     border: 1px solid $gray-200;
     border-radius: 1.5rem;
     padding: 2rem;
@@ -782,7 +782,7 @@ $orange-600: #ea580c;
 // 2. NAVBAR STYLES (Moved outside)
 // =========================================
 .landing-navbar {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba($off-white, 0.95);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid $gray-200;
   padding: 1rem 0;

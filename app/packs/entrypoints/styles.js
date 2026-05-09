@@ -5,3 +5,4 @@ import '../styles/twitter_bootstrap';
 import '../styles/layout';
 import '../styles/landing';
 import '../styles/check_in';
+import '../styles/dashboard';

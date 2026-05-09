@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.feature 'Managing FAQs', :js do
+RSpec.feature 'Managing FAQs' do
   let(:admin) { create(:user, :admin) }
 
   before do
@@ -14,6 +14,7 @@ RSpec.feature 'Managing FAQs', :js do
     faq = create(:faq, question: 'How do I get started?', visible: false)
 
     visit dashboard_admin_path
+    find('summary', text: 'Content').click
 
     within("#faq_#{faq.id}") do
       expect(page).to have_content('How do I get started?')
@@ -22,6 +23,7 @@ RSpec.feature 'Managing FAQs', :js do
 
     expect(page).to have_css('.alert')
 
+    find('summary', text: 'Content').click
     click_on 'Published'
     expect(page).to have_content('How do I get started?')
   end
@@ -30,6 +32,7 @@ RSpec.feature 'Managing FAQs', :js do
     faq = create(:faq, question: 'What is ResetLoop?', answer: '', visible: false)
 
     visit dashboard_admin_path
+    find('summary', text: 'Content').click
 
     within("#faq_#{faq.id}") do
       fill_in 'Answer', with: 'ResetLoop is a habit tracking app.'
@@ -46,7 +49,7 @@ RSpec.feature 'Managing FAQs', :js do
     faq = create(:faq, question: 'Is this free?', visible: true)
 
     visit dashboard_admin_path
-
+    find('summary', text: 'Content').click
     click_on 'Published'
 
     within("#faq_#{faq.id}") do
@@ -59,7 +62,7 @@ RSpec.feature 'Managing FAQs', :js do
   end
 end
 
-RSpec.feature 'Public FAQ Submission', :js do
+RSpec.feature 'Public FAQ Submission' do
   scenario 'User submits a question' do
     visit root_path
 
@@ -69,7 +72,7 @@ RSpec.feature 'Public FAQ Submission', :js do
 
     expect(page).to have_css('.alert')
 
-    faq = Faq.last
+    faq = Content::Faq.last
     expect(faq.email).to eq('user@example.com')
     expect(faq.question).to eq('How does the reset mechanic work?')
     expect(faq.visible).to be(false)

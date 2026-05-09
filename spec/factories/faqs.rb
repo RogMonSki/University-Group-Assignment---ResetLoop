@@ -12,11 +12,15 @@
 #  visible  :boolean          default(TRUE)
 #
 FactoryBot.define do
-  factory :faq do
-    email { 'test@example.com' }
-    question { 'Sample question?' }
+  factory :faq, class: 'Content::Faq' do
+    sequence(:email) { |n| "user#{n}@example.com" }
+    sequence(:question) { |n| "Sample question #{n}?" }
     answer { '' }
     visible { false }
     clicks { 0 }
+
+    trait :published do
+      visible { true }
+    end
   end
 end

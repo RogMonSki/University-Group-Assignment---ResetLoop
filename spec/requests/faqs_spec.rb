@@ -6,9 +6,23 @@ RSpec.describe 'Faqs' do
   include Devise::Test::IntegrationHelpers
 
   describe 'GET /faqs' do
-    it 'returns a not acceptable response (no standalone view template)' do
+    it 'returns a not acceptable response for HTML format' do
       get faqs_path
       expect(response).to have_http_status(:not_acceptable)
+    end
+
+    it 'responds to turbo_stream format with pagination' do
+      create_list(:faq, 7, :published)
+
+      get faqs_path, headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'loads FAQs with pagination offset' do
+      create_list(:faq, 7, :published)
+
+      get faqs_path, params: { offset: 5 }, headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+      expect(response).to have_http_status(:success)
     end
   end
 
@@ -26,12 +40,12 @@ RSpec.describe 'Faqs' do
       it 'creates a new FAQ' do
         expect do
           post faqs_path, params: valid_params
-        end.to change(Faq, :count).by(1)
+        end.to change(Content::Faq, :count).by(1)
       end
 
       it 'sets the FAQ as not visible by default' do
         post faqs_path, params: valid_params
-        expect(Faq.last.visible).to be false
+        expect(Content::Faq.last.visible).to be false
       end
 
       it 'redirects to root path with a success notice' do
@@ -42,7 +56,7 @@ RSpec.describe 'Faqs' do
 
       it 'saves the email and question correctly' do
         post faqs_path, params: valid_params
-        faq = Faq.last
+        faq = Content::Faq.last
         expect(faq.email).to eq('user@example.com')
         expect(faq.question).to eq('How does this work?')
       end
@@ -54,7 +68,7 @@ RSpec.describe 'Faqs' do
           post faqs_path, params: { faq: { email: 'user@example.com', question: '' } }
         rescue ActionView::MissingTemplate
           # render :new raises MissingTemplate since FAQ form is embedded in home page
-        end.not_to change(Faq, :count)
+        end.not_to change(Content::Faq, :count)
       end
 
       it 'does not create a FAQ without an email' do
@@ -62,7 +76,7 @@ RSpec.describe 'Faqs' do
           post faqs_path, params: { faq: { email: '', question: 'Some question?' } }
         rescue ActionView::MissingTemplate
           # render :new raises MissingTemplate since FAQ form is embedded in home page
-        end.not_to change(Faq, :count)
+        end.not_to change(Content::Faq, :count)
       end
 
       it 'raises MissingTemplate when rendering new on failure' do
@@ -158,7 +172,7 @@ RSpec.describe 'Faqs' do
 
       context 'with invalid parameters' do
         it 'redirects to admin dashboard with error alert' do
-          allow_any_instance_of(Faq).to receive(:update).and_return(false)
+          allow_any_instance_of(Content::Faq).to receive(:update).and_return(false)
           patch faq_path(faq), params: { faq: { question: '' } }
           expect(response).to redirect_to(dashboard_admin_path)
           expect(flash[:alert]).to be_present
@@ -262,7 +276,7 @@ RSpec.describe 'Faqs' do
       it 'does not delete the FAQ' do
         expect do
           delete faq_path(faq)
-        end.not_to change(Faq, :count)
+        end.not_to change(Content::Faq, :count)
       end
     end
 
@@ -278,13 +292,13 @@ RSpec.describe 'Faqs' do
 
       it 'sets an access denied alert' do
         delete faq_path(faq)
-        expect(flash[:alert]).to eq('Access denied.')
+        expect(flash[:alert]).to eq('You are not authorized to access this page.')
       end
 
       it 'does not delete the FAQ' do
         expect do
           delete faq_path(faq)
-        end.not_to change(Faq, :count)
+        end.not_to change(Content::Faq, :count)
       end
     end
 
@@ -300,13 +314,13 @@ RSpec.describe 'Faqs' do
 
       it 'sets an access denied alert' do
         delete faq_path(faq)
-        expect(flash[:alert]).to eq('Access denied.')
+        expect(flash[:alert]).to eq('You are not authorized to access this page.')
       end
 
       it 'does not delete the FAQ' do
         expect do
           delete faq_path(faq)
-        end.not_to change(Faq, :count)
+        end.not_to change(Content::Faq, :count)
       end
     end
 
@@ -318,7 +332,7 @@ RSpec.describe 'Faqs' do
       it 'deletes the FAQ' do
         expect do
           delete faq_path(faq)
-        end.to change(Faq, :count).by(-1)
+        end.to change(Content::Faq, :count).by(-1)
       end
 
       it 'redirects to admin dashboard with success notice' do

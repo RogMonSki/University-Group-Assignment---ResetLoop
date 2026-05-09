@@ -48,32 +48,22 @@ RSpec.describe 'Admin Dashboard' do
 
       it 'renders the admin dashboard' do
         get dashboard_admin_path
-        expect(response.body).to include('admin-dashboard')
+        expect(response.body).to include('data-testid="privileged-dashboard"')
       end
 
-      it 'contains the users section' do
+      it 'contains expected sections' do
         get dashboard_admin_path
-        expect(response.body).to include('bi-people-fill')
+        %w[users content registrations groups].each do |section|
+          expect(response.body).to include("id=\"#{section}\"")
+        end
       end
 
-      it 'contains the registrations section' do
+      it 'shows the Manager Dashboard button but not the Admin Dashboard button' do
         get dashboard_admin_path
-        expect(response.body).to include('bi-person-plus-fill')
-      end
-
-      it 'contains the questions section' do
-        get dashboard_admin_path
-        expect(response.body).to include('bi-question-circle-fill')
-      end
-
-      it 'contains the reviews section' do
-        get dashboard_admin_path
-        expect(response.body).to include('bi-chat-square-text')
-      end
-
-      it 'contains the check-ins section' do
-        get dashboard_admin_path
-        expect(response.body).to include('bi-journal-check')
+        doc = Nokogiri::HTML(response.body)
+        nav_links = doc.css('.nav a').map(&:text)
+        expect(nav_links).to include('Manager Dashboard')
+        expect(nav_links).not_to include('Admin Dashboard')
       end
 
       it 'shows check-ins for today by default' do
@@ -113,18 +103,15 @@ RSpec.describe 'Admin Dashboard' do
         expect(response.body).not_to include('Fitness Fanatics')
       end
 
-      it 'contains the groups section' do
-        get dashboard_admin_path
-        expect(response.body).to include('Groups')
-      end
-
       it 'loads and displays groups' do
         create(:group, name: 'Admin Test Group', owner: customer)
 
         get dashboard_admin_path
 
         expect(response).to be_successful
-        expect(response.body).to include('Admin Test Group')
+        doc = Nokogiri::HTML(response.body)
+        group_names = doc.css('table tbody tr td:first-child').map(&:text)
+        expect(group_names).to include('Admin Test Group')
       end
 
       it 'does not show deleted groups' do
@@ -133,27 +120,16 @@ RSpec.describe 'Admin Dashboard' do
 
         get dashboard_admin_path
 
-        expect(response.body).not_to include('Deleted Group')
-      end
-
-      it 'renders the group members modal markup' do
-        get dashboard_admin_path
-        expect(response.body).to include('group-members-modal')
-      end
-
-      it 'renders View Members buttons for groups' do
-        create(:group, name: 'Test Group', owner: customer)
-
-        get dashboard_admin_path
-
-        expect(response.body).to include('View Members')
+        doc = Nokogiri::HTML(response.body)
+        group_names = doc.css('table tbody tr td:first-child').map(&:text)
+        expect(group_names).not_to include('Deleted Group')
       end
     end
   end
 
   describe 'GET /dashboard/admin/journey/:id' do
     let(:admin) { create(:user, :admin) }
-    let!(:interest) { Interest.create!(email: 'test@example.com', ip_address: '192.168.1.1') }
+    let!(:interest) { create(:interest, email: 'test@example.com', ip_address: '192.168.1.1') }
 
     context 'when not logged in' do
       it 'redirects to login page' do
@@ -171,7 +147,7 @@ RSpec.describe 'Admin Dashboard' do
       end
 
       it 'shows page visits for the interest IP' do
-        PageVisit.create!(ip_address: interest.ip_address, page_url: '/')
+        create(:page_visit, ip_address: interest.ip_address, page_url: '/')
         get journey_dashboard_admin_path(id: interest.id)
         expect(response).to have_http_status(:success)
       end

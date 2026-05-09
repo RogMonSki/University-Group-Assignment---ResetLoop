@@ -1,49 +1,93 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  resource :interests, only: %i[new create]
-
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   devise_for :users, controllers: {
-    registrations: 'registrations'
+    registrations: 'auth/registrations'
   }
+
+  # Public-facing routes
+  root 'public/pages#home'
+  get 'dashboard', to: 'public/pages#dashboard', as: :dashboard
+
+  resources :reviews, only: %i[index create], controller: 'public/reviews' do
+    member do
+      patch :increment_views
+      patch :toggle_visibility
+      patch :update_priority
+    end
+  end
+
+  get '/landing', to: 'public/landing_pages#show', as: :landing
+
+  resources :faqs, only: %i[index new create edit update destroy], controller: 'public/faqs' do
+    member do
+      post :increment_click
+      patch :toggle_visibility
+    end
+  end
+
+  resource :interests, only: %i[new create], controller: 'public/interests'
+
+  # Analytics routes
+  resources :feature_events, only: [:create], controller: 'analytics/feature_events'
+  resource :share, only: [:create], controller: 'analytics/feature_events'
+  post 'pricing_interest/:plan',
+       to: 'analytics/pricing_interests#track',
+       as: :pricing_interest
+
   # Dashboards
   namespace :dashboard do
-    resource :admin, only: [:show], controller: 'admin' do
-      get 'journey/:id', to: 'admin#journey', as: :journey
+    resource :admin, only: [:show], controller: 'admin/admin' do
+      get 'journey/:id', to: 'admin/admin#journey', as: :journey
+      get :export_registrations, defaults: { format: :csv }
     end
-    resource :manager, only: [:show], controller: 'manager'
-    resource :customer, only: [:show], controller: 'customer' do
-      patch :update_reminders
+
+    namespace :admin do
+      resources :users, only: %i[new create edit update destroy] do
+        member do
+          patch :ban
+        end
+      end
+    end
+
+    resource :manager, only: [:show], controller: 'manager/manager'
+
+    resource :customer, only: [:show], controller: 'customer/customer' do
       get :plans
       get :checkout
-      get :cancel, to: 'customer#cancel'
+      delete :cancel, to: 'customer/customer#cancel'
       post :checkout
-      delete :dismiss_deletions
-    end
-    resources :charters, only: %i[new create show edit update] do
-      resources :goals, only: [:update], module: :charters
     end
 
-    resources :groups, only: %i[new create show index destroy] do
-      member do
-        get :invite
-        patch :regenerate_invite
-        delete :remove_member
-        post :warn_member
+    namespace :customer do
+      resources :charters, only: %i[new create show edit update destroy] do
+        resources :goals, only: [:update], module: :charters
       end
-      collection do
-        get 'join/:token', to: 'groups#join', as: :join
+
+      resources :groups, only: %i[new create show index destroy] do
+        member do
+          get :invite
+          patch :regenerate_invite
+          delete :remove_member
+          post :warn_member
+        end
+        collection do
+          get 'join/:token', to: 'groups#join', as: :join
+        end
+        resource :charter, only: %i[new create show edit update],
+                           module: :groups, as: :group_charter
       end
-      resource :charter, only: %i[new create show edit update],
-                         module: :groups, as: :group_charter
+
+      resources :check_ins, only: %i[create index] do
+        member do
+          patch :flag
+        end
+      end
     end
 
-    resources :check_ins, only: [:create] do
-      member do
-        patch :flag
-      end
-    end
+    resource :billing, only: [:show], controller: 'billing'
+
     resource :account, only: %i[show edit], controller: 'account' do
       get :edit_name
       get :edit_email
@@ -54,46 +98,5 @@ Rails.application.routes.draw do
       get :edit_reminders
       patch :update_reminders
     end
-
-    resources :users, only: %i[new create edit update destroy] do
-      member do
-        patch :ban
-      end
-    end
   end
-
-  # /dashboard redirects to /dashboard/customer
-  # get 'dashboard', to: redirect('/dashboard/customer')
-  get 'dashboard', to: 'pages#dashboard', as: :dashboard
-
-  # Defines the root path route ("/")
-  root 'pages#home'
-
-  # define review controller
-  resources :reviews, only: %i[index create] do
-    member do # only members increment views and create requests
-      patch :increment_views
-
-      # admin authentication happens in the controller itself
-      patch :toggle_visibility
-      patch :update_priority
-    end
-  end
-
-  get '/landing', to: 'landing_pages#show', as: :landing
-
-  resources :faqs, only: %i[index new create edit update destroy] do
-    member do
-      post :increment_click
-      patch :toggle_visibility
-    end
-  end
-
-  resources :feature_events, only: [:create]
-
-  resource :share, only: [:create], controller: 'feature_events'
-
-  post 'pricing_interest/:plan',
-       to: 'pricing_interests#track',
-       as: :pricing_interest
 end

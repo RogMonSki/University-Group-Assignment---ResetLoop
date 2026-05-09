@@ -4,7 +4,7 @@
       %i.bi-person-plus-fill.me-2
       Registrations
     %span.badge.bg-info
-      = @interests.count
+      = @interests.total_entries
       New
 
   .card-body
@@ -34,7 +34,8 @@
         %small.text-muted
           Interest will be listed here
 
-  .card-footer.bg-transparent
-    %button.btn.btn-secondary.btn-sm{ disabled: true }
+  .card-footer.bg-transparent.d-flex.justify-content-between.align-items-center
+    = link_to export_registrations_dashboard_admin_path(format: :csv), class: 'btn btn-secondary btn-sm' do
       %i.bi-download.me-1
       Export Registrations
+    = will_paginate @interests, renderer: BootstrapPaginationRenderer, param_name: :page

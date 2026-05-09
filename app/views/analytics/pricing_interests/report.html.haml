@@ -1,0 +1,30 @@
+!!!
+%h1 Pricing Interest Report
+
+%h2 Total clicks per plan
+%table.table
+  %thead
+    %tr
+      %th Plan
+      %th Clicks
+  %tbody
+    - Analytics::PricingInterest::PLANS.each do |plan|
+      %tr
+        %td= plan.titleize
+        %td= @counts[plan] || 0
+
+%hr/
+
+%h2 Clicks per plan per day
+%table.table
+  %thead
+    %tr
+      %th Date
+      %th Plan
+      %th Clicks
+  %tbody
+    - @daily_counts.each do |(plan, date), count|
+      %tr
+        %td= date
+        %td= plan.titleize
+        %td= count

@@ -1,0 +1,97 @@
+# frozen_string_literal: true
+
+module Dashboard
+  module Customer
+    # Handles the customer dashboard view.
+    class CustomerController < ApplicationController
+      def self.local_prefixes
+        super + ['dashboard/customer']
+      end
+
+      before_action :authenticate_user!
+      before_action :purge_expired_check_ins!, only: :show
+
+      def show
+        authorize! :show, :customer_dashboard
+        load_dashboard_data
+      end
+
+      def dismiss_deletions
+        current_user.check_ins.where(flagged_for_deletion: true).destroy_all
+        redirect_to dashboard_customer_path
+      end
+
+      def plans
+        authorize! :show, :plans
+      end
+
+      def checkout
+        authorize! :show, :checkout
+
+        plan = params[:plan].to_s
+        return unless request.post?
+
+        return redirect_to(plans_dashboard_customer_path, alert: 'Invalid plan selected.') unless allowed_plan?(plan)
+
+        # do some verification here to confirm the user has paid
+        # this would be done through a third party payment gateway - stripe
+
+        update_subscription!(plan, true)
+        redirect_to(dashboard_customer_path, notice: 'Plan updated successfully.')
+      end
+
+      def cancel
+        authorize! :show, :cancel
+        return unless cancellation_allowed?
+
+        # make API call to payment gateway to cancel the subscription - this would be done through the stripe API
+        update_subscription!('free', false)
+        redirect_to(dashboard_customer_path, notice: 'Plan cancelled successfully.')
+      end
+
+      private
+
+      def load_dashboard_data
+        @solo_charter = current_user.solo_charter
+        @user_groups = current_user.all_groups
+        @check_ins = current_user.visible_check_ins
+                                 .where(flagged_for_deletion: false)
+                                 .order(created_at: :desc)
+                                 .limit(20)
+        @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
+        @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+      end
+
+      def purge_expired_check_ins!
+        current_user.purge_expired_check_ins
+      end
+
+      def cancellation_allowed?
+        if current_user.user_subscriptions.blank?
+          redirect_to(dashboard_customer_path, alert: 'No active subscription found.')
+          return false
+        end
+
+        if current_user.user_subscriptions.free?
+          redirect_to(dashboard_customer_path, alert: 'The free plan cannot be cancelled.')
+          return false
+        end
+
+        true
+      end
+
+      def allowed_plan?(plan)
+        %w[free professional enterprise].include?(plan)
+      end
+
+      def update_subscription!(plan, active)
+        current_user.user_subscriptions.update!(
+          plan_name: plan,
+          active: active,
+          started_at: Time.current,
+          expires_at: plan == 'free' ? 1.year.from_now : 1.month.from_now
+        )
+      end
+    end
+  end
+end
