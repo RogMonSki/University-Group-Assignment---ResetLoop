@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe CharterMailer, type: :mailer do
+RSpec.describe CharterMailer do
   describe '#deletion_notice' do
     let(:customer) { create(:user, :customer) }
     let(:charter_name) { "#{customer.name} Charter" }
@@ -20,6 +20,5 @@ RSpec.describe CharterMailer, type: :mailer do
 
       expect(body).to include(charter_name)
     end
-
   end
 end

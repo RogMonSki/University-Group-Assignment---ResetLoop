@@ -274,7 +274,7 @@ RSpec.describe User do
     end
 
     it 'returns formatted time when reminder_days are present' do
-      user = build(:user, reminder_days: ['Monday', 'Wednesday'], reminder_time: '2000-01-01 14:30:00')
+      user = build(:user, reminder_days: %w[Monday Wednesday], reminder_time: '2000-01-01 14:30:00')
       expect(user.reminder_status).to eq('On (at 14:30)')
     end
   end
@@ -286,7 +286,7 @@ RSpec.describe User do
     end
 
     it 'returns formatted time when charter_reminder_days are present' do
-      user = build(:user, charter_reminder_days: ['Tuesday', 'Thursday'], charter_reminder_time: '2000-01-01 10:00:00')
+      user = build(:user, charter_reminder_days: %w[Tuesday Thursday], charter_reminder_time: '2000-01-01 10:00:00')
       expect(user.charter_reminder_status).to eq('On (at 10:00)')
     end
   end

@@ -32,6 +32,7 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
       expect(page).to have_content('0/4 goals completed')
     end
 
+    # rubocop:disable RSpec/MultipleExpectations
     it 'updates progress text and percentage correctly for multiple goals' do
       first('.goal-item').click_button
       expect(page).to have_content('1/4 goals completed')
@@ -45,13 +46,14 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
       expect(page).to have_content('3/4 goals completed')
       expect(page).to have_css(".progress-bar[aria-valuenow='75']")
     end
+    # rubocop:enable RSpec/MultipleExpectations
   end
 
   describe 'group charter show page' do
     let(:group) { create(:group) }
-    let!(:charter) { create(:charter, :with_goals, group: group, goals_count: 2) }
 
     before do
+      create(:charter, :with_goals, group: group, goals_count: 2)
       group.members << customer
       visit dashboard_customer_group_group_charter_path(group)
     end
@@ -68,9 +70,9 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
 
   describe 'group show page' do
     let(:group) { create(:group) }
-    let!(:charter) { create(:charter, :with_goals, group: group, goals_count: 3) }
 
     before do
+      create(:charter, :with_goals, group: group, goals_count: 3)
       group.members << customer
       visit dashboard_customer_group_path(group)
     end

@@ -19,6 +19,10 @@ module Auth
       end
     end
 
+    def update
+      super
+    end
+
     protected
 
     def configure_sign_up_params

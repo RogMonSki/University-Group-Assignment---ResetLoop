@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class AddCharterRemindersRemoveFrequencyAndEnabled < ActiveRecord::Migration[8.0]
   def change
     add_column :users, :charter_reminder_days, :text

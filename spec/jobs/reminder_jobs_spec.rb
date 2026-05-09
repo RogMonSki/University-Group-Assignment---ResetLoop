@@ -13,7 +13,7 @@ RSpec.describe ScheduleDailyRemindersJob do
     create(:user, reminder_days: nil, charter_reminder_days: nil)
   end
   let!(:user_with_wrong_day) do
-    create(:user, reminder_days: [(Time.current + 1.day).strftime('%A')], reminder_time: '09:00')
+    create(:user, reminder_days: [1.day.from_now.strftime('%A')], reminder_time: '09:00')
   end
 
   it 'enqueues a SendUserReminderJob for users with matching check-in reminder days' do

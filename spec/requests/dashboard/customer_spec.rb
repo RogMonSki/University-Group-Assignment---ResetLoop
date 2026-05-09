@@ -82,8 +82,8 @@ RSpec.describe 'Customer Dashboard' do
       before { sign_in customer }
 
       it 'hides check-ins older than the free plan retention from the dashboard' do
-        old = create(:check_in, user: customer, created_at: 8.days.ago, title: 'Hidden Old Check-In')
-        fresh = create(:check_in, user: customer, created_at: 6.days.ago, title: 'Visible Fresh Check-In')
+        create(:check_in, user: customer, created_at: 8.days.ago, title: 'Hidden Old Check-In')
+        create(:check_in, user: customer, created_at: 6.days.ago, title: 'Visible Fresh Check-In')
 
         get dashboard_customer_path
 
@@ -314,5 +314,4 @@ RSpec.describe 'Customer Dashboard' do
       end
     end
   end
-
 end

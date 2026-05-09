@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe PurgeFlaggedCheckInsJob, type: :job do
+RSpec.describe PurgeFlaggedCheckInsJob do
   let(:customer) { create(:user, :customer) }
 
   describe '#perform' do

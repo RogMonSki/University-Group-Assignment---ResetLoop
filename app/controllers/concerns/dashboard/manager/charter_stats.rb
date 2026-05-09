@@ -26,9 +26,7 @@ module Dashboard
         @charter_start_date = parse_date_param(:charter_start_date, default_start)
         @charter_end_date = parse_date_param(:charter_end_date, default_end)
 
-        if @date_parse_error
-          flash.now[:alert] = 'Incorrect charter date added. Showing default range.'
-        end
+        flash.now[:alert] = 'Incorrect charter date added. Showing default range.' if @date_parse_error
 
         @charter_start_date, @charter_end_date =
           normalize_date_range(@charter_start_date, @charter_end_date)

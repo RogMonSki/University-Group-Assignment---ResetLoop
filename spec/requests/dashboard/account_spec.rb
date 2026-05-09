@@ -81,12 +81,7 @@ RSpec.describe 'Dashboard::Account' do
 
       before { sign_in customer }
 
-      it 'returns a successful response' do
-        get edit_name_dashboard_account_path
-        expect(response).to have_http_status(:success)
-      end
-
-      it 'renders the change name form' do
+      it 'returns a successful response and renders the change name form' do
         get edit_name_dashboard_account_path
         expect(response).to have_http_status(:success)
       end
@@ -106,12 +101,7 @@ RSpec.describe 'Dashboard::Account' do
 
       before { sign_in customer }
 
-      it 'returns a successful response' do
-        get edit_email_dashboard_account_path
-        expect(response).to have_http_status(:success)
-      end
-
-      it 'renders the change email form' do
+      it 'returns a successful response and renders the change email form' do
         get edit_email_dashboard_account_path
         expect(response).to have_http_status(:success)
       end
@@ -131,12 +121,7 @@ RSpec.describe 'Dashboard::Account' do
 
       before { sign_in customer }
 
-      it 'returns a successful response' do
-        get edit_password_dashboard_account_path
-        expect(response).to have_http_status(:success)
-      end
-
-      it 'renders the change password form' do
+      it 'returns a successful response and renders the change password form' do
         get edit_password_dashboard_account_path
         expect(response).to have_http_status(:success)
       end
@@ -372,7 +357,7 @@ RSpec.describe 'Dashboard::Account' do
 
       it 'updates check-in reminder settings' do
         patch update_reminders_dashboard_account_path,
-              params: { user: { reminder_time: '08:30', reminder_days: ['Monday', 'Wednesday'] } }
+              params: { user: { reminder_time: '08:30', reminder_days: %w[Monday Wednesday] } }
 
         customer.reload
         expect(customer.reminder_time.strftime('%H:%M')).to eq('08:30')
@@ -381,7 +366,7 @@ RSpec.describe 'Dashboard::Account' do
 
       it 'updates charter reminder settings' do
         patch update_reminders_dashboard_account_path,
-              params: { user: { charter_reminder_time: '10:00', charter_reminder_days: ['Tuesday', 'Thursday'] } }
+              params: { user: { charter_reminder_time: '10:00', charter_reminder_days: %w[Tuesday Thursday] } }
 
         customer.reload
         expect(customer.charter_reminder_time.strftime('%H:%M')).to eq('10:00')
@@ -420,7 +405,8 @@ RSpec.describe 'Dashboard::Account' do
 
       it 'strips blank values from charter_reminder_days' do
         patch update_reminders_dashboard_account_path,
-              params: { user: { charter_reminder_days: ['Tuesday', '', 'Thursday', ''], charter_reminder_time: '10:00' } }
+              params: { user: { charter_reminder_days: ['Tuesday', '', 'Thursday', ''],
+                                charter_reminder_time: '10:00' } }
 
         customer.reload
         expect(customer.charter_reminder_days).to contain_exactly('Tuesday', 'Thursday')

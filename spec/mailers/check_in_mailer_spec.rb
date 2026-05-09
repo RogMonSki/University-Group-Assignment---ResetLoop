@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe CheckInMailer, type: :mailer do
+RSpec.describe CheckInMailer do
   describe '#deletion_notice' do
     let(:customer) { create(:user, :customer) }
     let(:check_in) { create(:check_in, user: customer, title: 'My Daily Check-in') }

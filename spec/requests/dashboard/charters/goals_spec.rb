@@ -82,7 +82,8 @@ RSpec.describe 'Dashboard::Charters::Goals' do
         group_charter = create(:charter, :with_goals, group: group, goals_count: 4)
         goal = group_charter.goals.first
 
-        patch dashboard_customer_charter_goal_path(group_charter, goal), headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+        patch dashboard_customer_charter_goal_path(group_charter, goal),
+              headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
         expect(response.media_type).to eq('text/vnd.turbo-stream.html')
         expect(response.body).to include('1/4 goals completed')
         expect(response.body).to include('width: 25%')

@@ -61,8 +61,6 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('.check-in-overlay.active')
     end
 
-
-
     it 'displays all four check in type options' do
       click_button 'Check In'
       within('.check-in-overlay') do
@@ -116,8 +114,6 @@ RSpec.describe 'Check In' do
       it 'displays a text area for typing a check in' do
         expect(page).to have_css('textarea#check-in-text')
       end
-
-
     end
 
     describe 'photo check in' do
@@ -141,8 +137,6 @@ RSpec.describe 'Check In' do
           expect(photo_btn[:class]).to include('active')
         end
       end
-
-
 
       it 'has a file input for photos' do
         expect(page).to have_css('input#photo-input[type="file"][accept="image/*"]', visible: :hidden)
@@ -170,8 +164,6 @@ RSpec.describe 'Check In' do
           expect(video_btn[:class]).to include('active')
         end
       end
-
-
 
       it 'has a file input for videos' do
         expect(page).to have_css('input#video-input[type="file"]', visible: :hidden)
@@ -203,8 +195,6 @@ RSpec.describe 'Check In' do
       it 'displays the record button' do
         expect(page).to have_css('#voice-record-btn')
       end
-
-
     end
 
     describe 'switching between types' do
@@ -315,7 +305,6 @@ RSpec.describe 'Check In' do
 
   describe 'video check-in submission', :js do
     let(:customer) { create(:user, :customer) }
-    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def attach_video_and_trigger_metadata
       attach_file('video-input', Rails.root.join('spec/factories/files/sample_video.mp4'), make_visible: true)
@@ -340,6 +329,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -452,7 +442,6 @@ RSpec.describe 'Check In' do
 
   describe 'text check-in submission', :js do
     let(:customer) { create(:user, :customer) }
-    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -466,6 +455,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -522,7 +512,6 @@ RSpec.describe 'Check In' do
 
   describe 'voice note check-in submission', :js do
     let(:customer) { create(:user, :customer) }
-    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -584,6 +573,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -703,7 +693,6 @@ RSpec.describe 'Check In' do
 
   describe 'photo camera capture submission', :js do
     let(:customer) { create(:user, :customer) }
-    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -778,6 +767,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'
@@ -889,7 +879,6 @@ RSpec.describe 'Check In' do
 
   describe 'video camera recording submission', :js do
     let(:customer) { create(:user, :customer) }
-    let!(:solo_charter) { create(:charter, :solo, user: customer) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -958,6 +947,7 @@ RSpec.describe 'Check In' do
     end
 
     before do
+      create(:charter, :solo, user: customer)
       login_as(customer, scope: :user)
       visit dashboard_customer_path
       click_button 'Check In'

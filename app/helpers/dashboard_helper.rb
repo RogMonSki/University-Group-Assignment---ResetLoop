@@ -2,6 +2,7 @@
 
 # Defines tab configurations for the privileged dashboard views.
 # Add, remove, or reorder tabs and cards here to customize what each role sees.
+# rubocop:disable Metrics/ModuleLength
 module DashboardHelper
   def dashboard_tabs
     if admin_dashboard?
@@ -41,6 +42,7 @@ module DashboardHelper
 
   private
 
+  # rubocop:disable Metrics/MethodLength
   def admin_tabs
     [
       {
@@ -99,7 +101,9 @@ module DashboardHelper
       }
     ]
   end
+  # rubocop:enable Metrics/MethodLength
 
+  # rubocop:disable Metrics/MethodLength
   def manager_tabs
     [
       {
@@ -183,4 +187,6 @@ module DashboardHelper
       }
     ]
   end
+  # rubocop:enable Metrics/MethodLength
 end
+# rubocop:enable Metrics/ModuleLength

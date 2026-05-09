@@ -25,20 +25,7 @@ module Dashboard
       def export_registrations
         authorize! :show, :admin_dashboard
         interests = Content::Interest.order(created_at: :desc)
-
-        csv_data = CSV.generate(headers: true) do |csv|
-          csv << %w[Username Email Phone Details IP_Address Created_At]
-          interests.find_each do |interest|
-            csv << [
-              interest.username,
-              interest.email,
-              interest.phone,
-              interest.details,
-              interest.ip_address,
-              interest.created_at.iso8601
-            ]
-          end
-        end
+        csv_data = generate_registrations_csv(interests)
 
         respond_to do |format|
           format.csv do
@@ -51,15 +38,41 @@ module Dashboard
 
       def load_dashboard_data
         @users = User.order(created_at: :desc).limit(100)
-        @pending_faqs = Content::Faq.where(visible: false).order(:id).paginate(page: params[:pending_page] || 1,
-                                                                               per_page: 10)
-        @visible_faqs = Content::Faq.where(visible: true).order(:id).paginate(page: params[:visible_page] || 1,
-                                                                              per_page: 10)
-        @reviews = Content::Review.where(priority: 0).order(created_at: :desc)
-        @featured_reviews = Content::Review.where.not(priority: 0).order(priority: :asc)
+        load_faqs
+        load_reviews
         @interests = Content::Interest.order(created_at: :desc).paginate(page: params[:page] || 1, per_page: 10)
         @personal_charters = Charter.where(solo: true).includes(:user).order(created_at: :desc)
         load_groups
+      end
+
+      def load_faqs
+        @pending_faqs = Content::Faq.where(visible: false).order(:id)
+                                    .paginate(page: params[:pending_page] || 1, per_page: 10)
+        @visible_faqs = Content::Faq.where(visible: true).order(:id)
+                                    .paginate(page: params[:visible_page] || 1, per_page: 10)
+      end
+
+      def load_reviews
+        @reviews = Content::Review.where(priority: 0).order(created_at: :desc)
+        @featured_reviews = Content::Review.where.not(priority: 0).order(priority: :asc)
+      end
+
+      def generate_registrations_csv(interests)
+        CSV.generate(headers: true) do |csv|
+          csv << %w[Username Email Phone Details IP_Address Created_At]
+          interests.find_each { |interest| csv << registration_row(interest) }
+        end
+      end
+
+      def registration_row(interest)
+        [
+          interest.username,
+          interest.email,
+          interest.phone,
+          interest.details,
+          interest.ip_address,
+          interest.created_at.iso8601
+        ]
       end
 
       def load_groups

@@ -13,7 +13,8 @@ RSpec.describe 'Home Page' do
     end
 
     it 'renders all major sections' do
-      %w[hero-section features-section stats-section testimonials-section pricing-section faq-section cta-section].each do |section|
+      %w[hero-section features-section stats-section testimonials-section pricing-section faq-section
+         cta-section].each do |section|
         expect(page).to have_css("[data-testid='#{section}']")
       end
     end

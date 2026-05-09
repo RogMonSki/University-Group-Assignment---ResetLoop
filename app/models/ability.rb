@@ -28,6 +28,7 @@ class Ability
     can :create, Content::Faq
   end
 
+  # rubocop:disable Metrics/MethodLength
   def setup_customer_ability(user)
     can :show, :customer_dashboard
     can :show, :account_settings
@@ -42,6 +43,7 @@ class Ability
     can :remove_member, Core::Group, owner_id: user.id
     can :regenerate_invite, Core::Group, owner_id: user.id
   end
+  # rubocop:enable Metrics/MethodLength
 
   def setup_manager_ability(user)
     can :show, :manager_dashboard if user.manager? || user.admin?

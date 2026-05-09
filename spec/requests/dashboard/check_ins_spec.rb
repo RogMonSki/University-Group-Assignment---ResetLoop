@@ -15,9 +15,11 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when logged in as customer' do
       let(:customer) { create(:user, :customer) }
-      let!(:charter) { create(:charter, :solo, user: customer) }
 
-      before { sign_in customer }
+      before do
+        create(:charter, :solo, user: customer)
+        sign_in customer
+      end
 
       it 'creates a check-in with valid params' do
         expect do
@@ -101,7 +103,6 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'with valid photo parameters' do
       let(:customer) { create(:user, :customer) }
-      let!(:charter) { create(:charter, :solo, user: customer) }
       let(:photo_file) do
         fixture_file_upload(
           Rails.root.join('spec/factories/files/test_image.jpg'),
@@ -119,7 +120,10 @@ RSpec.describe 'Dashboard::CheckIns' do
         }
       end
 
-      before { sign_in customer }
+      before do
+        create(:charter, :solo, user: customer)
+        sign_in customer
+      end
 
       it 'creates a new photo check-in' do
         expect do
@@ -147,9 +151,11 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'with invalid params' do
       let(:customer) { create(:user, :customer) }
-      let!(:charter) { create(:charter, :solo, user: customer) }
 
-      before { sign_in customer }
+      before do
+        create(:charter, :solo, user: customer)
+        sign_in customer
+      end
 
       it 'rejects an invalid media content type' do
         invalid_file = fixture_file_upload(
@@ -242,9 +248,11 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when logged in as manager' do
       let(:manager) { create(:user, :manager) }
-      let!(:charter) { create(:charter, :solo, user: manager) }
 
-      before { sign_in manager }
+      before do
+        create(:charter, :solo, user: manager)
+        sign_in manager
+      end
 
       it 'allows managers to create check-ins' do
         post dashboard_customer_check_ins_path,
@@ -255,9 +263,11 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     context 'when logged in as admin' do
       let(:admin) { create(:user, :admin) }
-      let!(:admin_charter) { create(:charter, :solo, user: admin) }
 
-      before { sign_in admin }
+      before do
+        create(:charter, :solo, user: admin)
+        sign_in admin
+      end
 
       it 'allows admins to create check-ins' do
         post dashboard_customer_check_ins_path,
@@ -325,7 +335,7 @@ RSpec.describe 'Dashboard::CheckIns' do
 
     it 'respects offset parameter' do
       old = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
-      recent = create(:check_in, user: customer, check_in_type: :text, created_at: 1.day.ago)
+      create(:check_in, user: customer, check_in_type: :text, created_at: 1.day.ago)
       get dashboard_customer_check_ins_path, params: { offset: 1 }
       json = response.parsed_body
       expect(json['check_ins'].length).to eq(1)
@@ -435,7 +445,9 @@ RSpec.describe 'Dashboard::CheckIns' do
         ActiveJob::Base.queue_adapter = :test
         expect do
           patch flag_dashboard_customer_check_in_path(check_in)
-        end.to have_enqueued_job(PurgeFlaggedCheckInsJob).with(check_in.id).at(be_within(5.seconds).of(24.hours.from_now))
+        end.to have_enqueued_job(PurgeFlaggedCheckInsJob)
+          .with(check_in.id)
+          .at(be_within(5.seconds).of(24.hours.from_now))
       end
 
       it 'does not send an email when restoring a flagged check-in' do

@@ -8,12 +8,10 @@ module Public
     before_action :set_faq, only: %i[update toggle_visibility destroy]
 
     def index
-      @faq_limit = 5
-      @faq_offset = params[:offset].to_i
+      set_faq_pagination
       @faqs = Content::Faq.where(visible: true).order(:id)
-                              .limit(@faq_limit)
-                              .offset(@faq_offset)
-      @faq_next_offset = @faq_offset + @faq_limit
+                          .limit(@faq_limit)
+                          .offset(@faq_offset)
       @has_more_faqs = Content::Faq.where(visible: true).count > @faq_next_offset
 
       respond_to do |format|
@@ -66,6 +64,12 @@ module Public
     end
 
     private
+
+    def set_faq_pagination
+      @faq_limit = 5
+      @faq_offset = params[:offset].to_i
+      @faq_next_offset = @faq_offset + @faq_limit
+    end
 
     def set_faq
       @faq = Content::Faq.find(params[:id])

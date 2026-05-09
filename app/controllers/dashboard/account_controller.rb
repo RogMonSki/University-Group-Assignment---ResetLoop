@@ -83,8 +83,9 @@ module Dashboard
     def clean_reminder_params!
       return unless params[:user].respond_to?(:[]=)
 
-      params[:user][:reminder_days] = Array(params[:user][:reminder_days]).compact_blank
-      params[:user][:charter_reminder_days] = Array(params[:user][:charter_reminder_days]).compact_blank
+      %i[reminder_days charter_reminder_days].each do |key|
+        params[:user][key] = Array(params[:user][key]).compact_blank
+      end
     end
 
     def mismatch_error(form, label)
@@ -93,7 +94,8 @@ module Dashboard
     end
 
     def reminder_params
-      params.expect(user: [:reminder_time, { reminder_days: [] }, :charter_reminder_time, { charter_reminder_days: [] }])
+      params.expect(user: [:reminder_time, { reminder_days: [] }, :charter_reminder_time,
+                           { charter_reminder_days: [] }])
     end
   end
 end

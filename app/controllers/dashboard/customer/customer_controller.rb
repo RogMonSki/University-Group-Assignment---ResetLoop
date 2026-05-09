@@ -13,11 +13,7 @@ module Dashboard
 
       def show
         authorize! :show, :customer_dashboard
-        @solo_charter = current_user.solo_charter
-        @user_groups = current_user.all_groups
-        @check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).order(created_at: :desc).limit(20)
-        @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
-        @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+        load_dashboard_data
       end
 
       def dismiss_deletions
@@ -46,16 +42,7 @@ module Dashboard
 
       def cancel
         authorize! :show, :cancel
-
-        unless current_user.user_subscriptions.present?
-          redirect_to(dashboard_customer_path, alert: 'No active subscription found.')
-          return
-        end
-
-        if current_user.user_subscriptions.free?
-          redirect_to(dashboard_customer_path, alert: 'The free plan cannot be cancelled.')
-          return
-        end
+        return unless cancellation_allowed?
 
         # make API call to payment gateway to cancel the subscription - this would be done through the stripe API
         update_subscription!('free', false)
@@ -64,8 +51,33 @@ module Dashboard
 
       private
 
+      def load_dashboard_data
+        @solo_charter = current_user.solo_charter
+        @user_groups = current_user.all_groups
+        @check_ins = current_user.visible_check_ins
+                                 .where(flagged_for_deletion: false)
+                                 .order(created_at: :desc)
+                                 .limit(20)
+        @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
+        @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+      end
+
       def purge_expired_check_ins!
         current_user.purge_expired_check_ins
+      end
+
+      def cancellation_allowed?
+        if current_user.user_subscriptions.blank?
+          redirect_to(dashboard_customer_path, alert: 'No active subscription found.')
+          return false
+        end
+
+        if current_user.user_subscriptions.free?
+          redirect_to(dashboard_customer_path, alert: 'The free plan cannot be cancelled.')
+          return false
+        end
+
+        true
       end
 
       def allowed_plan?(plan)

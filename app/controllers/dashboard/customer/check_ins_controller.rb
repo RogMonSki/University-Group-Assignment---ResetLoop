@@ -3,19 +3,15 @@
 module Dashboard
   module Customer
     # Handles creation and admin management of user check-ins (video, text, photo, voice).
+    # rubocop:disable Metrics/ClassLength
     class CheckInsController < ApplicationController
       before_action :authenticate_user!
 
       def index
         authorize! :read, current_user.check_ins.build
         offset = params[:offset].to_i
-        @check_ins = current_user.visible_check_ins
-                                 .where(flagged_for_deletion: false)
-                                 .order(created_at: :desc)
-                                 .offset(offset)
-                                 .limit(20)
-                                 .includes(:goals, media_attachment: :blob)
-        total = current_user.visible_check_ins.where(flagged_for_deletion: false).count
+        @check_ins = fetch_check_ins(offset)
+        total = fetch_check_ins_total
 
         render json: {
           check_ins: @check_ins.map { |ci| check_in_json(ci) },
@@ -28,26 +24,15 @@ module Dashboard
         @check_in = CheckIn.find(params[:id])
         authorize! :flag, @check_in
 
-        was_flagged = @check_in.flagged_for_deletion
-        updates = { flagged_for_deletion: !was_flagged }
-        updates[:updated_at] = Time.current unless was_flagged
-        @check_in.update_columns(updates)
-
-        if !was_flagged
-          CheckInMailer.deletion_notice(@check_in).deliver_later unless Rails.env.development?
-          PurgeFlaggedCheckInsJob.set(wait: PurgeFlaggedCheckInsJob::GRACE_PERIOD).perform_later(@check_in.id)
-        end
+        toggle_flagged_status
+        enqueue_deletion_workflow unless @was_flagged
 
         redirect_back_or_to(dashboard_admin_path)
       end
 
       def create
         authorize! :create, CheckIn
-
-        unless current_user.all_charters.any?
-          return render json: { success: false, errors: ['You need to create a charter with goals before you can check in.'] },
-                        status: :unprocessable_content
-        end
+        return render_no_charter_error if current_user.all_charters.none?
 
         @check_in = current_user.check_ins.new(check_in_params)
 
@@ -62,6 +47,39 @@ module Dashboard
       end
 
       private
+
+      def fetch_check_ins(offset)
+        current_user.visible_check_ins
+                    .where(flagged_for_deletion: false)
+                    .order(created_at: :desc)
+                    .offset(offset)
+                    .limit(20)
+                    .includes(:goals, media_attachment: :blob)
+      end
+
+      def fetch_check_ins_total
+        current_user.visible_check_ins.where(flagged_for_deletion: false).count
+      end
+
+      def toggle_flagged_status
+        @was_flagged = @check_in.flagged_for_deletion
+        updates = { flagged_for_deletion: !@was_flagged }
+        updates[:updated_at] = Time.current unless @was_flagged
+        @check_in.update_columns(updates) # rubocop:disable Rails/SkipsModelValidations
+      end
+
+      def enqueue_deletion_workflow
+        CheckInMailer.deletion_notice(@check_in).deliver_later unless Rails.env.development?
+        PurgeFlaggedCheckInsJob.set(wait: PurgeFlaggedCheckInsJob::GRACE_PERIOD)
+                               .perform_later(@check_in.id)
+      end
+
+      def render_no_charter_error
+        render json: {
+          success: false,
+          errors: ['You need to create a charter with goals before you can check in.']
+        }, status: :unprocessable_content
+      end
 
       def attach_goals
         return if goal_ids.empty?
@@ -115,5 +133,6 @@ module Dashboard
         }
       end
     end
+    # rubocop:enable Metrics/ClassLength
   end
 end

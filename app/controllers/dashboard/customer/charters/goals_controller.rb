@@ -48,7 +48,12 @@ module Dashboard
         end
 
         def render_turbo_stream
-          render turbo_stream: [
+          render turbo_stream: turbo_stream_updates
+        end
+
+        # rubocop:disable Metrics/MethodLength
+        def turbo_stream_updates
+          [
             turbo_stream.replace(
               @goal,
               partial: 'dashboard/customer/charters/goal_item',
@@ -61,6 +66,7 @@ module Dashboard
             )
           ]
         end
+        # rubocop:enable Metrics/MethodLength
       end
     end
   end

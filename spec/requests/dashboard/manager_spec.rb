@@ -63,23 +63,23 @@ RSpec.describe 'Manager Dashboard' do
       end
 
       context 'when filtering charters by date range' do
-          it 'filters charter totals based on selected dates' do
-            # Unfiltered: 4 charters from outer before block
-            get dashboard_manager_path
-            expect(response.body).to include('Total Charters')
-            expect(response.body).to include('4')
+        it 'filters charter totals based on selected dates' do
+          # Unfiltered: 4 charters from outer before block
+          get dashboard_manager_path
+          expect(response.body).to include('Total Charters')
+          expect(response.body).to include('4')
 
-            # Filtered to last 10 days (includes 1-week-ago charter only)
-            get dashboard_manager_path, params: {
-              charter_start_date: 10.days.ago.to_date.to_s,
-              charter_end_date: 1.day.ago.to_date.to_s
-            }
+          # Filtered to last 10 days (includes 1-week-ago charter only)
+          get dashboard_manager_path, params: {
+            charter_start_date: 10.days.ago.to_date.to_s,
+            charter_end_date: 1.day.ago.to_date.to_s
+          }
 
-            expect(response).to have_http_status(:success)
-            doc = Nokogiri::HTML(response.body)
-            total_text = doc.at_css('.card:has(h5:contains("Total Charters")) h2')&.text&.strip
-            expect(total_text).to eq('1')
-          end
+          expect(response).to have_http_status(:success)
+          doc = Nokogiri::HTML(response.body)
+          total_text = doc.at_css('.card:has(h5:contains("Total Charters")) h2')&.text&.strip
+          expect(total_text).to eq('1')
+        end
 
         context 'when charter dates are invalid' do
           it 'falls back to the default range and returns success' do
@@ -112,8 +112,6 @@ RSpec.describe 'Manager Dashboard' do
           end
         end
       end
-
-
 
       context 'when viewing Group Metrics' do
         before do
@@ -172,7 +170,7 @@ RSpec.describe 'Manager Dashboard' do
         end
 
         context 'when filtering by date range' do
-          it 'filters check-in totals based on selected dates' do
+          it 'filters check-in totals based on selected dates', :aggregate_failures do
             # Unfiltered default range (last 30 days): all 5 check-ins are within range
             get dashboard_manager_path
             expect(response.body).to include('check-in-stats')
@@ -204,6 +202,7 @@ RSpec.describe 'Manager Dashboard' do
             expect(body).to include('check_in_end_date')
           end
 
+          # rubocop:disable RSpec/NestedGroups
           context 'when dates are invalid' do
             it 'falls back to the default range and returns success' do
               get dashboard_manager_path, params: {
@@ -234,6 +233,7 @@ RSpec.describe 'Manager Dashboard' do
               expect(end_value).to eq(start_date.to_s)
             end
           end
+          # rubocop:enable RSpec/NestedGroups
         end
       end
 
@@ -249,13 +249,6 @@ RSpec.describe 'Manager Dashboard' do
         end
 
         it 'counts only customers with a check-in in the last 24 hours' do
-          get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
-          count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
-          expect(count).to eq('1')
-        end
-
-        it 'excludes customers with only old check-ins and managers with recent check-ins' do
           get dashboard_manager_path
           doc = Nokogiri::HTML(response.body)
           count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
