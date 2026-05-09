@@ -20,7 +20,7 @@ RSpec.describe 'Home Page' do
         expect(page).to have_link('Testimonials', href: '/#testimonials')
         expect(page).to have_link('Pricing', href: '/#pricing')
         expect(page).to have_link('FAQ', href: '/#faq')
-        expect(page).to have_link('Log In')
+        expect(page).to have_link('Log In / Sign Up', href: '/dashboard')
       end
     end
   end
