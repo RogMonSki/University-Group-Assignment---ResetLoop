@@ -18,7 +18,7 @@
           .card-header.d-flex.justify-content-between.align-items-center{ class: sub.free? ? 'bg-success text-white' : 'bg-light' }
             %h5.mb-0 Free
             - if sub.free?
-              %span.badge.bg-white.text-success
+              %span.badge.bg-off-white.text-success
                 %i.bi-check-circle-fill.me-1
                 Current Plan
           .card-body.d-flex.flex-column
@@ -46,7 +46,7 @@
           .card-header.d-flex.justify-content-between.align-items-center{ class: sub.professional? ? 'bg-success text-white' : 'bg-warning' }
             %h5.mb-0 Professional
             - if sub.professional?
-              %span.badge.bg-white.text-success
+              %span.badge.bg-off-white.text-success
                 %i.bi-check-circle-fill.me-1
                 Current Plan
             - else
@@ -83,7 +83,7 @@
           .card-header.d-flex.justify-content-between.align-items-center{ class: sub.enterprise? ? 'bg-success text-white' : 'bg-light' }
             %h5.mb-0 Enterprise
             - if sub.enterprise?
-              %span.badge.bg-white.text-success
+              %span.badge.bg-off-white.text-success
                 %i.bi-check-circle-fill.me-1
                 Current Plan
           .card-body.d-flex.flex-column
