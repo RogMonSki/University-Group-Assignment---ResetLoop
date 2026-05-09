@@ -60,6 +60,16 @@ module Dashboard
                                  .limit(20)
         @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
         @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+        load_progress_stats
+      end
+
+      def load_progress_stats
+        @checked_in_today = current_user.checked_in_today?
+        @current_streak = current_user.current_streak
+        @longest_streak = current_user.longest_streak
+        @check_ins_this_week = current_user.check_ins_this_week
+        @goals_completed_this_week = current_user.goals_completed_this_week
+        @completion_rate = current_user.overall_completion_rate
       end
 
       def purge_expired_check_ins!
