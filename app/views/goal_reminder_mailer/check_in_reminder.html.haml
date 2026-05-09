@@ -1,0 +1,7 @@
+%h1
+  Hi #{@user.name.presence || 'there'},
+
+%p This is your friendly reminder to check in and record your progress today.
+
+%p
+  = link_to 'Check In Now', dashboard_customer_url
