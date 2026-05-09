@@ -54,9 +54,14 @@
             %span
               Plan:
               %strong.text-capitalize= current_user.user_subscriptions&.plan_name || 'No Active Plan'
-            = link_to dashboard_billing_path, class: 'btn btn-primary-amber btn-sm' do
-              %i.bi-pencil.me-1
-              Manage
+            .d-flex.gap-2
+              - unless current_user.user_subscriptions&.enterprise?
+                = link_to plans_dashboard_customer_path, class: 'btn btn-primary-amber btn-sm' do
+                  %i.bi-arrow-up-circle.me-1
+                  Upgrade Plan
+              = link_to dashboard_billing_path, class: 'btn btn-primary-amber btn-sm' do
+                %i.bi-pencil.me-1
+                Manage
         -# Add this section to your app/views/dashboard/account/show.html.haml
 
         .card.mt-4

@@ -82,6 +82,10 @@ RSpec.describe 'Account Settings' do
       expect(page).to have_content('Billing')
     end
 
+    it 'displays an Upgrade Plan link for free users' do
+      expect(page).to have_link('Upgrade Plan')
+    end
+
     it 'displays a back button to the dashboard' do
       expect(page).to have_link('Back to Dashboard')
     end
@@ -89,6 +93,36 @@ RSpec.describe 'Account Settings' do
     it 'navigates back to dashboard when back button is clicked' do
       click_link 'Back to Dashboard'
       expect(page).to have_content('Customer Dashboard')
+    end
+  end
+
+  describe 'upgrade plan link visibility', :js do
+    context 'when on professional plan' do
+      let(:customer) { create(:user, :customer) }
+
+      before do
+        customer.user_subscriptions.update!(plan_name: :professional)
+        login_as(customer, scope: :user)
+        visit dashboard_account_path
+      end
+
+      it 'displays an Upgrade Plan link' do
+        expect(page).to have_link('Upgrade Plan')
+      end
+    end
+
+    context 'when on enterprise plan' do
+      let(:customer) { create(:user, :customer) }
+
+      before do
+        customer.user_subscriptions.update!(plan_name: :enterprise)
+        login_as(customer, scope: :user)
+        visit dashboard_account_path
+      end
+
+      it 'does not display an Upgrade Plan link' do
+        expect(page).not_to have_link('Upgrade Plan')
+      end
     end
   end
 
