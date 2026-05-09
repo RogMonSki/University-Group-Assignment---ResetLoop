@@ -170,7 +170,15 @@ module DashboardHelper
           { partial: 'dashboard/manager/charter_totals', cols: 'col-lg-4',
             locals: { total: :@total_charters } },
           { partial: 'dashboard/manager/charters_over_time', cols: 'col-lg-8',
-            locals: { by_week: :@charters_by_week, by_month: :@charters_by_month } }
+            locals: { by_week: :@charters_by_week, by_month: :@charters_by_month } },
+          { partial: 'dashboard/manager/non_reset_charter_totals', cols: 'col-lg-4',
+            locals: { total: :@total_non_reset_charters } },
+          { partial: 'dashboard/manager/non_reset_charters_over_time', cols: 'col-lg-8',
+            locals: { by_week: :@non_reset_charters_by_week, by_month: :@non_reset_charters_by_month } },
+          { partial: 'dashboard/manager/reset_charter_totals', cols: 'col-lg-4',
+            locals: { total: :@total_reset_charters } },
+          { partial: 'dashboard/manager/reset_charters_over_time', cols: 'col-lg-8',
+            locals: { by_week: :@reset_charters_by_week, by_month: :@reset_charters_by_month } }
         ]
       },
       {

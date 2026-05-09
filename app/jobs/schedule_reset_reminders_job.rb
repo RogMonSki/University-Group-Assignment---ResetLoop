@@ -19,10 +19,11 @@ class ScheduleResetRemindersJob < ApplicationJob
 
   def with_advisory_lock
     lock_id = Zlib.crc32(ADVISORY_LOCK_KEY)
-    ActiveRecord::Base.connection.execute("SELECT pg_advisory_lock(#{lock_id})")
+    conn = ActiveRecord::Base.connection.raw_connection
+    conn.exec_params('SELECT pg_advisory_lock($1)', [lock_id])
     yield
   ensure
-    ActiveRecord::Base.connection.execute("SELECT pg_advisory_unlock(#{lock_id})")
+    conn&.exec_params('SELECT pg_advisory_unlock($1)', [lock_id])
   end
 
   def reactivate_returning_users
