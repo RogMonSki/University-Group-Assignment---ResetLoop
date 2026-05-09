@@ -1,5 +1,5 @@
 .card{ data: { controller: 'charter-form' } }
-  = form_with model: charter, url: (charter.persisted? ? dashboard_customer_charter_path(charter) : dashboard_customer_charters_path), local: true, data: { 'charter-form-target': 'form' } do |f|
+  = form_with model: charter, url: (local_assigns[:url] || (charter.persisted? ? dashboard_customer_charter_path(charter) : dashboard_customer_charters_path)), local: true, data: { 'charter-form-target': 'form' } do |f|
     .card-header
       %h5.mb-0
         %i.bi-journal-text.me-2

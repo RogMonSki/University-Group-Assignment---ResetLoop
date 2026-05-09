@@ -453,4 +453,55 @@ RSpec.describe User do
       expect(described_class.reactivable_after_reset).not_to include(unflagged_user)
     end
   end
+
+  describe '#active_charter' do
+    let(:user_with_original) { create(:user) }
+    let(:user_with_reset) { create(:user) }
+    let(:user_without_charter) { create(:user) }
+
+    before do
+      create(:charter, :solo, user: user_with_original)
+      create(:charter, :solo, user: user_with_reset)
+      create(:charter, :solo, :reset, user: user_with_reset)
+    end
+
+    it 'returns the original solo charter when no reset charter exists' do
+      expect(user_with_original.active_charter).to eq(user_with_original.solo_charter)
+      expect(user_with_original.active_charter.reset?).to be false
+    end
+
+    it 'returns the reset charter when one exists' do
+      expect(user_with_reset.active_charter).to eq(user_with_reset.reset_charters.first)
+      expect(user_with_reset.active_charter.reset?).to be true
+    end
+
+    it 'returns nil when the user has no charter' do
+      expect(user_without_charter.active_charter).to be_nil
+    end
+  end
+
+  describe '#reset_popup_visible?' do
+    it 'returns true when reset_flag is true' do
+      user = build(:user, reset_flag: true)
+      expect(user.reset_popup_visible?).to be true
+    end
+
+    it 'returns false when reset_flag is false' do
+      user = build(:user, reset_flag: false)
+      expect(user.reset_popup_visible?).to be false
+    end
+  end
+
+  describe 'charter destruction on user destroy' do
+    let(:user) { create(:user) }
+
+    before do
+      create(:charter, :solo, user: user)
+      create(:charter, :solo, :reset, user: user)
+    end
+
+    it 'destroys all solo charters when the user is destroyed' do
+      expect { user.destroy }.to change(Charter, :count).by(-2)
+    end
+  end
 end

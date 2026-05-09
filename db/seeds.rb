@@ -49,6 +49,29 @@ customer2.role = :customer
 customer2.save!
 Rails.logger.debug { "  Created customer: #{customer2.email}" }
 
+reset_user = User.find_or_initialize_by(email: 'resetuser@example.com')
+reset_user.name = 'resetuser'
+reset_user.password = 'password12345'
+reset_user.password_confirmation = 'password12345'
+reset_user.role = :customer
+reset_user.reset_flag = true
+reset_user.last_sign_in_at = 10.days.ago
+reset_user.current_sign_in_at = 10.days.ago
+reset_user.save!
+Rails.logger.debug { "  Created reset user: #{reset_user.email} (reset_flag: true)" }
+
+Charter.find_or_create_by(user: reset_user, solo: true, reset: false) do |charter|
+  charter.name = "#{reset_user.name}'s Charter"
+end
+Rails.logger.debug { '  Created original charter for reset user' }
+
+reset_charter = Charter.find_or_create_by(user: reset_user, solo: true, reset: true) do |charter|
+  charter.name = "#{reset_user.name}'s Charter"
+end
+reset_charter.goals.find_or_create_by(title: 'Get back on track', description: 'Restart your progress')
+reset_charter.goals.find_or_create_by(title: 'Stay consistent', description: 'Check in daily')
+Rails.logger.debug { '  Created reset charter for reset user' }
+
 Rails.logger.debug 'Done! Sample users created with password: password12345'
 
 Rails.logger.debug 'Seeding Reviews...'

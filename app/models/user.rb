@@ -46,7 +46,7 @@
 #  fk_rails_...  (ahoy_visit_id => ahoy_visits.id)
 #  fk_rails_...  (user_subscriptions_id => user_subscriptions.id)
 #
-class User < ApplicationRecord
+class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
@@ -65,11 +65,16 @@ class User < ApplicationRecord
            dependent: :nullify
 
   has_many :owned_groups, class_name: 'Core::Group', foreign_key: 'owner_id', inverse_of: :owner, dependent: :destroy
-  has_one :solo_charter, -> { where(solo: true) },
+  has_one :solo_charter, -> { where(solo: true, reset: false) },
           class_name: 'Charter',
           foreign_key: 'user_id',
           dependent: :destroy,
           inverse_of: :user
+  has_many :reset_charters, -> { where(solo: true, reset: true).order(created_at: :desc) },
+           class_name: 'Charter',
+           foreign_key: 'user_id',
+           dependent: :destroy,
+           inverse_of: :user
   has_many :group_memberships, class_name: 'Core::GroupMembership', dependent: :destroy
   has_many :joined_groups, through: :group_memberships, source: :group
 
@@ -130,6 +135,14 @@ class User < ApplicationRecord
 
   def has_solo_charter? # rubocop:disable Naming/PredicatePrefix
     solo_charter.present?
+  end
+
+  def active_charter
+    reset_charters.first || solo_charter
+  end
+
+  def reset_popup_visible?
+    reset_flag == true
   end
 
   def all_groups

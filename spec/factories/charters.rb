@@ -6,6 +6,7 @@
 #
 #  id         :bigint           not null, primary key
 #  name       :string           not null
+#  reset      :boolean          default(FALSE), not null
 #  solo       :boolean          default(FALSE), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -44,6 +45,10 @@ FactoryBot.define do
       after(:create) do |charter, evaluator|
         create_list(:goal, evaluator.goals_count, owner: charter)
       end
+    end
+
+    trait :reset do
+      reset { true }
     end
   end
 end

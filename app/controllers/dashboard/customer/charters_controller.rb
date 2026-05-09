@@ -3,7 +3,7 @@
 module Dashboard
   module Customer
     # Handles solo charter creation and management from the customer dashboard.
-    class ChartersController < ApplicationController
+    class ChartersController < ApplicationController # rubocop:disable Metrics/ClassLength
       before_action :authenticate_user!
       before_action :set_charter, only: %i[show edit update]
 
@@ -15,6 +15,14 @@ module Dashboard
         authorize! :show, :customer_dashboard
         @charter = Charter.new(solo: true, user: current_user)
         @charter.goals.build
+      end
+
+      def new_reset
+        authorize! :show, :customer_dashboard
+        @active_charter = current_user.active_charter
+        return redirect_to(dashboard_customer_path, alert: 'No existing charter to reset.') unless @active_charter
+
+        setup_reset_charter_form
       end
 
       def edit
@@ -31,6 +39,20 @@ module Dashboard
         else
           @charter.goals.build if @charter.goals.empty?
           render :new, status: :unprocessable_content
+        end
+      end
+
+      def create_reset
+        authorize! :create, Charter
+        @charter = build_reset_charter
+
+        if @charter.save
+          current_user.update!(reset_flag: false)
+          redirect_to dashboard_customer_path, notice: 'Reset charter created successfully!'
+        else
+          @charter.goals.build if @charter.goals.empty?
+          @active_charter = current_user.active_charter
+          render :new_reset, status: :unprocessable_content
         end
       end
 
@@ -72,6 +94,26 @@ module Dashboard
             solo: true,
             user: current_user,
             name: "#{current_user.name}'s Charter"
+          )
+        )
+      end
+
+      def setup_reset_charter_form
+        @charter = Charter.new(solo: true, user: current_user, reset: true,
+                               name: "#{current_user.name}'s Charter")
+        @active_charter.goals.incomplete.each do |goal|
+          @charter.goals.build(title: goal.title, description: goal.description)
+        end
+        3.times { @charter.goals.build }
+      end
+
+      def build_reset_charter
+        Charter.new(
+          charter_params.except(:charter_type).merge(
+            solo: true,
+            user: current_user,
+            name: "#{current_user.name}'s Charter",
+            reset: true
           )
         )
       end
