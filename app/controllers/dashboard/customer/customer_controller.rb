@@ -54,13 +54,17 @@ module Dashboard
       def load_dashboard_data
         @solo_charter = current_user.solo_charter
         @user_groups = current_user.all_groups
+        load_check_ins
+        load_progress_stats
+      end
+
+      def load_check_ins
         @check_ins = current_user.visible_check_ins
                                  .where(flagged_for_deletion: false)
                                  .order(created_at: :desc)
                                  .limit(20)
         @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
         @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
-        load_progress_stats
       end
 
       def load_progress_stats

@@ -353,4 +353,150 @@ RSpec.describe User do
       expect(user_without_subscription.visible_check_ins).not_to include(old)
     end
   end
+
+  describe '#checked_in_today?' do
+    let(:user) { create(:user, :customer) }
+
+    it 'returns true when user has a check-in today' do
+      create(:check_in, user: user, created_at: Time.current)
+      expect(user.checked_in_today?).to be true
+    end
+
+    it 'returns false when user has no check-in today' do
+      create(:check_in, user: user, created_at: 1.day.ago)
+      expect(user.checked_in_today?).to be false
+    end
+
+    it 'returns false when user has no check-ins at all' do
+      expect(user.checked_in_today?).to be false
+    end
+  end
+
+  describe '#current_streak' do
+    let(:user) { create(:user, :customer) }
+
+    it 'returns 0 when user has no check-ins' do
+      expect(user.current_streak).to eq(0)
+    end
+
+    it 'returns 1 when user checked in today' do
+      create(:check_in, user: user, created_at: Time.current)
+      expect(user.current_streak).to eq(1)
+    end
+
+    it 'returns 0 when last check-in was yesterday with no check-in today' do
+      create(:check_in, user: user, created_at: 1.day.ago)
+      expect(user.current_streak).to eq(0)
+    end
+
+    it 'returns streak count for consecutive days including today' do
+      create(:check_in, user: user, created_at: Time.current)
+      create(:check_in, user: user, created_at: 1.day.ago)
+      create(:check_in, user: user, created_at: 2.days.ago)
+      expect(user.current_streak).to eq(3)
+    end
+
+    it 'breaks streak when a day is missing' do
+      create(:check_in, user: user, created_at: Time.current)
+      create(:check_in, user: user, created_at: 2.days.ago)
+      expect(user.current_streak).to eq(1)
+    end
+
+    it 'returns 0 when last check-in is older than yesterday' do
+      create(:check_in, user: user, created_at: 2.days.ago)
+      expect(user.current_streak).to eq(0)
+    end
+  end
+
+  describe '#longest_streak' do
+    let(:user) { create(:user, :customer) }
+
+    it 'returns 0 when user has no check-ins' do
+      expect(user.longest_streak).to eq(0)
+    end
+
+    it 'returns 1 for a single check-in' do
+      create(:check_in, user: user, created_at: Time.current)
+      expect(user.longest_streak).to eq(1)
+    end
+
+    it 'returns the longest consecutive run' do
+      create(:check_in, user: user, created_at: 5.days.ago)
+      create(:check_in, user: user, created_at: 4.days.ago)
+      create(:check_in, user: user, created_at: 3.days.ago)
+      create(:check_in, user: user, created_at: 1.day.ago)
+      create(:check_in, user: user, created_at: Time.current)
+      expect(user.longest_streak).to eq(3)
+    end
+
+    it 'handles multiple check-ins on the same day' do
+      create(:check_in, user: user, created_at: Time.current)
+      create(:check_in, user: user, created_at: 1.hour.ago)
+      expect(user.longest_streak).to eq(1)
+    end
+  end
+
+  describe '#check_ins_this_week' do
+    let(:user) { create(:user, :customer) }
+
+    it 'returns count of check-ins this week' do
+      create(:check_in, user: user, created_at: Time.current)
+      create(:check_in, user: user, created_at: 2.days.ago)
+      expect(user.check_ins_this_week).to eq(2)
+    end
+
+    it 'excludes check-ins from last week' do
+      create(:check_in, user: user, created_at: 2.weeks.ago)
+      expect(user.check_ins_this_week).to eq(0)
+    end
+  end
+
+  describe '#goals_completed_this_week' do
+    let(:user) { create(:user, :customer) }
+    let(:charter) { create(:charter, :solo, user: user) }
+
+    it 'returns count of goals completed this week' do
+      create(:goal, owner: charter, status: true, completed_at: 1.day.ago)
+      create(:goal, owner: charter, status: true, completed_at: 2.days.ago)
+      expect(user.goals_completed_this_week).to eq(2)
+    end
+
+    it 'excludes goals completed last week' do
+      create(:goal, owner: charter, status: true, completed_at: 2.weeks.ago)
+      expect(user.goals_completed_this_week).to eq(0)
+    end
+
+    it 'excludes incomplete goals' do
+      create(:goal, owner: charter, status: false)
+      expect(user.goals_completed_this_week).to eq(0)
+    end
+  end
+
+  describe '#overall_completion_rate' do
+    let(:user) { create(:user, :customer) }
+
+    it 'returns 0 when user has no charters' do
+      expect(user.overall_completion_rate).to eq(0)
+    end
+
+    it 'returns 0 when user has no goals' do
+      create(:charter, :solo, user: user)
+      expect(user.overall_completion_rate).to eq(0)
+    end
+
+    it 'returns rounded percentage of completed goals' do
+      charter = create(:charter, :solo, user: user)
+      create(:goal, owner: charter, status: true)
+      create(:goal, owner: charter, status: false)
+      create(:goal, owner: charter, status: false)
+      expect(user.overall_completion_rate).to eq(33)
+    end
+
+    it 'returns 100 when all goals are complete' do
+      charter = create(:charter, :solo, user: user)
+      create(:goal, owner: charter, status: true)
+      create(:goal, owner: charter, status: true)
+      expect(user.overall_completion_rate).to eq(100)
+    end
+  end
 end
