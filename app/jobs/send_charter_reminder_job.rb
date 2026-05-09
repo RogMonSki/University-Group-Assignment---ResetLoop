@@ -7,14 +7,14 @@ class SendCharterReminderJob < ApplicationJob
   def perform(user_id)
     user = User.find_by(id: user_id)
     return unless user
-    return unless has_incomplete_goals?(user)
+    return unless incomplete_goals?(user)
 
     GoalReminderMailer.reminder_email(user).deliver_now
   end
 
   private
 
-  def has_incomplete_goals?(user)
+  def incomplete_goals?(user)
     charter_ids = user.all_charters.map(&:id)
     return false if charter_ids.empty?
 
