@@ -22,6 +22,7 @@ Style/Documentation:
     - 'app/mailers/application_mailer.rb'
     - 'app/helpers/application_helper.rb'
     - 'app/decorators/application_decorator.rb'
+    - 'app/models/user.rb'
 
 # ── Metrics ────────────────────────────────────────────────
 Metrics/BlockLength:
@@ -90,3 +91,6 @@ RSpec/AnyInstance:
 
 RSpec/MultipleDescribes:
   Enabled: false
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 6

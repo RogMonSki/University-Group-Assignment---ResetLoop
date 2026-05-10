@@ -503,151 +503,151 @@ RSpec.describe User do
       expect(user.overall_completion_rate).to eq(100)
     end
 
-  describe '.inactive_for_reset' do
-    let!(:inactive_user) { create(:user, :inactive_for_reset) }
-    let!(:active_user) do
-      create(:user, last_sign_in_at: 1.day.ago, current_sign_in_at: 1.day.ago, reset_flag: false)
-    end
-    let!(:never_signed_in_old) do
-      create(:user, last_sign_in_at: nil, current_sign_in_at: nil, created_at: 8.days.ago, reset_flag: false)
-    end
-    let!(:banned_inactive_user) do
-      create(:user, :banned, last_sign_in_at: 8.days.ago, current_sign_in_at: 8.days.ago, reset_flag: false)
-    end
-    let!(:already_flagged_user) do
-      create(:user, reset_flag: true, last_sign_in_at: 8.days.ago, current_sign_in_at: 8.days.ago)
+    describe '.inactive_for_reset' do
+      let!(:inactive_user) { create(:user, :inactive_for_reset) }
+      let!(:active_user) do
+        create(:user, last_sign_in_at: 1.day.ago, current_sign_in_at: 1.day.ago, reset_flag: false)
+      end
+      let!(:never_signed_in_old) do
+        create(:user, last_sign_in_at: nil, current_sign_in_at: nil, created_at: 8.days.ago, reset_flag: false)
+      end
+      let!(:banned_inactive_user) do
+        create(:user, :banned, last_sign_in_at: 8.days.ago, current_sign_in_at: 8.days.ago, reset_flag: false)
+      end
+      let!(:already_flagged_user) do
+        create(:user, reset_flag: true, last_sign_in_at: 8.days.ago, current_sign_in_at: 8.days.ago)
+      end
+
+      it 'returns users whose most recent sign-in is 7+ days ago' do
+        expect(described_class.inactive_for_reset).to include(inactive_user)
+      end
+
+      it 'returns users who never signed in but were created 7+ days ago' do
+        expect(described_class.inactive_for_reset).to include(never_signed_in_old)
+      end
+
+      it 'excludes users who signed in within 7 days' do
+        expect(described_class.inactive_for_reset).not_to include(active_user)
+      end
+
+      it 'excludes users who never signed in and were created within 7 days' do
+        never_signed_in_new = create(:user, last_sign_in_at: nil, current_sign_in_at: nil,
+                                            created_at: 1.day.ago, reset_flag: false)
+        expect(described_class.inactive_for_reset).not_to include(never_signed_in_new)
+      end
+
+      it 'excludes banned users' do
+        expect(described_class.inactive_for_reset).not_to include(banned_inactive_user)
+      end
+
+      it 'excludes users already flagged' do
+        expect(described_class.inactive_for_reset).not_to include(already_flagged_user)
+      end
     end
 
-    it 'returns users whose most recent sign-in is 7+ days ago' do
-      expect(described_class.inactive_for_reset).to include(inactive_user)
+    describe '.due_for_weekly_reset_reminder' do
+      let!(:flagged_user_due) { create(:user, :reset_flagged) }
+      let!(:flagged_user_not_due) do
+        create(:user, reset_flag: true, reset_reminder_sent_at: 1.day.ago,
+                      last_sign_in_at: 10.days.ago, current_sign_in_at: 10.days.ago)
+      end
+      let!(:banned_flagged_user) do
+        create(:user, :banned, reset_flag: true, reset_reminder_sent_at: 8.days.ago)
+      end
+      let!(:unflagged_user) { create(:user, reset_flag: false) }
+
+      it 'returns flagged users whose reset_reminder_sent_at is 7+ days ago' do
+        expect(described_class.due_for_weekly_reset_reminder).to include(flagged_user_due)
+      end
+
+      it 'excludes flagged users whose reset_reminder_sent_at is within 7 days' do
+        expect(described_class.due_for_weekly_reset_reminder).not_to include(flagged_user_not_due)
+      end
+
+      it 'excludes banned flagged users' do
+        expect(described_class.due_for_weekly_reset_reminder).not_to include(banned_flagged_user)
+      end
+
+      it 'excludes unflagged users' do
+        expect(described_class.due_for_weekly_reset_reminder).not_to include(unflagged_user)
+      end
     end
 
-    it 'returns users who never signed in but were created 7+ days ago' do
-      expect(described_class.inactive_for_reset).to include(never_signed_in_old)
+    describe '.reactivable_after_reset' do
+      let!(:returning_user) do
+        create(:user, reset_flag: true, current_sign_in_at: 1.day.ago,
+                      last_sign_in_at: 10.days.ago)
+      end
+      let!(:still_inactive_user) do
+        create(:user, reset_flag: true, current_sign_in_at: 10.days.ago,
+                      last_sign_in_at: 10.days.ago)
+      end
+      let!(:unflagged_user) do
+        create(:user, reset_flag: false, current_sign_in_at: 1.day.ago)
+      end
+
+      it 'returns flagged users with current_sign_in_at within 7 days' do
+        expect(described_class.reactivable_after_reset).to include(returning_user)
+      end
+
+      it 'excludes flagged users whose current_sign_in_at is older than 7 days' do
+        expect(described_class.reactivable_after_reset).not_to include(still_inactive_user)
+      end
+
+      it 'excludes unflagged users' do
+        expect(described_class.reactivable_after_reset).not_to include(unflagged_user)
+      end
     end
 
-    it 'excludes users who signed in within 7 days' do
-      expect(described_class.inactive_for_reset).not_to include(active_user)
+    describe '#active_charter' do
+      let(:user_with_original) { create(:user) }
+      let(:user_with_reset) { create(:user) }
+      let(:user_without_charter) { create(:user) }
+
+      before do
+        create(:charter, :solo, user: user_with_original)
+        create(:charter, :solo, user: user_with_reset)
+        create(:charter, :solo, :reset, user: user_with_reset)
+      end
+
+      it 'returns the original solo charter when no reset charter exists' do
+        expect(user_with_original.active_charter).to eq(user_with_original.solo_charter)
+        expect(user_with_original.active_charter.reset?).to be false
+      end
+
+      it 'returns the reset charter when one exists' do
+        expect(user_with_reset.active_charter).to eq(user_with_reset.reset_charters.first)
+        expect(user_with_reset.active_charter.reset?).to be true
+      end
+
+      it 'returns nil when the user has no charter' do
+        expect(user_without_charter.active_charter).to be_nil
+      end
     end
 
-    it 'excludes users who never signed in and were created within 7 days' do
-      never_signed_in_new = create(:user, last_sign_in_at: nil, current_sign_in_at: nil,
-                                          created_at: 1.day.ago, reset_flag: false)
-      expect(described_class.inactive_for_reset).not_to include(never_signed_in_new)
+    describe '#reset_popup_visible?' do
+      it 'returns true when reset_flag is true' do
+        user = build(:user, reset_flag: true)
+        expect(user.reset_popup_visible?).to be true
+      end
+
+      it 'returns false when reset_flag is false' do
+        user = build(:user, reset_flag: false)
+        expect(user.reset_popup_visible?).to be false
+      end
     end
 
-    it 'excludes banned users' do
-      expect(described_class.inactive_for_reset).not_to include(banned_inactive_user)
-    end
+    describe 'charter destruction on user destroy' do
+      let(:user) { create(:user) }
 
-    it 'excludes users already flagged' do
-      expect(described_class.inactive_for_reset).not_to include(already_flagged_user)
-    end
-  end
+      before do
+        create(:charter, :solo, user: user)
+        create(:charter, :solo, :reset, user: user)
+      end
 
-  describe '.due_for_weekly_reset_reminder' do
-    let!(:flagged_user_due) { create(:user, :reset_flagged) }
-    let!(:flagged_user_not_due) do
-      create(:user, reset_flag: true, reset_reminder_sent_at: 1.day.ago,
-                    last_sign_in_at: 10.days.ago, current_sign_in_at: 10.days.ago)
+      it 'destroys all solo charters when the user is destroyed' do
+        expect { user.destroy }.to change(Charter, :count).by(-2)
+      end
     end
-    let!(:banned_flagged_user) do
-      create(:user, :banned, reset_flag: true, reset_reminder_sent_at: 8.days.ago)
-    end
-    let!(:unflagged_user) { create(:user, reset_flag: false) }
-
-    it 'returns flagged users whose reset_reminder_sent_at is 7+ days ago' do
-      expect(described_class.due_for_weekly_reset_reminder).to include(flagged_user_due)
-    end
-
-    it 'excludes flagged users whose reset_reminder_sent_at is within 7 days' do
-      expect(described_class.due_for_weekly_reset_reminder).not_to include(flagged_user_not_due)
-    end
-
-    it 'excludes banned flagged users' do
-      expect(described_class.due_for_weekly_reset_reminder).not_to include(banned_flagged_user)
-    end
-
-    it 'excludes unflagged users' do
-      expect(described_class.due_for_weekly_reset_reminder).not_to include(unflagged_user)
-    end
-  end
-
-  describe '.reactivable_after_reset' do
-    let!(:returning_user) do
-      create(:user, reset_flag: true, current_sign_in_at: 1.day.ago,
-                    last_sign_in_at: 10.days.ago)
-    end
-    let!(:still_inactive_user) do
-      create(:user, reset_flag: true, current_sign_in_at: 10.days.ago,
-                    last_sign_in_at: 10.days.ago)
-    end
-    let!(:unflagged_user) do
-      create(:user, reset_flag: false, current_sign_in_at: 1.day.ago)
-    end
-
-    it 'returns flagged users with current_sign_in_at within 7 days' do
-      expect(described_class.reactivable_after_reset).to include(returning_user)
-    end
-
-    it 'excludes flagged users whose current_sign_in_at is older than 7 days' do
-      expect(described_class.reactivable_after_reset).not_to include(still_inactive_user)
-    end
-
-    it 'excludes unflagged users' do
-      expect(described_class.reactivable_after_reset).not_to include(unflagged_user)
-    end
-  end
-
-  describe '#active_charter' do
-    let(:user_with_original) { create(:user) }
-    let(:user_with_reset) { create(:user) }
-    let(:user_without_charter) { create(:user) }
-
-    before do
-      create(:charter, :solo, user: user_with_original)
-      create(:charter, :solo, user: user_with_reset)
-      create(:charter, :solo, :reset, user: user_with_reset)
-    end
-
-    it 'returns the original solo charter when no reset charter exists' do
-      expect(user_with_original.active_charter).to eq(user_with_original.solo_charter)
-      expect(user_with_original.active_charter.reset?).to be false
-    end
-
-    it 'returns the reset charter when one exists' do
-      expect(user_with_reset.active_charter).to eq(user_with_reset.reset_charters.first)
-      expect(user_with_reset.active_charter.reset?).to be true
-    end
-
-    it 'returns nil when the user has no charter' do
-      expect(user_without_charter.active_charter).to be_nil
-    end
-  end
-
-  describe '#reset_popup_visible?' do
-    it 'returns true when reset_flag is true' do
-      user = build(:user, reset_flag: true)
-      expect(user.reset_popup_visible?).to be true
-    end
-
-    it 'returns false when reset_flag is false' do
-      user = build(:user, reset_flag: false)
-      expect(user.reset_popup_visible?).to be false
-    end
-  end
-
-  describe 'charter destruction on user destroy' do
-    let(:user) { create(:user) }
-
-    before do
-      create(:charter, :solo, user: user)
-      create(:charter, :solo, :reset, user: user)
-    end
-
-    it 'destroys all solo charters when the user is destroyed' do
-      expect { user.destroy }.to change(Charter, :count).by(-2)
-    end
-  end
   end
 end
