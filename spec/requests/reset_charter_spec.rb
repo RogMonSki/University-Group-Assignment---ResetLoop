@@ -171,5 +171,74 @@ RSpec.describe 'Reset Charter Flow' do
       get dashboard_customer_path
       expect(response.body).to include(CGI.escapeHTML(reset_charter.name))
     end
+
+    it 'displays the original charter after reset charter is completed' do
+      original = create(:charter, :solo, user: user)
+      reset = create(:charter, :solo, :reset, user: user, completed_at: Time.current,
+                                              name: "#{user.name}'s Reset Charter")
+      get dashboard_customer_path
+      expect(response.body).to include(CGI.escapeHTML(original.name))
+      expect(response.body).not_to include(CGI.escapeHTML(reset.name))
+    end
+
+    it 'shows the View Resets button when user has completed resets' do
+      create(:charter, :solo, user: user)
+      create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+      get dashboard_customer_path
+      expect(response.body).to include('View Resets')
+    end
+
+    it 'does not show the View Resets button when user has no completed resets' do
+      create(:charter, :solo, user: user)
+      get dashboard_customer_path
+      expect(response.body).not_to include('View Resets')
+    end
+  end
+
+  describe 'Reset charter completion via goal toggle' do
+    let!(:original_charter) { create(:charter, :solo, user: user) }
+    let!(:reset_charter) { create(:charter, :solo, :reset, user: user) }
+    let!(:goal) { create(:goal, owner: reset_charter) }
+
+    it 'marks the reset charter as completed when the last goal is toggled' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(reset_charter.reload.completed_at).to be_present
+    end
+
+    it 'redirects to the dashboard with a success notice' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('Reset complete')
+    end
+
+    it 'makes the original charter active after reset completion' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(user.reload.active_charter).to eq(original_charter)
+    end
+
+    it 'does not mark a standard charter as completed when all goals are done' do
+      other_user = create(:user, :customer)
+      standard_charter = create(:charter, :solo, user: other_user)
+      standard_goal = create(:goal, owner: standard_charter)
+      sign_in other_user
+      patch dashboard_customer_charter_goal_path(standard_charter, standard_goal)
+      expect(standard_charter.reload.completed_at).to be_nil
+    end
+
+    it 'prevents toggling goals on a completed reset charter' do
+      reset_charter.update!(completed_at: Time.current)
+      goal.update!(status: true)
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('This reset charter is completed and cannot be modified')
+    end
+
+    it 'redirects to dashboard when completing last reset goal' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal),
+            headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+      expect(response).to redirect_to(dashboard_customer_path)
+    end
   end
 end

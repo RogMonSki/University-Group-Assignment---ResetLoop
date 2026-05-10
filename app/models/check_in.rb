@@ -81,6 +81,15 @@ class CheckIn < ApplicationRecord
     (0...limit).map { |i| ids[(i * step).round] }
   end
 
+  def self.for_charter(charter, user:, within: 365.days)
+    joins(check_in_goals: :goal)
+      .where(goals: { owner_type: 'Charter', owner_id: charter.id })
+      .where(user_id: user.id, flagged_for_deletion: false)
+      .where(created_at: within.ago..)
+      .distinct
+      .order(created_at: :desc)
+  end
+
   validates :check_in_type, presence: true
   validates :title, presence: true
   validate :acceptable_media, if: -> { media.attached? }

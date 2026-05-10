@@ -1,0 +1,30 @@
+- content_for(:title, 'Reset History')
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center
+          = link_to dashboard_customer_path, class: 'btn btn-outline-amber btn-sm' do
+            %i.bi-arrow-left
+          %h1.h3.mb-0 Reset History
+    .row.justify-content-center
+      .col-lg-8
+        - if @reset_charters.any?
+          - @reset_charters.each do |rc|
+            .card.mb-3{ data: { testid: "reset-charter-#{rc.id}" } }
+              .card-body
+                .d-flex.justify-content-between.align-items-center
+                  %h5.mb-0= rc.name
+                  %small.text-muted= "Completed #{rc.completed_at.strftime('%B %d, %Y')}"
+                .mt-3.d-flex.gap-2
+                  = link_to dashboard_customer_reset_charter_path(rc), class: 'btn btn-sm btn-primary-amber', data: { testid: "view-goals-#{rc.id}" } do
+                    %i.bi-list-task.me-1
+                    View Goals
+                  = link_to check_ins_dashboard_customer_reset_charter_path(rc), class: 'btn btn-sm btn-outline-amber', data: { testid: "view-check-ins-#{rc.id}" } do
+                    %i.bi-journal-check.me-1
+                    View Check-ins
+        - else
+          .text-center.py-5
+            %p.text-muted No completed resets yet.

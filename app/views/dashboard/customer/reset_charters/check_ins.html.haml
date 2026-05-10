@@ -1,0 +1,39 @@
+- content_for(:title, "Check-ins for #{@reset_charter.name}")
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center
+          = link_to dashboard_customer_reset_charters_path, class: 'btn btn-outline-amber btn-sm' do
+            %i.bi-arrow-left
+          %h1.h3.mb-0= "Check-ins: #{@reset_charter.name}"
+    .row.justify-content-center
+      .col-lg-8
+        - if @check_ins.any?
+          .list-group
+            - @check_ins.each do |check_in|
+              .list-group-item.d-flex.align-items-start.gap-3.py-3
+                .check-in-type-icon
+                  - case check_in.check_in_type
+                  - when 'video'
+                    %i.bi-camera-video-fill.fs-4.text-primary
+                  - when 'text'
+                    %i.bi-chat-text-fill.fs-4.text-primary
+                  - when 'photo'
+                    %i.bi-camera-fill.fs-4.text-primary
+                  - when 'voice'
+                    %i.bi-mic-fill.fs-4.text-primary
+                .flex-grow-1
+                  .d-flex.justify-content-between.align-items-center.mb-1
+                    %span.badge.rounded-pill.bg-amber= check_in.check_in_type.capitalize
+                    %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                  %p.fw-semibold.mb-1= check_in.title
+                  - if check_in.caption.present?
+                    %p.mb-2.text-muted= check_in.caption
+                  - if check_in.photo? && check_in.media.attached?
+                    %img.rounded.img-fluid.mt-2{ src: url_for(check_in.media), alt: 'Check-in photo' }
+        - else
+          .text-center.py-5
+            %p.text-muted No check-ins found for this reset.

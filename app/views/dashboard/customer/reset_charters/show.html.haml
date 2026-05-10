@@ -1,0 +1,34 @@
+- content_for(:title, @reset_charter.name)
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+  .container.py-4
+    .row.mb-4
+      .col-12
+        .d-flex.justify-content-between.align-items-center
+          = link_to dashboard_customer_reset_charters_path, class: 'btn btn-outline-amber btn-sm' do
+            %i.bi-arrow-left
+          %h1.h3.mb-0= @reset_charter.name
+    .row.justify-content-center
+      .col-lg-8
+        .card.mb-4
+          .card-header
+            %h5.mb-0
+              %i.bi-check-circle.me-2
+              Goals
+              %span.badge.bg-secondary.ms-2= "#{@reset_charter.completed_goals_count}/#{@reset_charter.total_goals_count} completed"
+          .card-body
+            - if @reset_charter.goals.any?
+              - @reset_charter.goals.each do |goal|
+                .goal-item.d-flex.align-items-start.p-3.border.rounded.mb-2
+                  - if goal.status?
+                    %i.bi-check-circle-fill.text-success.fs-5.me-3
+                  - else
+                    %i.bi-circle.text-muted.fs-5.me-3
+                  .goal-content.flex-grow-1
+                    %span{ class: goal.status? ? 'text-decoration-line-through text-muted' : '' }= goal.title
+                    - if goal.description.present?
+                      %small.text-muted.d-block= goal.description
+            - else
+              .text-center.py-4
+                %p.text-muted.mb-0 No goals were added.

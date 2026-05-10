@@ -4,19 +4,21 @@
 #
 # Table name: charters
 #
-#  id         :bigint           not null, primary key
-#  name       :string           not null
-#  reset      :boolean          default(FALSE), not null
-#  solo       :boolean          default(FALSE), not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  group_id   :bigint
-#  user_id    :bigint
+#  id           :bigint           not null, primary key
+#  completed_at :datetime
+#  name         :string           not null
+#  reset        :boolean          default(FALSE), not null
+#  solo         :boolean          default(FALSE), not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  group_id     :bigint
+#  user_id      :bigint
 #
 # Indexes
 #
-#  index_charters_on_group_id  (group_id)
-#  index_charters_on_user_id   (user_id)
+#  index_charters_on_completed_at  (completed_at)
+#  index_charters_on_group_id      (group_id)
+#  index_charters_on_user_id       (user_id)
 #
 # Foreign Keys
 #
@@ -137,6 +139,57 @@ RSpec.describe Charter do
       create(:charter, :solo, :reset, user: user)
       expect(described_class.non_reset).to include(normal_charter)
       expect(described_class.non_reset.count).to eq(1)
+    end
+  end
+
+  describe 'completion tracking' do
+    let(:charter) { create(:charter, :solo, :reset, user: user) }
+
+    describe '#completed?' do
+      it 'returns false when completed_at is nil' do
+        expect(charter.completed?).to be false
+      end
+
+      it 'returns true when completed_at is set' do
+        charter.update!(completed_at: Time.current)
+        expect(charter.completed?).to be true
+      end
+    end
+
+    describe '#all_goals_completed?' do
+      it 'returns false when no goals exist' do
+        expect(charter.all_goals_completed?).to be false
+      end
+
+      it 'returns false when some goals are incomplete' do
+        create(:goal, owner: charter, status: true)
+        create(:goal, owner: charter, status: false)
+        expect(charter.all_goals_completed?).to be false
+      end
+
+      it 'returns true when all goals are completed' do
+        create(:goal, owner: charter, status: true)
+        create(:goal, owner: charter, status: true)
+        expect(charter.all_goals_completed?).to be true
+      end
+    end
+
+    describe 'completed scope' do
+      it 'returns only charters with completed_at set' do
+        incomplete = create(:charter, :solo, :reset, user: user)
+        complete = create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+        expect(described_class.completed).to include(complete)
+        expect(described_class.completed).not_to include(incomplete)
+      end
+    end
+
+    describe 'incomplete scope' do
+      it 'returns only charters with completed_at nil' do
+        incomplete = create(:charter, :solo, :reset, user: user)
+        complete = create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+        expect(described_class.incomplete).to include(incomplete)
+        expect(described_class.incomplete).not_to include(complete)
+      end
     end
   end
 

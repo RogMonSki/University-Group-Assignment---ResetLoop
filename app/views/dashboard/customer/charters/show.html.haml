@@ -18,6 +18,12 @@
 
     .row.justify-content-center
       .col-lg-8
+        - if @charter.reset? && !@charter.completed?
+          .alert.alert-warning.text-center.mb-4{ data: { testid: 'reset-in-progress-banner' } }
+            %i.bi-arrow-counterclockwise.me-2
+            %strong Reset In Progress
+            — Complete all goals to restore your original charter.
+
         -# Progress Section
         .card.mb-4
           .card-body

@@ -89,6 +89,12 @@ Rails.application.routes.draw do
           patch :flag
         end
       end
+
+      resources :reset_charters, only: %i[index show] do
+        member do
+          get :check_ins
+        end
+      end
     end
 
     resource :billing, only: [:show], controller: 'billing'
