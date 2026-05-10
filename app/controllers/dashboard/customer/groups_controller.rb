@@ -20,19 +20,8 @@ module Dashboard
         authorize! :show, :customer_dashboard
         return unless @group.charter
 
-        @group_check_ins = CheckIn.joins(:goals)
-                                  .where(goals: { owner_type: 'Charter', owner_id: @group.charter.id })
-                                  .visible_in_feed
-                                  .within_retention(current_user.user_subscriptions&.retention_days || 7)
-                                  .order(created_at: :desc)
-                                  .limit(20)
-                                  .includes(:user, :goals, media_attachment: :blob)
-                                  .distinct
-
-        @reported_check_in_ids = ContentReport.where(
-          user: current_user,
-          check_in_id: @group_check_ins.map(&:id)
-        ).pluck(:check_in_id)
+        load_group_check_ins
+        load_reported_check_in_ids
       end
 
       def new
@@ -135,6 +124,24 @@ module Dashboard
 
       def group_params
         params.expect(group: [:name])
+      end
+
+      def load_group_check_ins
+        @group_check_ins = CheckIn.joins(:goals)
+                                  .where(goals: { owner_type: 'Charter', owner_id: @group.charter.id })
+                                  .visible_in_feed
+                                  .within_retention(current_user.user_subscriptions&.retention_days || 7)
+                                  .order(created_at: :desc)
+                                  .limit(20)
+                                  .includes(:user, :goals, media_attachment: :blob)
+                                  .distinct
+      end
+
+      def load_reported_check_in_ids
+        @reported_check_in_ids = ContentReport.where(
+          user: current_user,
+          check_in_id: @group_check_ins.map(&:id)
+        ).pluck(:check_in_id)
       end
       # rubocop:enable Metrics/ClassLength
     end
