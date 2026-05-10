@@ -6,6 +6,7 @@
 #
 #  id         :bigint           not null, primary key
 #  name       :string           not null
+#  reset      :boolean          default(FALSE), not null
 #  solo       :boolean          default(FALSE), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -97,6 +98,45 @@ RSpec.describe Charter do
       (Charter::MAX_GOALS + 1).times { charter.goals.build(title: 'Goal') }
       expect(charter).not_to be_valid
       expect(charter.errors[:goals]).to include("cannot exceed #{Charter::MAX_GOALS} goals per charter")
+    end
+  end
+
+  describe 'reset charter' do
+    it 'defaults reset to false' do
+      charter = build(:charter, :solo, user: user)
+      expect(charter.reset).to be false
+    end
+
+    it 'allows creating a reset charter alongside a non-reset solo charter' do
+      create(:charter, :solo, user: user)
+      reset_charter = build(:charter, :solo, :reset, user: user)
+      expect(reset_charter).to be_valid
+    end
+
+    it 'allows creating multiple reset charters for the same user' do
+      create(:charter, :solo, :reset, user: user)
+      second_reset = build(:charter, :solo, :reset, user: user)
+      expect(second_reset).to be_valid
+    end
+
+    it 'prevents creating a second non-reset solo charter' do
+      create(:charter, :solo, user: user)
+      duplicate = build(:charter, :solo, user: user)
+      expect(duplicate).not_to be_valid
+    end
+
+    it 'returns only reset charters via the reset_charters scope' do
+      create(:charter, :solo, user: user)
+      reset_charter = create(:charter, :solo, :reset, user: user)
+      expect(described_class.reset_charters).to include(reset_charter)
+      expect(described_class.reset_charters.count).to eq(1)
+    end
+
+    it 'returns only non-reset charters via the non_reset scope' do
+      normal_charter = create(:charter, :solo, user: user)
+      create(:charter, :solo, :reset, user: user)
+      expect(described_class.non_reset).to include(normal_charter)
+      expect(described_class.non_reset.count).to eq(1)
     end
   end
 

@@ -9,6 +9,7 @@
           %tr
             %th Name
             %th Owner
+            %th Type
             %th Created
             %th.text-end Actions
         %tbody
@@ -17,6 +18,7 @@
               %tr
                 %td.align-middle= charter.name
                 %td.align-middle= charter.user&.name || charter.user&.email || 'Unknown'
+                %td.align-middle{ data: { testid: 'charter-type' } }= charter.reset? ? 'Reset' : 'Standard'
                 %td.align-middle= charter.created_at.strftime('%b %d, %Y')
                 %td.text-end
                   .btn-group
@@ -24,4 +26,4 @@
                     = button_to 'Delete', dashboard_customer_charter_path(charter), method: :delete, form: { class: 'd-inline-block' }, data: { turbo_confirm: "Are you sure you want to delete #{charter.name}?" }, class: 'btn btn-sm btn-outline-danger ms-1'
           - else
             %tr
-              %td.text-center.text-muted.py-4{colspan: 4} No personal charters found.
+              %td.text-center.text-muted.py-4{colspan: 5} No personal charters found.

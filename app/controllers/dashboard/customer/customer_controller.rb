@@ -21,6 +21,11 @@ module Dashboard
         redirect_to dashboard_customer_path
       end
 
+      def dismiss_reset
+        current_user.update!(reset_flag: false)
+        redirect_to dashboard_customer_path
+      end
+
       def plans
         authorize! :show, :plans
       end
@@ -52,13 +57,18 @@ module Dashboard
       private
 
       def load_dashboard_data
-        @solo_charter = current_user.solo_charter
+        @active_charter = current_user.active_charter
         @user_groups = current_user.all_groups
         load_check_ins
         load_progress_stats
       end
 
       def load_check_ins
+        load_check_in_data
+        load_reset_popup_data
+      end
+
+      def load_check_in_data
         @check_ins = current_user.visible_check_ins
                                  .where(flagged_for_deletion: false)
                                  .order(created_at: :desc)
@@ -74,6 +84,10 @@ module Dashboard
         @check_ins_this_week = current_user.check_ins_this_week
         @goals_completed_this_week = current_user.goals_completed_this_week
         @completion_rate = current_user.overall_completion_rate
+
+      def load_reset_popup_data
+        @reset_popup_visible = current_user.reset_popup_visible?
+        @progressive_check_ins = @reset_popup_visible ? CheckIn.progressive_for_user(current_user, limit: 5) : []
       end
 
       def purge_expired_check_ins!

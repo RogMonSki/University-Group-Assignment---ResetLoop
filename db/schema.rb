@@ -11,6 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.0].define(version: 2026_05_09_213840) do
+
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -92,6 +93,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_09_213840) do
     t.bigint "group_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "reset", default: false, null: false
     t.index ["group_id"], name: "index_charters_on_group_id"
     t.index ["user_id"], name: "index_charters_on_user_id"
   end
@@ -308,8 +310,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_09_213840) do
     t.text "reminder_days"
     t.text "charter_reminder_days"
     t.time "charter_reminder_time", default: "2000-01-01 09:00:00"
+    t.boolean "reset_flag", default: false
+    t.datetime "reset_reminder_sent_at"
     t.index ["ahoy_visit_id"], name: "index_users_on_ahoy_visit_id"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["reset_flag", "reset_reminder_sent_at"], name: "index_users_on_reset_flag_and_sent_at"
+    t.index ["reset_flag"], name: "index_users_on_reset_flag_true", where: "(reset_flag = true)"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["user_subscriptions_id"], name: "index_users_on_user_subscriptions_id"
   end

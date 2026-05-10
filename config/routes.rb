@@ -58,11 +58,14 @@ Rails.application.routes.draw do
       get :checkout
       delete :cancel, to: 'customer/customer#cancel'
       post :checkout
+      patch :dismiss_reset
     end
 
     namespace :customer do
       resources :charters, only: %i[new create show edit update destroy] do
         resources :goals, only: [:update], module: :charters
+        get :new_reset, on: :collection
+        post :create_reset, on: :collection
       end
 
       resources :groups, only: %i[new create show index destroy] do

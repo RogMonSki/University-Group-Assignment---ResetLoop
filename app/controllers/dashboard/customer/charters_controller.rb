@@ -17,6 +17,14 @@ module Dashboard
         @charter.goals.build
       end
 
+      def new_reset
+        authorize! :show, :customer_dashboard
+        @active_charter = current_user.active_charter
+        return redirect_to(dashboard_customer_path, alert: 'No existing charter to reset.') unless @active_charter
+
+        setup_reset_charter_form
+      end
+
       def edit
         authorize! :show, :customer_dashboard
         @charter.goals.build if @charter.goals.empty?
@@ -31,6 +39,20 @@ module Dashboard
         else
           @charter.goals.build if @charter.goals.empty?
           render :new, status: :unprocessable_content
+        end
+      end
+
+      def create_reset
+        authorize! :create, Charter
+        @charter = build_reset_charter
+
+        if @charter.save
+          current_user.update!(reset_flag: false)
+          redirect_to dashboard_customer_path, notice: 'Reset charter created successfully!'
+        else
+          @charter.goals.build if @charter.goals.empty?
+          @active_charter = current_user.active_charter
+          render :new_reset, status: :unprocessable_content
         end
       end
 
@@ -72,6 +94,23 @@ module Dashboard
             solo: true,
             user: current_user,
             name: "#{current_user.name}'s Charter"
+          )
+        )
+      end
+
+      def setup_reset_charter_form
+        @charter = Charter.new(solo: true, user: current_user, reset: true,
+                               name: "#{current_user.name}'s Charter")
+        @charter.goals.build
+      end
+
+      def build_reset_charter
+        Charter.new(
+          charter_params.except(:charter_type).merge(
+            solo: true,
+            user: current_user,
+            name: "#{current_user.name}'s Charter",
+            reset: true
           )
         )
       end

@@ -319,4 +319,67 @@ RSpec.describe CheckIn do
       expect(check_in.user).to eq(user)
     end
   end
+
+  describe '.progressive_for_user' do
+    let(:user) { create(:user) }
+    let(:charter) { create(:charter, :solo, user: user) }
+    let(:goal) { create(:goal, owner: charter) }
+
+    it 'returns an empty relation when the user has no active charter' do
+      user_without_charter = create(:user)
+      expect(described_class.progressive_for_user(user_without_charter)).to be_empty
+    end
+
+    it 'returns check-ins from the goal with the most check-ins' do
+      check_ins = create_list(:check_in, 5, :text, user: user)
+      check_ins.each { |ci| create(:check_in_goal, check_in: ci, goal: goal) }
+
+      result = described_class.progressive_for_user(user)
+      expect(result.count).to eq(5)
+      expect(result.pluck(:id)).to match_array(check_ins.pluck(:id))
+    end
+
+    it 'prioritizes photo check-ins when selecting from a goal' do
+      photo_check_ins = create_list(:check_in, 3, :photo, user: user)
+      text_check_ins = create_list(:check_in, 3, :text, user: user)
+      (photo_check_ins + text_check_ins).each { |ci| create(:check_in_goal, check_in: ci, goal: goal) }
+
+      result = described_class.progressive_for_user(user, limit: 3)
+      expect(result.first).to be_photo
+    end
+
+    it 'limits the number of check-ins returned' do
+      check_ins = create_list(:check_in, 10, :text, user: user)
+      check_ins.each { |ci| create(:check_in_goal, check_in: ci, goal: goal) }
+
+      result = described_class.progressive_for_user(user, limit: 5)
+      expect(result.count).to eq(5)
+    end
+
+    it 'falls back to random recent check-ins when no goals have check-ins' do
+      create(:charter, :solo, user: user)
+      create_list(:check_in, 3, :text, user: user)
+
+      result = described_class.progressive_for_user(user)
+      expect(result.count).to eq(3)
+    end
+
+    it 'excludes check-ins flagged for deletion' do
+      check_in = create(:check_in, :text, user: user, flagged_for_deletion: true)
+      create(:check_in_goal, check_in: check_in, goal: goal)
+
+      result = described_class.progressive_for_user(user)
+      expect(result).to be_empty
+    end
+
+    it 'uses the active charter for goal selection' do
+      reset_charter = create(:charter, :solo, :reset, user: user)
+      reset_goal = create(:goal, owner: reset_charter)
+      check_in = create(:check_in, :text, user: user)
+      create(:check_in_goal, check_in: check_in, goal: reset_goal)
+
+      result = described_class.progressive_for_user(user)
+      expect(result).to include(check_in)
+    end
+  end
 end

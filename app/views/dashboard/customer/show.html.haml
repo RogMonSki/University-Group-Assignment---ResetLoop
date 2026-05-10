@@ -1,6 +1,6 @@
 - content_for(:title, 'Customer Dashboard')
 
-.customer-dashboard{ data: { testid: 'customer-dashboard' } }
+.customer-dashboard{ data: { testid: 'customer-dashboard', 'show-reset-popup': @reset_popup_visible.to_s } }
   = render 'dashboard/navigation'
   .container-fluid
     .row
@@ -15,7 +15,7 @@
 
             .mt-4
               .d-flex.justify-content-center.gap-3.align-items-start
-                - unless @solo_charter
+                - unless @active_charter
                   .text-center
                     = link_to new_dashboard_customer_charter_path, class: 'btn btn-primary-amber', data: { testid: 'create-charter-link' } do
                       %i.bi-journal-plus.me-2
@@ -37,7 +37,7 @@
                   Account Settings
 
 
-              - if @solo_charter
+              - if @active_charter
                 .row.justify-content-center.my-4
                   .col-md-8
                     = render 'dashboard/customer/charters/solo_charter_card', solo_charter: @solo_charter
@@ -75,7 +75,7 @@
                   %strong= "#{@completion_rate}%"
                   .progress.mt-1{ style: 'height: 6px' }
                     .progress-bar.bg-amber{ style: "width: #{@completion_rate}%" }
-
+                    
     - if @check_ins.present?
       .row.justify-content-center.mt-4
         .col-md-10
@@ -123,3 +123,4 @@
                 Load More
 
 = render 'check_in_overlay'
+= render 'reset_popup'

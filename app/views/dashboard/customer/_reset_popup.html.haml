@@ -1,0 +1,41 @@
+- if @reset_popup_visible
+  #reset-popup-modal.modal.fade{ tabindex: '-1', 'aria-hidden': 'true', data: { testid: 'reset-popup-modal' } }
+    .modal-dialog.modal-lg.modal-dialog-centered
+      .modal-content
+        .modal-header
+          %h5.modal-title
+            %i.bi-arrow-counterclockwise.me-2.text-primary
+            Welcome Back!
+          %button.btn-close{ type: 'button', 'data-bs-dismiss': 'modal', 'aria-label': 'Close' }
+        .modal-body
+          %p.text-muted
+            We noticed you haven't been around lately. Would you like to generate a reset plan to get back on track?
+
+          - if @progressive_check_ins.any?
+            %h6.mb-3 Your Progress So Far
+            .row.g-3.mb-4
+              - @progressive_check_ins.each do |check_in|
+                .col-md-4
+                  .card.h-100.border-0.shadow-sm
+                    - if check_in.photo? && check_in.media.attached?
+                      %img.card-img-top{ src: url_for(check_in.media), alt: 'Check-in photo', style: 'height: 120px; object-fit: cover;' }
+                    - elsif check_in.video? && check_in.media.attached?
+                      %video.card-img-top{ controls: false, preload: 'metadata', style: 'height: 120px; object-fit: cover;' }
+                        %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+                    - else
+                      .card-img-top.bg-light.d-flex.align-items-center.justify-content-center{ style: 'height: 120px;' }
+                        %i.bi-journal-check.fs-2.text-muted
+                    .card-body.p-2
+                      %small.text-muted= check_in.created_at.strftime('%B %d, %Y')
+                      %p.card-text.small.fw-semibold.mb-0= truncate(check_in.title, length: 40)
+
+          .d-grid.gap-2
+            = link_to new_reset_dashboard_customer_charters_path, class: 'btn btn-primary-amber' do
+              %i.bi-journal-plus.me-2
+              Create Reset Charter
+        .modal-footer.d-flex.justify-content-between
+          %button.btn.btn-link.text-muted{ type: 'button', 'data-bs-dismiss': 'modal' }
+            Not right now
+          = button_to dismiss_reset_dashboard_customer_path, method: :patch, class: 'btn btn-outline-secondary btn-sm' do
+            %i.bi-x-circle.me-1
+            Don't show me again

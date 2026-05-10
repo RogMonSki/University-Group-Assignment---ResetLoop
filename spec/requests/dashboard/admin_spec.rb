@@ -103,6 +103,26 @@ RSpec.describe 'Admin Dashboard' do
         expect(response.body).not_to include('Fitness Fanatics')
       end
 
+      it 'displays charter type column with Standard and Reset labels' do
+        create(:charter, :solo, user: customer, name: 'Standard Charter', reset: false)
+        create(:charter, :solo, user: customer, name: 'Reset Charter', reset: true)
+
+        get dashboard_admin_path
+
+        expect(response).to be_successful
+        doc = Nokogiri::HTML(response.body)
+        type_labels = doc.css('[data-testid="charter-type"]').map(&:text)
+        expect(type_labels).to include('Standard')
+        expect(type_labels).to include('Reset')
+      end
+
+      it 'shows the Type column header' do
+        get dashboard_admin_path
+        doc = Nokogiri::HTML(response.body)
+        type_header = doc.css('th, td').find { |node| node.text.strip == 'Type' }
+        expect(type_header).to be_present
+      end
+
       it 'loads and displays groups' do
         create(:group, name: 'Admin Test Group', owner: customer)
 

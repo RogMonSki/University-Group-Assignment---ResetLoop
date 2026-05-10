@@ -122,6 +122,43 @@ RSpec.describe 'Admin Dashboard', :js do
     end
   end
 
+  describe 'charters section' do
+    before do
+      find('[data-testid="accordion-summary-charters"]').click
+    end
+
+    it 'displays the charters table' do
+      within('details#charters') do
+        expect(page).to have_css('table')
+      end
+    end
+
+    context 'with standard and reset charters' do
+      let!(:customer) { create(:user, :customer) }
+
+      before do
+        create(:charter, :solo, user: customer, name: 'My Standard Charter', reset: false)
+        create(:charter, :solo, user: customer, name: 'My Reset Charter', reset: true)
+        visit dashboard_admin_path
+        find('[data-testid="accordion-summary-charters"]').click
+      end
+
+      it 'displays standard charter with Standard type' do
+        within('details#charters') do
+          expect(page).to have_content('My Standard Charter')
+          expect(page).to have_css('[data-testid="charter-type"]', text: 'Standard')
+        end
+      end
+
+      it 'displays reset charter with Reset type' do
+        within('details#charters') do
+          expect(page).to have_content('My Reset Charter')
+          expect(page).to have_css('[data-testid="charter-type"]', text: 'Reset')
+        end
+      end
+    end
+  end
+
   describe 'with multiple users' do
     let!(:customer) { create(:user, :customer) }
     let!(:manager) { create(:user, :manager) }
