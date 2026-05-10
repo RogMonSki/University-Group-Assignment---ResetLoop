@@ -1,5 +1,5 @@
 .card{ data: { controller: 'charter-form' } }
-  = form_with model: charter, url: (local_assigns[:url] || (charter.persisted? ? dashboard_customer_charter_path(charter) : dashboard_customer_charters_path)), local: true, data: { 'charter-form-target': 'form' } do |f|
+  = form_with model: charter, url: (local_assigns[:url] || (charter.persisted? ? dashboard_customer_charter_path(charter) : dashboard_customer_charters_path)), local: true, html: { novalidate: true }, data: { 'charter-form-target': 'form' } do |f|
     .card-header
       %h5.mb-0
         %i.bi-journal-text.me-2
@@ -50,10 +50,9 @@
             .row.g-3
               .col-md-6
                 %label.form-label Goal Title
-                %input.form-control{ type: 'text',
-                                     name: 'charter[goals_attributes][NEW_INDEX][title]',
-                                     placeholder: 'e.g. Complete project milestone',
-                                     required: true }
+              %input.form-control{ type: 'text',
+                                   name: 'charter[goals_attributes][NEW_INDEX][title]',
+                                   placeholder: 'e.g. Complete project milestone' }
               .col-md-6
                 %label.form-label Description (optional)
                 %input.form-control{ type: 'text',

@@ -36,12 +36,6 @@ RSpec.describe 'Reset Charter Flow' do
         expect(response).to have_http_status(:success)
         expect(response.body).to include('Reset Your Charter')
       end
-
-      it 'pre-populates goals from the active charter' do
-        create(:goal, owner: charter, title: 'Existing Goal')
-        get new_reset_dashboard_customer_charters_path
-        expect(response.body).to include('Existing Goal')
-      end
     end
 
     context 'when the user has no charter' do

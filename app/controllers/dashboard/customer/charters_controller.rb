@@ -3,7 +3,7 @@
 module Dashboard
   module Customer
     # Handles solo charter creation and management from the customer dashboard.
-    class ChartersController < ApplicationController # rubocop:disable Metrics/ClassLength
+    class ChartersController < ApplicationController
       before_action :authenticate_user!
       before_action :set_charter, only: %i[show edit update]
 
@@ -101,10 +101,7 @@ module Dashboard
       def setup_reset_charter_form
         @charter = Charter.new(solo: true, user: current_user, reset: true,
                                name: "#{current_user.name}'s Charter")
-        @active_charter.goals.incomplete.each do |goal|
-          @charter.goals.build(title: goal.title, description: goal.description)
-        end
-        3.times { @charter.goals.build }
+        @charter.goals.build
       end
 
       def build_reset_charter
