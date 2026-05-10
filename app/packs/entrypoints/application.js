@@ -39,4 +39,13 @@ document.addEventListener("turbo:load", () => {
   if (resetModal && dashboard && dashboard.dataset.showResetPopup === 'true') {
     new Modal(resetModal, { backdrop: 'static', keyboard: false }).show();
   }
+
+  const celebrationModal = document.getElementById('reset-celebration-modal');
+  if (celebrationModal && dashboard && dashboard.dataset.showResetCelebration === 'true') {
+    new Modal(celebrationModal).show();
+    import('canvas-confetti').then((module) => {
+      const confetti = module.default;
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+    });
+  }
 });

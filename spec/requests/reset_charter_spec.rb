@@ -204,11 +204,16 @@ RSpec.describe 'Reset Charter Flow' do
       expect(reset_charter.reload.completed_at).to be_present
     end
 
-    it 'redirects to the dashboard with a success notice' do
+    it 'redirects to the dashboard with a celebration popup' do
       patch dashboard_customer_charter_goal_path(reset_charter, goal)
       expect(response).to redirect_to(dashboard_customer_path)
       follow_redirect!
-      expect(response.body).to include('Reset complete')
+      expect(response.body).to include('data-testid="reset-celebration-modal"')
+    end
+
+    it 'stores the completed charter ID in flash' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(flash[:reset_completed_charter_id]).to eq(reset_charter.id)
     end
 
     it 'makes the original charter active after reset completion' do

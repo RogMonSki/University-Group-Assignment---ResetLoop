@@ -22,7 +22,7 @@ module Dashboard
 
             if @charter.reset? && @charter.goals.reload.all?(&:status)
               @charter.update!(completed_at: Time.current)
-              flash[:notice] = 'Reset complete! Your original charter is back — well done!'
+              flash[:reset_completed_charter_id] = @charter.id
               redirect_to dashboard_customer_path
             else
               respond_to do |format|

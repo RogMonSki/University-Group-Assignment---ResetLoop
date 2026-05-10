@@ -35,11 +35,31 @@ RSpec.describe 'Reset Charter Completion' do
     let!(:original_charter) { create(:charter, :solo, user: customer) }
     let!(:reset_charter) { create(:charter, :solo, :reset, :with_goals, user: customer, goals_count: 1) }
 
-    it 'redirects to dashboard with celebration when last goal is completed' do
+    it 'redirects to dashboard with celebration popup when last goal is completed' do
       goal = reset_charter.goals.first
       page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
-      expect(page).to have_content('Reset complete')
+      expect(page).to have_css('[data-testid="reset-celebration-modal"]')
+      expect(page).to have_content('You Did It!')
       expect(page).to have_content(original_charter.name)
+    end
+
+    it 'shows check-ins for the reset charter in the celebration popup' do
+      goal = reset_charter.goals.first
+      check_in = create(:check_in, :text, user: customer, title: 'Reset Check-in')
+      create(:check_in_goal, check_in: check_in, goal: goal)
+
+      page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
+      expect(page).to have_css('[data-testid="reset-celebration-modal"]')
+      expect(page).to have_content('Reset Check-in')
+    end
+
+    it 'does not show celebration popup on subsequent visits' do
+      goal = reset_charter.goals.first
+      page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
+      expect(page).to have_css('[data-testid="reset-celebration-modal"]')
+
+      visit dashboard_customer_path
+      expect(page).not_to have_css('[data-testid="reset-celebration-modal"]')
     end
 
     it 'makes the original charter active after reset completion' do
