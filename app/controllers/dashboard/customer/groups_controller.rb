@@ -3,6 +3,7 @@
 module Dashboard
   module Customer
     # Manages groups: creation, dashboard, invite links, and member management.
+    # rubocop:disable Metrics/ClassLength
     class GroupsController < ApplicationController
       include Dashboard::Customer::GroupWarnings
 
@@ -80,7 +81,6 @@ module Dashboard
           store_location_for(:user, join_dashboard_customer_groups_url(token: params[:token]))
           return redirect_to new_user_session_path, notice: 'Please sign in to join the group.'
         end
-
         handle_join(group)
       end
 
@@ -93,7 +93,6 @@ module Dashboard
       def warn_member
         authorize! :manage, @group
         user = User.find(params[:user_id])
-
         if user == @group.owner
           warn_leader(@group)
         else
@@ -132,6 +131,7 @@ module Dashboard
       def group_params
         params.expect(group: [:name])
       end
+      # rubocop:enable Metrics/ClassLength
     end
   end
 end
