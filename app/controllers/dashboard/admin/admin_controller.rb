@@ -82,6 +82,7 @@ module Dashboard
       def load_check_ins
         @check_in_date = parsed_check_in_date
         @check_ins = CheckIn.includes(:user).where(created_at: @check_in_date.all_day).order(created_at: :desc)
+        @reported_check_ins = CheckIn.reported_for_review.includes(:user).order(reports_count: :desc)
       end
 
       def parsed_check_in_date

@@ -70,10 +70,10 @@ module Dashboard
 
       def load_check_in_data
         @check_ins = current_user.visible_check_ins
-                                 .where(flagged_for_deletion: false)
+                                 .visible_in_feed
                                  .order(created_at: :desc)
                                  .limit(20)
-        @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
+        @total_check_ins = current_user.visible_check_ins.visible_in_feed.count
         @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
       end
 

@@ -14,6 +14,7 @@ module Dashboard
         load_check_in_counts
         load_active_customer_stats
         load_check_ins_over_time
+        load_group_check_in_stats
       end
 
       def load_check_in_counts
@@ -47,6 +48,29 @@ module Dashboard
         @check_ins_over_time = CheckIn.where(created_at: range).group_by_day(:created_at).count
         days_in_range = [(range.end.to_date - range.begin.to_date).to_i + 1, 1].max
         @avg_check_ins_per_day = safe_average(@check_in_total, days_in_range)
+      end
+
+      def load_group_check_in_stats
+        @check_ins_per_group_counts = check_ins_per_group_counts(flagged: false)
+        @flagged_check_ins_per_group_counts = check_ins_per_group_counts(flagged: true)
+        @total_check_ins_per_group = @check_ins_per_group_counts.values.sum
+        @total_flagged_check_ins_per_group = @flagged_check_ins_per_group_counts.values.sum
+        @avg_check_ins_per_group = average_of_group_counts(@check_ins_per_group_counts)
+        @avg_flagged_check_ins_per_group = average_of_group_counts(@flagged_check_ins_per_group_counts)
+      end
+
+      def check_ins_per_group_counts(flagged:)
+        Core::Group
+          .left_joins(members: :check_ins)
+          .where(check_ins: { flagged_for_deletion: flagged })
+          .group('groups.id')
+          .count('check_ins.id')
+      end
+
+      def average_of_group_counts(counts)
+        return 0.0 if counts.empty?
+
+        (counts.values.sum.to_f / counts.size).round(1)
       end
 
       def set_check_in_date_range

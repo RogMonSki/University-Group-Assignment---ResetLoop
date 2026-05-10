@@ -1,6 +1,6 @@
 - content_for(:title, @charter.name)
 - is_leader = @group.owner == current_user
-- membership = @group.group_memberships.find_or_create_by!(user: current_user)
+- membership = @group.group_memberships.find_or_create_by!(user: current_user) unless is_leader
 
 .customer-dashboard
   = render 'dashboard/navigation'
