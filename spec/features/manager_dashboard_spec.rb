@@ -109,6 +109,14 @@ RSpec.describe 'Manager Dashboard', :js do
         expect(page).to have_button('Filter')
       end
     end
+
+    it 'displays the average per group section' do
+      within('details#check_ins') do
+        expect(page).to have_content('Average per Group')
+        expect(page).to have_content('Active Check-Ins')
+        expect(page).to have_content('Flagged Check-Ins')
+      end
+    end
   end
 
   describe 'charter metrics section' do
