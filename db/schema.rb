@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_09_194928) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_09_213840) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,6 +117,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_09_194928) do
     t.index ["check_in_type"], name: "index_check_ins_on_check_in_type"
     t.index ["created_at"], name: "index_check_ins_on_created_at"
     t.index ["user_id"], name: "index_check_ins_on_user_id"
+  end
+
+  create_table "core_member_focused_goals", force: :cascade do |t|
+    t.bigint "group_membership_id", null: false
+    t.bigint "goal_id", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id"], name: "index_core_member_focused_goals_on_goal_id"
+    t.index ["group_membership_id", "goal_id"], name: "idx_member_focused_goals_on_membership_and_goal", unique: true
+    t.index ["group_membership_id"], name: "index_core_member_focused_goals_on_group_membership_id"
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
@@ -308,6 +319,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_09_194928) do
   add_foreign_key "check_in_goals", "check_ins"
   add_foreign_key "check_in_goals", "goals"
   add_foreign_key "check_ins", "users"
+  add_foreign_key "core_member_focused_goals", "goals"
+  add_foreign_key "core_member_focused_goals", "group_memberships"
   add_foreign_key "group_memberships", "groups"
   add_foreign_key "group_memberships", "users"
   add_foreign_key "groups", "users", column: "owner_id"

@@ -7,8 +7,9 @@ module Dashboard
       class ChartersController < ApplicationController
         before_action :authenticate_user!
         before_action :set_group
-        before_action :set_charter, only: %i[show edit update]
+        before_action :set_charter, only: %i[show edit update focus_goal]
         before_action :require_group_leader!, only: %i[new create edit update]
+        before_action :require_group_member!, only: :focus_goal
 
         def show
           authorize! :show, :customer_dashboard
@@ -54,6 +55,26 @@ module Dashboard
           end
         end
 
+        def focus_goal
+          authorize! :show, :customer_dashboard
+          goal = @charter.goals.find(params[:goal_id])
+          current_user_membership.toggle_goal_focus!(goal.id)
+
+          respond_to do |format|
+            format.turbo_stream { render_turbo_focus_response }
+            format.html { redirect_to dashboard_customer_group_group_charter_path(@group) }
+          end
+        end
+
+        def render_turbo_focus_response
+          membership = current_user_membership.reload
+          render turbo_stream: turbo_stream.replace(
+            "charter_goals_#{@charter.id}",
+            partial: 'dashboard/customer/groups/charters/goals_list',
+            locals: { charter: @charter, membership: membership }
+          )
+        end
+
         private
 
         def set_group
@@ -72,6 +93,18 @@ module Dashboard
           return if @group.owner == current_user || current_user.admin?
 
           redirect_to dashboard_customer_group_path(@group), alert: 'Only the group leader can manage the charter.'
+        end
+
+        def require_group_member!
+          return if current_user_membership.present?
+
+          redirect_to dashboard_customer_group_path(@group), alert: 'Only group members can prioritise goals.'
+        end
+
+        def current_user_membership
+          return @current_user_membership if defined?(@current_user_membership)
+
+          @current_user_membership = @group.group_memberships.find_by(user: current_user)
         end
 
         def charter_params

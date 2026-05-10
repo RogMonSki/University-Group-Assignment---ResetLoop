@@ -29,26 +29,52 @@ module Core
 
     belongs_to :group, class_name: 'Core::Group'
     belongs_to :user
+    has_many :member_focused_goals, class_name: 'Core::MemberFocusedGoal', dependent: :destroy
+    has_many :focused_goals,
+             -> { order('core_member_focused_goals.priority ASC') },
+             through: :member_focused_goals,
+             source: :goal
 
     validates :user_id, uniqueness: { scope: :group_id }
-    validate :not_group_owner
-    validate :group_not_full
+    validate :group_not_full, unless: :owner_membership?
 
-    after_create  { Core::Group.increment_counter(:user_count, group_id) } # rubocop:disable Rails/SkipsModelValidations
-    after_destroy { Core::Group.decrement_counter(:user_count, group_id) } # rubocop:disable Rails/SkipsModelValidations
+    after_create  :increment_group_counter, unless: :owner_membership?
+    after_destroy :decrement_group_counter, unless: :owner_membership?
+
+    def goal_focused?(goal_id)
+      member_focused_goals.exists?(goal_id: goal_id)
+    end
+
+    def toggle_goal_focus!(goal_id) # rubocop:disable Naming/PredicateMethod
+      focused = member_focused_goals.find_by(goal_id: goal_id)
+      if focused
+        focused.destroy!
+        false
+      else
+        priority = (member_focused_goals.maximum(:priority) || 0) + 1
+        member_focused_goals.create!(goal_id: goal_id, priority: priority)
+        true
+      end
+    end
 
     private
 
-    def not_group_owner
-      return unless group&.owner_id == user_id
-
-      errors.add(:base, 'The group owner is already counted as a member.')
+    def owner_membership?
+      group&.owner_id == user_id
     end
 
     def group_not_full
       return unless group&.full?
 
       errors.add(:base, "This group has reached its member limit (#{group.member_limit}).")
+    end
+
+    def increment_group_counter
+      Core::Group.increment_counter(:user_count, group_id) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    def decrement_group_counter
+      Core::Group.decrement_counter(:user_count, group_id) # rubocop:disable Rails/SkipsModelValidations
     end
   end
 end

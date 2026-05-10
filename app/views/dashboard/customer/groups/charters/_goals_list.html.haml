@@ -1,0 +1,44 @@
+- if charter.goals.any?
+  - if membership.present?
+    - focused_ids = membership.focused_goals.where(id: charter.goal_ids).pluck(:id)
+    - focused_goals = charter.goals.where(id: focused_ids).sort_by { |g| focused_ids.index(g.id) }
+    - other_ids = charter.goal_ids - focused_ids
+
+    - if focused_goals.any?
+      .card.mb-4
+        .card-header
+          %h5.mb-0
+            %i.bi-star-fill.text-warning.me-2
+            My Priority Goals
+        .card-body
+          - focused_goals.each do |goal|
+            = render 'dashboard/customer/charters/goal_item', goal: goal, charter: charter, show_focus_buttons: true, focused_goal_ids: focused_ids
+
+    - if other_ids.any?
+      .card
+        .card-header
+          %h5.mb-0
+            %i.bi-bullseye.me-2
+            Other Goals
+        .card-body
+          - charter.goals.where(id: other_ids).each do |goal|
+            = render 'dashboard/customer/charters/goal_item', goal: goal, charter: charter, show_focus_buttons: true, focused_goal_ids: focused_ids
+
+  - else
+    .card
+      .card-header
+        %h5.mb-0
+          %i.bi-bullseye.me-2
+          Goals
+      .card-body
+        - charter.goals.each do |goal|
+          = render 'dashboard/customer/charters/goal_item', goal: goal, charter: charter
+- else
+  .card
+    .card-header
+      %h5.mb-0
+        %i.bi-bullseye.me-2
+        Goals
+    .card-body
+      .text-center.py-4
+        %p.text-muted.mb-0 No goals added yet.

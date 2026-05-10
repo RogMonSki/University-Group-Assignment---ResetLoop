@@ -1,5 +1,6 @@
 - content_for(:title, @charter.name)
 - is_leader = @group.owner == current_user
+- membership = @group.group_memberships.find_or_create_by!(user: current_user)
 
 .customer-dashboard
   = render 'dashboard/navigation'
@@ -25,16 +26,5 @@
           .card-body
             = render 'dashboard/customer/charters/progress_bar', charter: @charter
 
-        -# Goals Section
-        .card
-          .card-header
-            %h5.mb-0
-              %i.bi-bullseye.me-2
-              Goals
-          .card-body
-            - if @charter.goals.any?
-              - @charter.goals.each do |goal|
-                = render 'dashboard/customer/charters/goal_item', goal: goal, charter: @charter
-            - else
-              .text-center.py-4
-                %p.text-muted.mb-0 No goals added yet.
+        #goals-container{ id: "charter_goals_#{@charter.id}" }
+          = render 'goals_list', charter: @charter, membership: membership
