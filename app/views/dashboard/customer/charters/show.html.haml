@@ -23,6 +23,10 @@
             %i.bi-arrow-counterclockwise.me-2
             %strong Reset In Progress
             — Complete all goals to restore your original charter.
+            .mt-3
+              = button_to skip_reset_dashboard_customer_charters_path, method: :post, class: 'btn btn-sm btn-outline-danger', form: { data: { turbo_confirm: 'Are you sure? Your reset progress will be lost.' } } do
+                %i.bi-skip-forward.me-1
+                Skip reset
 
         -# Progress Section
         .card.mb-4

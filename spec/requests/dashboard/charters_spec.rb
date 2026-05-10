@@ -86,6 +86,19 @@ RSpec.describe 'Dashboard::Charters' do
         post dashboard_customer_charters_path, params: valid_params
         expect(Charter.last.solo).to be true
       end
+
+      it 'rejects requests with reset param' do
+        expect do
+          post dashboard_customer_charters_path, params: {
+            charter: {
+              reset: true,
+              goals_attributes: {
+                '0' => { title: 'My first goal', description: 'Description' }
+              }
+            }
+          }
+        end.to raise_error(ActionController::UnpermittedParameters)
+      end
     end
 
     context 'when user already has a solo charter' do

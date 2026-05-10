@@ -64,7 +64,7 @@ class CheckIn < ApplicationRecord
     goal.check_in_goals
         .joins(:check_in)
         .where(check_ins: { user_id: user.id, flagged_for_deletion: false })
-        .order(Arel.sql('check_in_type = 1 DESC, check_ins.created_at ASC'))
+        .order(CheckIn.arel_table[:check_in_type].eq(1).desc, CheckIn.arel_table[:created_at].asc)
         .pluck(:check_in_id)
   end
 

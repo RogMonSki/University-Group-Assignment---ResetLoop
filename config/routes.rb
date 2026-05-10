@@ -66,6 +66,7 @@ Rails.application.routes.draw do
         resources :goals, only: [:update], module: :charters
         get :new_reset, on: :collection
         post :create_reset, on: :collection
+        post :skip_reset, on: :collection
       end
 
       resources :groups, only: %i[new create show index destroy] do

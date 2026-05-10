@@ -35,9 +35,16 @@ RSpec.describe 'Reset Charter Completion' do
     let!(:original_charter) { create(:charter, :solo, user: customer) }
     let!(:reset_charter) { create(:charter, :solo, :reset, :with_goals, user: customer, goals_count: 1) }
 
+    def toggle_goal(charter, goal)
+      visit dashboard_customer_charter_path(charter)
+      within("#goal_#{goal.id}") do
+        find('button[type="submit"]').click
+      end
+    end
+
     it 'redirects to dashboard with celebration popup when last goal is completed' do
       goal = reset_charter.goals.first
-      page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
+      toggle_goal(reset_charter, goal)
       expect(page).to have_css('[data-testid="reset-celebration-modal"]')
       expect(page).to have_content('You Did It!')
       expect(page).to have_content(original_charter.name)
@@ -48,14 +55,14 @@ RSpec.describe 'Reset Charter Completion' do
       check_in = create(:check_in, :text, user: customer, title: 'Reset Check-in')
       create(:check_in_goal, check_in: check_in, goal: goal)
 
-      page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
+      toggle_goal(reset_charter, goal)
       expect(page).to have_css('[data-testid="reset-celebration-modal"]')
       expect(page).to have_content('Reset Check-in')
     end
 
     it 'does not show celebration popup on subsequent visits' do
       goal = reset_charter.goals.first
-      page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
+      toggle_goal(reset_charter, goal)
       expect(page).to have_css('[data-testid="reset-celebration-modal"]')
 
       visit dashboard_customer_path
@@ -64,7 +71,7 @@ RSpec.describe 'Reset Charter Completion' do
 
     it 'makes the original charter active after reset completion' do
       goal = reset_charter.goals.first
-      page.driver.submit :patch, dashboard_customer_charter_goal_path(reset_charter, goal), {}
+      toggle_goal(reset_charter, goal)
       expect(customer.reload.active_charter).to eq(original_charter)
     end
   end
@@ -126,6 +133,45 @@ RSpec.describe 'Reset Charter Completion' do
       visit dashboard_customer_reset_charters_path
       click_link 'View Check-ins'
       expect(page).to have_content('Reset Check-in')
+    end
+  end
+
+  describe 'skip reset' do
+    let!(:original_charter) { create(:charter, :solo, user: customer) }
+    let!(:reset_charter) { create(:charter, :solo, :reset, user: customer) }
+
+    before do
+      customer.update!(reset_flag: true)
+    end
+
+    it 'shows the skip button on the reset charter show page' do
+      visit dashboard_customer_charter_path(reset_charter)
+      expect(page).to have_css('[data-testid="reset-in-progress-banner"]')
+      expect(page).to have_content('Skip reset')
+    end
+
+    it 'does not show the skip button on a completed reset charter' do
+      reset_charter.update!(completed_at: Time.current)
+      visit dashboard_customer_charter_path(reset_charter)
+      expect(page).not_to have_content('Skip reset')
+    end
+
+    it 'does not show the skip button on a normal charter' do
+      visit dashboard_customer_charter_path(original_charter)
+      expect(page).not_to have_content('Skip reset')
+    end
+
+    it 'skips reset and returns to dashboard with original charter' do
+      visit dashboard_customer_charter_path(reset_charter)
+      click_button 'Skip reset'
+      expect(page).to have_content('Welcome back')
+      expect(page).to have_content(original_charter.name)
+    end
+
+    it 'removes the reset charter from the database' do
+      visit dashboard_customer_charter_path(reset_charter)
+      click_button 'Skip reset'
+      expect(Charter.exists?(reset_charter.id)).to be false
     end
   end
 end
