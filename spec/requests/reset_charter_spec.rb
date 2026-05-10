@@ -29,9 +29,10 @@ RSpec.describe 'Reset Charter Flow' do
 
   describe 'GET /dashboard/customer/charters/new_reset' do
     context 'when the user has an existing charter' do
-      let!(:charter) { create(:charter, :solo, user: user) }
+      let(:charter) { create(:charter, :solo, user: user) }
 
       it 'renders the reset charter form' do
+        charter
         get new_reset_dashboard_customer_charters_path
         expect(response).to have_http_status(:success)
         expect(response.body).to include('Reset Your Charter')
