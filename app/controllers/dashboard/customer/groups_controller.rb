@@ -17,13 +17,16 @@ module Dashboard
 
       def show
         authorize! :show, :customer_dashboard
-        group_user_ids = [@group.owner_id] + @group.members.pluck(:id)
-        @group_check_ins = CheckIn.where(user_id: group_user_ids)
+        return unless @group.charter
+
+        @group_check_ins = CheckIn.joins(:goals)
+                                  .where(goals: { owner_type: 'Charter', owner_id: @group.charter.id })
                                   .where(flagged_for_deletion: false)
                                   .within_retention(current_user.user_subscriptions&.retention_days || 7)
                                   .order(created_at: :desc)
                                   .limit(20)
                                   .includes(:user, :goals, media_attachment: :blob)
+                                  .distinct
       end
 
       def new
