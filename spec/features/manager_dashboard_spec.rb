@@ -113,9 +113,11 @@ RSpec.describe 'Manager Dashboard', :js do
 
   describe 'charter metrics section' do
     before do
-      create(:charter, created_at: 1.week.ago)
+      create(:charter, reset: false, created_at: 1.week.ago)
+      create(:charter, reset: true, created_at: 2.days.ago)
+      create(:charter, reset: true, created_at: 1.day.ago)
       visit dashboard_manager_path
-      find('summary', text: 'Charters').click
+      find('[data-testid="accordion-summary-charters"]').click
     end
 
     it 'displays the charter date filter form' do
@@ -123,6 +125,48 @@ RSpec.describe 'Manager Dashboard', :js do
         expect(page).to have_field('charter_start_date')
         expect(page).to have_field('charter_end_date')
         expect(page).to have_button('Filter')
+      end
+    end
+
+    it 'displays the total charters card with correct count' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="total-charters-count"]', text: '3')
+      end
+    end
+
+    it 'displays the total reset charters card with correct count' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="total-reset-charters-count"]', text: '2')
+      end
+    end
+
+    it 'displays the total standard charters card with correct count' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="total-standard-charters-count"]', text: '1')
+      end
+    end
+
+    it 'displays the charters over time chart tabs' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="charter-time-tabs"]')
+        expect(page).to have_css('[data-testid="charter-weekly-tab"]')
+        expect(page).to have_css('[data-testid="charter-monthly-tab"]')
+      end
+    end
+
+    it 'displays the reset charters over time chart tabs' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="reset-charter-time-tabs"]')
+        expect(page).to have_css('[data-testid="reset-weekly-tab"]')
+        expect(page).to have_css('[data-testid="reset-monthly-tab"]')
+      end
+    end
+
+    it 'displays the standard charters over time chart tabs' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="standard-charter-time-tabs"]')
+        expect(page).to have_css('[data-testid="standard-weekly-tab"]')
+        expect(page).to have_css('[data-testid="standard-monthly-tab"]')
       end
     end
   end

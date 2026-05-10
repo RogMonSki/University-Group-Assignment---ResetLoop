@@ -1,7 +1,7 @@
 .dashboard-accordion#dashboard-accordion
   - tabs.each_with_index do |tab, index|
     %details.dashboard-accordion-item{ id: tab[:id], open: ('open' if index.zero?) }
-      %summary.dashboard-accordion-header
+      %summary.dashboard-accordion-header{ data: { testid: "accordion-summary-#{tab[:id]}" } }
         %i{ class: "#{tab[:icon]} me-2" }
         = tab[:label]
         %span.accordion-arrow.ms-auto

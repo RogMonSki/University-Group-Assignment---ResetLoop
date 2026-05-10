@@ -6,6 +6,7 @@
 #
 #  id         :bigint           not null, primary key
 #  name       :string           not null
+#  reset      :boolean          default(FALSE), not null
 #  solo       :boolean          default(FALSE), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -44,6 +45,8 @@ class Charter < ApplicationRecord
 
   scope :solo, -> { where(solo: true) }
   scope :group_charters, -> { where(solo: false) }
+  scope :reset_charters, -> { where(reset: true) }
+  scope :non_reset, -> { where(reset: false) }
 
   def completed_goals_count
     goals.where(status: true).count
@@ -74,7 +77,9 @@ class Charter < ApplicationRecord
 
   def solo_charter_uniqueness
     return unless solo? && user_id.present?
-    return unless Charter.exists?(user_id: user_id, solo: true)
+    return if reset? # Multiple reset charters are allowed
+
+    return unless Charter.exists?(user_id: user_id, solo: true, reset: false)
 
     errors.add(:base, 'You already have a solo charter. Only one solo charter is allowed.')
   end

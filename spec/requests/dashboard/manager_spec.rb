@@ -113,6 +113,67 @@ RSpec.describe 'Manager Dashboard' do
         end
       end
 
+      context 'when viewing Charter Metrics' do
+        before do
+          Charter.destroy_all
+          create(:charter, reset: false, created_at: 3.days.ago)
+          create(:charter, reset: true, created_at: 2.days.ago)
+          create(:charter, reset: true, created_at: 1.day.ago)
+        end
+
+        it 'shows correct counts for all charter types', :aggregate_failures do
+          get dashboard_manager_path
+          doc = Nokogiri::HTML(response.body)
+
+          total = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
+          expect(total).to eq('3')
+
+          reset_total = doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip
+          expect(reset_total).to eq('2')
+
+          standard_total = doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip
+          expect(standard_total).to eq('1')
+        end
+
+        it 'renders chart over time tabs for all charter types', :aggregate_failures do
+          get dashboard_manager_path
+
+          expect(response.body).to include('data-testid="charter-time-tabs"')
+          expect(response.body).to include('data-testid="reset-charter-time-tabs"')
+          expect(response.body).to include('data-testid="standard-charter-time-tabs"')
+        end
+
+        it 'filters all charter types by date range', :aggregate_failures do
+          create(:charter, reset: false, created_at: 30.days.ago)
+
+          get dashboard_manager_path, params: {
+            charter_start_date: 7.days.ago.to_date.to_s,
+            charter_end_date: Time.zone.today.to_s
+          }
+
+          doc = Nokogiri::HTML(response.body)
+          total = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
+          expect(total).to eq('3')
+
+          reset_total = doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip
+          expect(reset_total).to eq('2')
+
+          standard_total = doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip
+          expect(standard_total).to eq('1')
+        end
+
+        it 'shows zero counts when no charters exist' do
+          Charter.destroy_all
+
+          get dashboard_manager_path
+          doc = Nokogiri::HTML(response.body)
+
+          expect(doc.at_css('[data-testid="total-charters-count"]')&.text&.strip).to eq('0')
+          expect(doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip).to eq('0')
+          expect(doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip).to eq('0')
+        end
+      end
+
       context 'when viewing Group Metrics' do
         before do
           owner_a = create(:user, :customer)

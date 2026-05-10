@@ -1,0 +1,18 @@
+.card.h-100.shadow-sm
+  .card-body
+    %h5.card-title.text-muted.mb-3 Standard Charters Created Over Time
+
+    -# Bootstrap Tabs for toggling timeframes
+    %ul.nav.nav-tabs{ role: "tablist", data: { testid: 'standard-charter-time-tabs' } }
+      %li.nav-item{ role: "presentation" }
+        %button.nav-link.active{ "data-bs-toggle" => "tab", "data-bs-target" => "#non-reset-weekly", type: "button", role: "tab", data: { testid: 'standard-weekly-tab' } } Weekly
+      %li.nav-item{ role: "presentation" }
+        %button.nav-link{ "data-bs-toggle" => "tab", "data-bs-target" => "#non-reset-monthly", type: "button", role: "tab", data: { testid: 'standard-monthly-tab' } } Monthly
+
+    -# Chartkick rendering within tab panes
+    .tab-content.pt-3
+      #non-reset-weekly.tab-pane.fade.show.active{ role: "tabpanel" }
+        = line_chart by_week, xtitle: "Week", ytitle: "Standard Charters", empty: "No data available"
+
+      #non-reset-monthly.tab-pane.fade{ role: "tabpanel" }
+        = line_chart by_month, xtitle: "Month", ytitle: "Standard Charters", empty: "No data available"

@@ -38,6 +38,49 @@ class CheckIn < ApplicationRecord
   scope :this_month, -> { where(created_at: Time.current.beginning_of_month..) }
   scope :within_retention, ->(days) { where(created_at: days.days.ago..) }
 
+  def self.progressive_for_user(user, limit: 5)
+    charter = user.active_charter
+    return none unless charter
+
+    top_goal = goal_with_most_check_ins(charter)
+    return fallback_check_ins(user, limit) unless top_goal
+
+    check_in_ids = check_in_ids_for_goal(top_goal, user)
+    evenly_spaced_ids = evenly_spaced_ids_from(check_in_ids, limit)
+    where(id: evenly_spaced_ids, user_id: user.id, flagged_for_deletion: false)
+      .order(created_at: :asc)
+  end
+
+  def self.goal_with_most_check_ins(charter)
+    charter.goals
+           .joins(:check_in_goals)
+           .group('goals.id')
+           .order('COUNT(check_in_goals.id) DESC')
+           .limit(1)
+           .first
+  end
+
+  def self.check_in_ids_for_goal(goal, user)
+    goal.check_in_goals
+        .joins(:check_in)
+        .where(check_ins: { user_id: user.id, flagged_for_deletion: false })
+        .order(Arel.sql('check_in_type = 1 DESC, check_ins.created_at ASC'))
+        .pluck(:check_in_id)
+  end
+
+  def self.fallback_check_ins(user, limit)
+    where(user_id: user.id, flagged_for_deletion: false)
+      .order(created_at: :desc)
+      .limit(limit)
+  end
+
+  def self.evenly_spaced_ids_from(ids, limit)
+    return ids if ids.length <= limit
+
+    step = (ids.length - 1).to_f / (limit - 1)
+    (0...limit).map { |i| ids[(i * step).round] }
+  end
+
   validates :check_in_type, presence: true
   validates :title, presence: true
   validate :acceptable_media, if: -> { media.attached? }

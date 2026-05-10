@@ -18,11 +18,11 @@
           = f.submit 'Filter', class: 'btn btn-sm btn-primary w-100'
 
     -# Bootstrap Tabs for toggling timeframes
-    %ul.nav.nav-tabs#charterTimeTabs{ role: "tablist" }
+    %ul.nav.nav-tabs{ role: "tablist", data: { testid: 'charter-time-tabs' } }
       %li.nav-item{ role: "presentation" }
-        %button#weekly-tab.nav-link.active{ "data-bs-toggle" => "tab", "data-bs-target" => "#weekly", type: "button", role: "tab" } Weekly
+        %button.nav-link.active{ "data-bs-toggle" => "tab", "data-bs-target" => "#weekly", type: "button", role: "tab", data: { testid: 'charter-weekly-tab' } } Weekly
       %li.nav-item{ role: "presentation" }
-        %button#monthly-tab.nav-link{ "data-bs-toggle" => "tab", "data-bs-target" => "#monthly", type: "button", role: "tab" } Monthly
+        %button.nav-link{ "data-bs-toggle" => "tab", "data-bs-target" => "#monthly", type: "button", role: "tab", data: { testid: 'charter-monthly-tab' } } Monthly
 
     -# Chartkick rendering within tab panes
     .tab-content.pt-3

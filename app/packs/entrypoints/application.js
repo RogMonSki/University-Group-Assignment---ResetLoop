@@ -33,4 +33,10 @@ document.addEventListener("turbo:load", () => {
 
   const flaggedModal = document.getElementById('flagged-check-ins-modal');
   if (flaggedModal) new Modal(flaggedModal).show();
+
+  const resetModal = document.getElementById('reset-popup-modal');
+  const dashboard = document.querySelector('.customer-dashboard');
+  if (resetModal && dashboard && dashboard.dataset.showResetPopup === 'true') {
+    new Modal(resetModal, { backdrop: 'static', keyboard: false }).show();
+  }
 });

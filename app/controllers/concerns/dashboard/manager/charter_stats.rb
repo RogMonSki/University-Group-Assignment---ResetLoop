@@ -16,6 +16,21 @@ module Dashboard
         @total_charters = Charter.where(created_at: range).count
         @charters_by_week = Charter.where(created_at: range).group_by_week(:created_at).count
         @charters_by_month = Charter.where(created_at: range).group_by_month(:created_at).count
+
+        load_reset_charter_stats(range)
+        load_non_reset_charter_stats(range)
+      end
+
+      def load_reset_charter_stats(range)
+        @total_reset_charters = Charter.reset_charters.where(created_at: range).count
+        @reset_charters_by_week = Charter.reset_charters.where(created_at: range).group_by_week(:created_at).count
+        @reset_charters_by_month = Charter.reset_charters.where(created_at: range).group_by_month(:created_at).count
+      end
+
+      def load_non_reset_charter_stats(range)
+        @total_non_reset_charters = Charter.non_reset.where(created_at: range).count
+        @non_reset_charters_by_week = Charter.non_reset.where(created_at: range).group_by_week(:created_at).count
+        @non_reset_charters_by_month = Charter.non_reset.where(created_at: range).group_by_month(:created_at).count
       end
 
       def set_charter_date_range

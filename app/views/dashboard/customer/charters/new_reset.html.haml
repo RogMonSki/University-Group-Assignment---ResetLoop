@@ -1,0 +1,17 @@
+- content_for(:title, 'Reset Your Charter')
+
+.customer-dashboard
+  = render 'dashboard/navigation'
+
+  .container.py-4
+    .row.mb-4
+      .col-12
+        %h1.h3.mb-1 Reset Your Charter
+        %p.text-muted.mb-0
+          Life happens — this charter is your chance to get back on track. Set a few simple, manageable goals
+          to ease yourself back in. Once you complete them, your original charter will return.
+          Keep it light and achievable.
+
+    .row.justify-content-center
+      .col-lg-8
+        = render 'dashboard/customer/charters/form', charter: @charter, url: create_reset_dashboard_customer_charters_path
