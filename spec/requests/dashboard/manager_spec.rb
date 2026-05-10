@@ -346,7 +346,7 @@ RSpec.describe 'Manager Dashboard' do
 
         context 'when viewing average check-ins per group' do
           it 'shows average check-ins per group section', :aggregate_failures do
-            group = Core::Group.first
+            group = create(:group, owner: create(:user, :customer))
             member = create(:user, :customer)
             create(:group_membership, group: group, user: member)
             create(:check_in, user: member, check_in_type: :text)
