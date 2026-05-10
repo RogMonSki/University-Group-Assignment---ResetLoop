@@ -79,7 +79,7 @@ class CheckIn < ApplicationRecord
   def self.check_in_ids_for_goal(goal, user)
     goal.check_in_goals
         .joins(:check_in)
-        .where(check_ins: { user_id: user.id, flagged_for_deletion: false , reports_count: ...REPORT_THRESHOLD})
+        .where(check_ins: { user_id: user.id, flagged_for_deletion: false, reports_count: ...REPORT_THRESHOLD })
         .order(CheckIn.arel_table[:check_in_type].eq(1).desc, CheckIn.arel_table[:created_at].asc)
         .pluck(:check_in_id)
   end
