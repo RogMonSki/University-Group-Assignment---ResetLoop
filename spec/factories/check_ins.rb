@@ -8,6 +8,7 @@
 #  caption              :text
 #  check_in_type        :integer          default("text"), not null
 #  flagged_for_deletion :boolean          default(FALSE), not null
+#  reports_count        :integer          default(0), not null
 #  title                :string           default(""), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null

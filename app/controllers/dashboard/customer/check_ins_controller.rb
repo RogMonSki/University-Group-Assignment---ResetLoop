@@ -30,6 +30,26 @@ module Dashboard
         redirect_back_or_to(dashboard_admin_path)
       end
 
+      def report
+        @check_in = CheckIn.find(params[:id])
+        authorize! :report, @check_in
+        return redirect_back_or_to(dashboard_customer_path, alert: report_error_message) if report_error_message
+
+        unless @check_in.report!(current_user)
+          return redirect_back_or_to(dashboard_customer_path, alert: 'You have already reported this check-in.')
+        end
+
+        redirect_back_or_to(dashboard_customer_path, notice: 'Check-in reported.')
+      end
+
+      def clear_reports
+        @check_in = CheckIn.find(params[:id])
+        authorize! :clear_reports, @check_in
+        @check_in.update_column(:reports_count, 0) # rubocop:disable Rails/SkipsModelValidations
+
+        redirect_back_or_to(dashboard_admin_path)
+      end
+
       def create
         authorize! :create, CheckIn
         return render_no_charter_error if current_user.all_charters.none?
@@ -50,7 +70,7 @@ module Dashboard
 
       def fetch_check_ins(offset)
         current_user.visible_check_ins
-                    .where(flagged_for_deletion: false)
+                    .visible_in_feed
                     .order(created_at: :desc)
                     .offset(offset)
                     .limit(20)
@@ -58,7 +78,7 @@ module Dashboard
       end
 
       def fetch_check_ins_total
-        current_user.visible_check_ins.where(flagged_for_deletion: false).count
+        current_user.visible_check_ins.visible_in_feed.count
       end
 
       def toggle_flagged_status
@@ -131,6 +151,12 @@ module Dashboard
           media_url: check_in.media.attached? ? url_for(check_in.media) : nil,
           goals: check_in.goals.map { |g| { id: g.id, title: g.title } }
         }
+      end
+
+      def report_error_message
+        return 'You cannot report your own check-in.' if @check_in.user == current_user
+
+        nil
       end
     end
     # rubocop:enable Metrics/ClassLength

@@ -14,6 +14,7 @@ class Ability
     setup_customer_ability(user)
     can :create, CheckIn
     can :read, CheckIn, user_id: user.id
+    can :report, CheckIn
 
     # managers can access the manager dashboard
     setup_manager_ability(user)
@@ -55,6 +56,7 @@ class Ability
     can :show, :admin_dashboard
     can :manage, User
     can :flag, CheckIn
+    can :clear_reports, CheckIn
     can :manage, Charter
     can :manage, Core::Group
     can :manage, Content::Faq

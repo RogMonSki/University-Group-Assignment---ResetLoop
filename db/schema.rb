@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_10_153931) do
+
+ActiveRecord::Schema[8.0].define(version: 2026_05_10_160244) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,9 +118,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_10_153931) do
     t.datetime "updated_at", null: false
     t.string "title", default: "", null: false
     t.boolean "flagged_for_deletion", default: false, null: false
+    t.integer "reports_count", default: 0, null: false
     t.index ["check_in_type"], name: "index_check_ins_on_check_in_type"
     t.index ["created_at"], name: "index_check_ins_on_created_at"
     t.index ["user_id"], name: "index_check_ins_on_user_id"
+  end
+
+  create_table "content_reports", force: :cascade do |t|
+    t.bigint "check_in_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["check_in_id", "user_id"], name: "index_content_reports_on_check_in_id_and_user_id", unique: true
+    t.index ["check_in_id"], name: "index_content_reports_on_check_in_id"
+    t.index ["user_id"], name: "index_content_reports_on_user_id"
   end
 
   create_table "core_member_focused_goals", force: :cascade do |t|
@@ -326,6 +338,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_10_153931) do
   add_foreign_key "check_in_goals", "check_ins"
   add_foreign_key "check_in_goals", "goals"
   add_foreign_key "check_ins", "users"
+  add_foreign_key "content_reports", "check_ins"
+  add_foreign_key "content_reports", "users"
   add_foreign_key "core_member_focused_goals", "goals"
   add_foreign_key "core_member_focused_goals", "group_memberships"
   add_foreign_key "group_memberships", "groups"

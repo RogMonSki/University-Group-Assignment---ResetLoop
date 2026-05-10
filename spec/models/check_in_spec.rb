@@ -8,6 +8,7 @@
 #  caption              :text
 #  check_in_type        :integer          default("text"), not null
 #  flagged_for_deletion :boolean          default(FALSE), not null
+#  reports_count        :integer          default(0), not null
 #  title                :string           default(""), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -303,6 +304,79 @@ RSpec.describe CheckIn do
         old_check_in = create(:check_in, created_at: 30.days.ago)
         expect(described_class.within_retention(90)).to include(old_check_in)
       end
+    end
+
+    describe '.visible_in_feed' do
+      it 'includes check-ins that are not flagged and have fewer than 3 reports' do
+        check_in = create(:check_in)
+        expect(described_class.visible_in_feed).to include(check_in)
+      end
+
+      it 'excludes check-ins flagged for deletion' do
+        check_in = create(:check_in, flagged_for_deletion: true)
+        expect(described_class.visible_in_feed).not_to include(check_in)
+      end
+
+      it 'excludes check-ins with 3 or more reports' do
+        check_in = create(:check_in, reports_count: 3)
+        expect(described_class.visible_in_feed).not_to include(check_in)
+      end
+
+      it 'includes check-ins with 2 reports' do
+        check_in = create(:check_in, reports_count: 2)
+        expect(described_class.visible_in_feed).to include(check_in)
+      end
+    end
+
+    describe '.reported_for_review' do
+      it 'includes check-ins with 3 or more reports that are not flagged' do
+        check_in = create(:check_in, reports_count: 3)
+        expect(described_class.reported_for_review).to include(check_in)
+      end
+
+      it 'excludes check-ins with fewer than 3 reports' do
+        check_in = create(:check_in, reports_count: 2)
+        expect(described_class.reported_for_review).not_to include(check_in)
+      end
+
+      it 'excludes check-ins that are flagged for deletion' do
+        check_in = create(:check_in, reports_count: 5, flagged_for_deletion: true)
+        expect(described_class.reported_for_review).not_to include(check_in)
+      end
+    end
+  end
+
+  describe '#report!' do
+    let(:user) { create(:user, :customer) }
+
+    it 'increments reports_count by 1' do
+      check_in = create(:check_in, reports_count: 0)
+      check_in.report!(user)
+      expect(check_in.reports_count).to eq(1)
+    end
+
+    it 'creates a content report record' do
+      check_in = create(:check_in, reports_count: 0)
+      check_in.report!(user)
+      expect(check_in.content_reports.count).to eq(1)
+      expect(check_in.content_reports.first.user).to eq(user)
+    end
+
+    it 'does not increment if the same user reports again' do
+      check_in = create(:check_in, reports_count: 0)
+      check_in.report!(user)
+      check_in.report!(user)
+      expect(check_in.reports_count).to eq(1)
+      expect(check_in.content_reports.count).to eq(1)
+    end
+
+    it 'allows different users to report the same check-in' do
+      check_in = create(:check_in, reports_count: 0)
+      other_user = create(:user, :customer)
+      check_in.report!(user)
+      check_in.report!(other_user)
+      expect(check_in.reports_count).to eq(2)
+      expect(check_in.content_reports.count).to eq(2)
     end
   end
 

@@ -343,6 +343,82 @@ RSpec.describe 'Manager Dashboard' do
           end
           # rubocop:enable RSpec/NestedGroups
         end
+
+        context 'when viewing average check-ins per group' do
+          it 'shows average check-ins per group section', :aggregate_failures do
+            group = Core::Group.first
+            member = create(:user, :customer)
+            create(:group_membership, group: group, user: member)
+            create(:check_in, user: member, check_in_type: :text)
+            create(:check_in, user: member, check_in_type: :text)
+
+            get dashboard_manager_path
+
+            expect(response.body).to include('Average per Group')
+            expect(response.body).to include('Active Check-Ins')
+            expect(response.body).to include('Flagged Check-Ins')
+          end
+
+          it 'calculates correct average check-ins per group', :aggregate_failures do
+            group_a = create(:group, owner: create(:user, :customer))
+            group_b = create(:group, owner: create(:user, :customer))
+
+            member_a = create(:user, :customer)
+            member_b = create(:user, :customer)
+            create(:group_membership, group: group_a, user: member_a)
+            create(:group_membership, group: group_b, user: member_b)
+
+            3.times { create(:check_in, user: member_a, check_in_type: :text) }
+            create(:check_in, user: member_b, check_in_type: :text)
+
+            get dashboard_manager_path
+
+            doc = Nokogiri::HTML(response.body)
+            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            expect(card.text).to include('2.0')
+          end
+
+          it 'excludes flagged check-ins from active average', :aggregate_failures do
+            group = create(:group, owner: create(:user, :customer))
+            member = create(:user, :customer)
+            create(:group_membership, group: group, user: member)
+            create(:check_in, user: member, check_in_type: :text)
+            create(:check_in, user: member, check_in_type: :text, flagged_for_deletion: true)
+
+            get dashboard_manager_path
+
+            doc = Nokogiri::HTML(response.body)
+            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            expect(card.text).to include('1.0')
+            expect(card.text).to include('1.0')
+          end
+
+          it 'shows 0.0 when there are no groups' do
+            Core::Group.destroy_all
+
+            get dashboard_manager_path
+
+            doc = Nokogiri::HTML(response.body)
+            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            expect(card.text).to include('0.0')
+          end
+
+          it 'counts check-ins per group when user is in multiple groups' do
+            user_in_both = create(:user, :customer)
+            group_a = create(:group, owner: create(:user, :customer))
+            group_b = create(:group, owner: create(:user, :customer))
+            create(:group_membership, group: group_a, user: user_in_both)
+            create(:group_membership, group: group_b, user: user_in_both)
+
+            4.times { create(:check_in, user: user_in_both, check_in_type: :text) }
+
+            get dashboard_manager_path
+
+            doc = Nokogiri::HTML(response.body)
+            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            expect(card.text).to include('4.0')
+          end
+        end
       end
 
       context 'when viewing Active Users' do

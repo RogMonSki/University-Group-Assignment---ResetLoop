@@ -1,3 +1,4 @@
+-# locals: (check_ins:, check_in_date:, reported_check_ins:)
 .card.h-100
   .card-header.d-flex.justify-content-between.align-items-center
     %h5.mb-0
@@ -19,18 +20,28 @@
               %th Email
               %th Title
               %th.text-center Type
+              %th.text-center Reports
               %th.text-center Time
               %th.text-end Action
           %tbody
             - badge_class = { 'text' => 'bg-secondary', 'photo' => 'bg-primary', 'video' => 'bg-danger', 'voice' => 'bg-warning text-dark' }
             - check_ins.each do |check_in|
-              %tr
+              %tr{ class: check_in.reports_count >= CheckIn::REPORT_THRESHOLD ? 'table-warning' : '' }
                 %td= check_in.user.name.presence || '—'
                 %td
                   %small= check_in.user.email
                 %td= check_in.title
                 %td.text-center
                   %span.badge{ class: badge_class[check_in.check_in_type] }= check_in.check_in_type.capitalize
+                %td.text-center
+                  - if check_in.reports_count >= CheckIn::REPORT_THRESHOLD
+                    %span.badge.bg-danger
+                      %i.bi-eye-slash-fill.me-1
+                      = check_in.reports_count
+                  - elsif check_in.reports_count > 0
+                    %span.badge.bg-warning.text-dark= check_in.reports_count
+                  - else
+                    %span.text-muted —
                 %td.text-center
                   %small.text-muted= check_in.created_at.strftime('%H:%M')
                 %td.text-end
@@ -55,10 +66,55 @@
                       - else
                         %i.bi.bi-trash.me-1
                         Delete
+                    - if check_in.reports_count > 0
+                      = button_to clear_reports_dashboard_customer_check_in_path(check_in), method: :patch,
+                          class: 'btn btn-sm btn-outline-secondary',
+                          form: { style: 'display:inline' } do
+                        %i.bi.bi-x-circle.me-1
+                        Clear
     - else
       .text-center.text-muted.py-4
         %i.bi-journal-x.display-4.d-block.mb-2
         %p No check-ins for this date
+
+  - if reported_check_ins.any?
+    .card-footer.bg-light.border-top
+      %h6.mb-3
+        %i.bi-flag-fill.text-danger.me-2
+        Reported Content
+        %span.badge.bg-danger= reported_check_ins.count
+      .table-responsive
+        %table.table.table-sm.table-hover.align-middle
+          %thead
+            %tr
+              %th Name
+              %th Title
+              %th.text-center Reports
+              %th.text-center Date
+              %th.text-end Action
+          %tbody
+            - reported_check_ins.each do |check_in|
+              %tr{ class: check_in.reports_count >= CheckIn::REPORT_THRESHOLD ? 'table-warning' : '' }
+                %td= check_in.user.name.presence || '—'
+                %td= check_in.title
+                %td.text-center
+                  %span.badge.bg-danger
+                    %i.bi-eye-slash-fill.me-1
+                    = check_in.reports_count
+                %td.text-center
+                  %small.text-muted= check_in.created_at.strftime('%b %d')
+                %td.text-end
+                  .d-flex.justify-content-end.gap-2
+                    = button_to flag_dashboard_customer_check_in_path(check_in), method: :patch,
+                        class: 'btn btn-sm btn-outline-danger',
+                        form: { style: 'display:inline' } do
+                      %i.bi.bi-trash.me-1
+                      Flag
+                    = button_to clear_reports_dashboard_customer_check_in_path(check_in), method: :patch,
+                        class: 'btn btn-sm btn-outline-secondary',
+                        form: { style: 'display:inline' } do
+                      %i.bi.bi-x-circle.me-1
+                      Clear
 
 .modal.fade#check-in-detail-modal{ tabindex: '-1', aria_labelledby: 'check-in-detail-modal-label', aria_hidden: 'true' }
   .modal-dialog.modal-dialog-centered.modal-lg

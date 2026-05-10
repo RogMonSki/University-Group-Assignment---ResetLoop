@@ -103,7 +103,8 @@ module DashboardHelper
         icon: 'bi-journal-check',
         cards: [
           { partial: 'dashboard/admin/check_ins', cols: 'col-12',
-            locals: { check_ins: :@check_ins, check_in_date: :@check_in_date } }
+            locals: { check_ins: :@check_ins, check_in_date: :@check_in_date,
+                      reported_check_ins: :@reported_check_ins } }
         ]
       },
       {

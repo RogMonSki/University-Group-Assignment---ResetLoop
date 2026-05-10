@@ -88,7 +88,16 @@
                         %div
                           %span.badge.rounded-pill.bg-amber.me-1= check_in.check_in_type.capitalize
                           %small.text-muted= check_in.user.name
-                        %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                        .d-flex.align-items-center.gap-2
+                          %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                          - unless check_in.user == current_user || @reported_check_in_ids.include?(check_in.id)
+                            = button_to report_dashboard_customer_check_in_path(check_in),
+                                method: :post,
+                                class: 'btn btn-sm btn-outline-danger btn-report',
+                                data: { confirm: 'Are you sure you want to report this check-in?' },
+                                title: 'Report inappropriate content' do
+                              %i.bi-flag-fill.me-1
+                              Report
                       %p.fw-semibold.mb-1= check_in.title
                       - if check_in.caption.present?
                         %p.mb-2.text-muted= check_in.caption
@@ -124,7 +133,7 @@
                 %span.badge.bg-amber Leader
 
               -# Member rows
-              - @group.members.each do |member|
+              - @group.members.where.not(id: @group.owner_id).each do |member|
                 .list-group-item.d-flex.justify-content-between.align-items-center
                   .d-flex.align-items-center.gap-2
                     %i.bi-person.fs-5.text-muted

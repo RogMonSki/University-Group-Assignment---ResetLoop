@@ -8,6 +8,7 @@
 #  caption              :text
 #  check_in_type        :integer          default("text"), not null
 #  flagged_for_deletion :boolean          default(FALSE), not null
+#  reports_count        :integer          default(0), not null
 #  title                :string           default(""), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -31,12 +32,27 @@ class CheckIn < ApplicationRecord
   has_one_attached :media
   has_many :check_in_goals, dependent: :destroy
   has_many :goals, through: :check_in_goals
+  has_many :content_reports, dependent: :destroy
 
   enum :check_in_type, { text: 0, photo: 1, video: 2, voice: 3 }
+
+  REPORT_THRESHOLD = 3
 
   scope :this_week, -> { where(created_at: Time.current.beginning_of_week..) }
   scope :this_month, -> { where(created_at: Time.current.beginning_of_month..) }
   scope :within_retention, ->(days) { where(created_at: days.days.ago..) }
+  scope :visible_in_feed, -> { where(flagged_for_deletion: false, reports_count: ...REPORT_THRESHOLD) }
+  scope :reported_for_review, -> { where(reports_count: REPORT_THRESHOLD.., flagged_for_deletion: false) }
+
+  def report!(user)
+    report = content_reports.create(user: user)
+    return false unless report.persisted?
+
+    increment!(:reports_count) # rubocop:disable Rails/SkipsModelValidations
+    true
+  rescue ActiveRecord::RecordNotUnique
+    false
+  end
 
   def self.progressive_for_user(user, limit: 5)
     charter = user.active_charter
@@ -47,8 +63,8 @@ class CheckIn < ApplicationRecord
 
     check_in_ids = check_in_ids_for_goal(top_goal, user)
     evenly_spaced_ids = evenly_spaced_ids_from(check_in_ids, limit)
-    where(id: evenly_spaced_ids, user_id: user.id, flagged_for_deletion: false)
-      .order(created_at: :asc)
+    where(id: evenly_spaced_ids, user_id: user.id).visible_in_feed
+                                                  .order(created_at: :asc)
   end
 
   def self.goal_with_most_check_ins(charter)
@@ -63,15 +79,15 @@ class CheckIn < ApplicationRecord
   def self.check_in_ids_for_goal(goal, user)
     goal.check_in_goals
         .joins(:check_in)
-        .where(check_ins: { user_id: user.id, flagged_for_deletion: false })
+        .where(check_ins: { user_id: user.id, flagged_for_deletion: false , reports_count: ...REPORT_THRESHOLD})
         .order(CheckIn.arel_table[:check_in_type].eq(1).desc, CheckIn.arel_table[:created_at].asc)
         .pluck(:check_in_id)
   end
 
   def self.fallback_check_ins(user, limit)
-    where(user_id: user.id, flagged_for_deletion: false)
-      .order(created_at: :desc)
-      .limit(limit)
+    visible_in_feed.where(user_id: user.id)
+                   .order(created_at: :desc)
+                   .limit(limit)
   end
 
   def self.evenly_spaced_ids_from(ids, limit)
