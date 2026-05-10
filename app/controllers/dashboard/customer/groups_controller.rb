@@ -22,7 +22,7 @@ module Dashboard
 
         @group_check_ins = CheckIn.joins(:goals)
                                   .where(goals: { owner_type: 'Charter', owner_id: @group.charter.id })
-                                  .where(flagged_for_deletion: false)
+                                  .visible_in_feed
                                   .within_retention(current_user.user_subscriptions&.retention_days || 7)
                                   .order(created_at: :desc)
                                   .limit(20)

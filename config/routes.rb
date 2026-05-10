@@ -87,6 +87,8 @@ Rails.application.routes.draw do
       resources :check_ins, only: %i[create index] do
         member do
           patch :flag
+          post :report
+          patch :clear_reports
         end
       end
     end

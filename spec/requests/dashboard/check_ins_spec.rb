@@ -482,4 +482,88 @@ RSpec.describe 'Dashboard::CheckIns' do
       end
     end
   end
+
+  describe 'POST /dashboard/customer/check_ins/:id/report' do
+    let(:author) { create(:user, :customer) }
+    let(:reporter) { create(:user, :customer) }
+    let(:check_in) { create(:check_in, user: author) }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        post report_dashboard_customer_check_in_path(check_in)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in' do
+      before { sign_in reporter }
+
+      it 'increments the reports_count' do
+        expect { post report_dashboard_customer_check_in_path(check_in) }
+          .to change { check_in.reload.reports_count }.by(1)
+      end
+
+      it 'redirects back after reporting' do
+        post report_dashboard_customer_check_in_path(check_in)
+        expect(response).to have_http_status(:redirect)
+      end
+
+      it 'prevents the same user from reporting multiple times' do
+        post report_dashboard_customer_check_in_path(check_in)
+        post report_dashboard_customer_check_in_path(check_in)
+        expect(check_in.reload.reports_count).to eq(1)
+      end
+
+      it 'allows different users to report the same check-in' do
+        other_reporter = create(:user, :customer)
+        post report_dashboard_customer_check_in_path(check_in)
+        sign_in other_reporter
+        post report_dashboard_customer_check_in_path(check_in)
+        expect(check_in.reload.reports_count).to eq(2)
+      end
+    end
+  end
+
+  describe 'PATCH /dashboard/customer/check_ins/:id/clear_reports' do
+    let(:customer) { create(:user, :customer) }
+    let(:check_in) { create(:check_in, user: customer, reports_count: 5) }
+
+    context 'when not logged in' do
+      it 'redirects to login page' do
+        patch clear_reports_dashboard_customer_check_in_path(check_in)
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+
+    context 'when logged in as admin' do
+      let(:admin) { create(:user, :admin) }
+
+      before { sign_in admin }
+
+      it 'resets reports_count to zero' do
+        patch clear_reports_dashboard_customer_check_in_path(check_in)
+        expect(check_in.reload.reports_count).to eq(0)
+      end
+
+      it 'redirects after clearing' do
+        patch clear_reports_dashboard_customer_check_in_path(check_in)
+        expect(response).to have_http_status(:redirect)
+      end
+    end
+
+    context 'when logged in as a non-admin customer' do
+      before { sign_in customer }
+
+      it 'redirects to root with an access denied notice' do
+        patch clear_reports_dashboard_customer_check_in_path(check_in)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'does not change the reports_count' do
+        expect do
+          patch clear_reports_dashboard_customer_check_in_path(check_in)
+        end.not_to(change { check_in.reload.reports_count })
+      end
+    end
+  end
 end
