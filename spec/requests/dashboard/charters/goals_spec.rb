@@ -88,6 +88,49 @@ RSpec.describe 'Dashboard::Charters::Goals' do
         expect(response.body).to include('1/4 goals completed')
         expect(response.body).to include('width: 25%')
       end
+
+      context 'with a reset charter' do
+        let(:reset_charter) { create(:charter, :solo, :reset, :with_goals, user: customer, goals_count: 2) }
+
+        it 'redirects to dashboard when completing the last goal of a reset charter' do
+          reset_charter.goals.first.update!(status: true)
+          last_goal = reset_charter.goals.last
+
+          patch dashboard_customer_charter_goal_path(reset_charter, last_goal)
+          expect(response).to redirect_to(dashboard_customer_path)
+        end
+
+        it 'sets completed_at on the reset charter when all goals are completed' do
+          reset_charter.goals.first.update!(status: true)
+          last_goal = reset_charter.goals.last
+
+          patch dashboard_customer_charter_goal_path(reset_charter, last_goal)
+          expect(reset_charter.reload.completed_at).to be_present
+        end
+
+        it 'does not redirect to dashboard when completing a non-final goal of a reset charter' do
+          first_goal = reset_charter.goals.first
+
+          patch dashboard_customer_charter_goal_path(reset_charter, first_goal)
+          expect(response).to redirect_to(dashboard_customer_charter_path(reset_charter))
+        end
+
+        it 'does not set completed_at when not all goals are completed' do
+          first_goal = reset_charter.goals.first
+
+          patch dashboard_customer_charter_goal_path(reset_charter, first_goal)
+          expect(reset_charter.reload.completed_at).to be_nil
+        end
+
+        it 'prevents toggling goals on a completed reset charter' do
+          reset_charter.update!(completed_at: Time.current)
+          goal = reset_charter.goals.first
+
+          patch dashboard_customer_charter_goal_path(reset_charter, goal)
+          expect(response).to redirect_to(dashboard_customer_path)
+          expect(flash[:alert]).to eq('This reset charter is completed and cannot be modified.')
+        end
+      end
     end
   end
 end

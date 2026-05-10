@@ -4,19 +4,21 @@
 #
 # Table name: charters
 #
-#  id         :bigint           not null, primary key
-#  name       :string           not null
-#  reset      :boolean          default(FALSE), not null
-#  solo       :boolean          default(FALSE), not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  group_id   :bigint
-#  user_id    :bigint
+#  id           :bigint           not null, primary key
+#  completed_at :datetime
+#  name         :string           not null
+#  reset        :boolean          default(FALSE), not null
+#  solo         :boolean          default(FALSE), not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  group_id     :bigint
+#  user_id      :bigint
 #
 # Indexes
 #
-#  index_charters_on_group_id  (group_id)
-#  index_charters_on_user_id   (user_id)
+#  index_charters_on_completed_at  (completed_at)
+#  index_charters_on_group_id      (group_id)
+#  index_charters_on_user_id       (user_id)
 #
 # Foreign Keys
 #
@@ -47,6 +49,16 @@ class Charter < ApplicationRecord
   scope :group_charters, -> { where(solo: false) }
   scope :reset_charters, -> { where(reset: true) }
   scope :non_reset, -> { where(reset: false) }
+  scope :completed, -> { where.not(completed_at: nil) }
+  scope :incomplete, -> { where(completed_at: nil) }
+
+  def completed?
+    completed_at.present?
+  end
+
+  def all_goals_completed?
+    goals.exists? && goals.all?(&:status)
+  end
 
   def completed_goals_count
     goals.where(status: true).count

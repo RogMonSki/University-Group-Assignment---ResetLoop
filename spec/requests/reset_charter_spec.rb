@@ -103,17 +103,17 @@ RSpec.describe 'Reset Charter Flow' do
       expect(flash[:notice]).to eq('Reset charter created successfully!')
     end
 
-    it 'does not allow setting reset via params' do
-      post create_reset_dashboard_customer_charters_path, params: {
-        charter: {
-          reset: false,
-          goals_attributes: {
-            '0' => { title: 'New Reset Goal' }
+    it 'rejects requests with reset param' do
+      expect do
+        post create_reset_dashboard_customer_charters_path, params: {
+          charter: {
+            reset: false,
+            goals_attributes: {
+              '0' => { title: 'New Reset Goal' }
+            }
           }
         }
-      }
-      new_charter = Charter.order(:created_at).last
-      expect(new_charter.reset?).to be true
+      end.to raise_error(ActionController::UnpermittedParameters)
     end
 
     it 'renders new_reset on validation failure' do
@@ -141,6 +141,18 @@ RSpec.describe 'Reset Charter Flow' do
           }
         }
       end.to change(Charter, :count).by(1)
+
+      expect(user.reset_charters.count).to eq(2)
+    end
+
+    it 'creates charter with zero goals when all goals are blank' do
+      expect do
+        post create_reset_dashboard_customer_charters_path, params: {
+          charter: { goals_attributes: { '0' => { title: '', description: '' } } }
+        }
+      end.to change(Charter, :count).by(1)
+
+      expect(Charter.last.goals.count).to eq(0)
     end
   end
 
@@ -148,14 +160,13 @@ RSpec.describe 'Reset Charter Flow' do
     it 'shows the popup when reset_flag is true' do
       user.update!(reset_flag: true)
       get dashboard_customer_path
-      expect(response.body).to include('Welcome Back!')
-      expect(response.body).to include('reset-popup-modal')
+      expect(response.body).to include('data-testid="reset-popup-modal"')
     end
 
     it 'does not show the popup when reset_flag is false' do
       user.update!(reset_flag: false)
       get dashboard_customer_path
-      expect(response.body).not_to include('Welcome Back!')
+      expect(response.body).not_to include('data-testid="reset-popup-modal"')
     end
 
     it 'displays the active charter on the dashboard' do
@@ -170,6 +181,133 @@ RSpec.describe 'Reset Charter Flow' do
                                                       name: "#{user.name}'s Charter")
       get dashboard_customer_path
       expect(response.body).to include(CGI.escapeHTML(reset_charter.name))
+    end
+
+    it 'displays the original charter after reset charter is completed' do
+      original = create(:charter, :solo, user: user)
+      reset = create(:charter, :solo, :reset, user: user, completed_at: Time.current,
+                                              name: "#{user.name}'s Reset Charter")
+      get dashboard_customer_path
+      expect(response.body).to include(CGI.escapeHTML(original.name))
+      expect(response.body).not_to include(CGI.escapeHTML(reset.name))
+    end
+
+    it 'shows the View Resets button when user has completed resets' do
+      create(:charter, :solo, user: user)
+      create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+      get dashboard_customer_path
+      expect(response.body).to include('data-testid="view-resets-link"')
+    end
+
+    it 'does not show the View Resets button when user has no completed resets' do
+      create(:charter, :solo, user: user)
+      get dashboard_customer_path
+      expect(response.body).not_to include('data-testid="view-resets-link"')
+    end
+  end
+
+  describe 'Reset charter completion via goal toggle' do
+    let!(:original_charter) { create(:charter, :solo, user: user) }
+    let!(:reset_charter) { create(:charter, :solo, :reset, user: user) }
+    let!(:goal) { create(:goal, owner: reset_charter) }
+
+    it 'marks the reset charter as completed when the last goal is toggled' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(reset_charter.reload.completed_at).to be_present
+    end
+
+    it 'redirects to the dashboard with a celebration popup' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('data-testid="reset-celebration-modal"')
+    end
+
+    it 'stores the completed charter ID in flash' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(flash[:reset_completed_charter_id]).to eq(reset_charter.id)
+    end
+
+    it 'makes the original charter active after reset completion' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(user.reload.active_charter).to eq(original_charter)
+    end
+
+    it 'does not mark a standard charter as completed when all goals are done' do
+      other_user = create(:user, :customer)
+      standard_charter = create(:charter, :solo, user: other_user)
+      standard_goal = create(:goal, owner: standard_charter)
+      sign_in other_user
+      patch dashboard_customer_charter_goal_path(standard_charter, standard_goal)
+      expect(standard_charter.reload.completed_at).to be_nil
+    end
+
+    it 'prevents toggling goals on a completed reset charter' do
+      reset_charter.update!(completed_at: Time.current)
+      goal.update!(status: true)
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('This reset charter is completed and cannot be modified')
+    end
+
+    it 'prevents toggling an incomplete goal on a completed reset charter' do
+      reset_charter.update!(completed_at: Time.current)
+      goal.update!(status: false)
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('This reset charter is completed and cannot be modified')
+      expect(goal.reload.status).to be false
+    end
+
+    it 'redirects to dashboard when completing last reset goal' do
+      patch dashboard_customer_charter_goal_path(reset_charter, goal),
+            headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+      expect(response).to redirect_to(dashboard_customer_path)
+    end
+  end
+
+  describe 'POST /dashboard/customer/charters/skip_reset' do
+    let!(:original_charter) { create(:charter, :solo, user: user) }
+
+    before do
+      create(:charter, :solo, :reset, user: user)
+    end
+
+    it 'destroys incomplete reset charters and sets reset_flag to false' do
+      user.update!(reset_flag: true)
+      expect { post skip_reset_dashboard_customer_charters_path }.to change(Charter, :count).by(-1)
+      expect(user.reload.reset_flag).to be false
+    end
+
+    it 'does not destroy the original solo charter' do
+      post skip_reset_dashboard_customer_charters_path
+      expect(Charter.exists?(original_charter.id)).to be true
+    end
+
+    it 'does not destroy completed reset charters' do
+      completed_reset = create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+      post skip_reset_dashboard_customer_charters_path
+      expect(Charter.exists?(completed_reset.id)).to be true
+    end
+
+    it 'redirects to the dashboard with a notice' do
+      post skip_reset_dashboard_customer_charters_path
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('Welcome back')
+    end
+
+    it 'makes the original charter active after skip' do
+      post skip_reset_dashboard_customer_charters_path
+      expect(user.reload.active_charter).to eq(original_charter)
+    end
+
+    it 'is a no-op when no incomplete reset charters exist' do
+      Charter.reset_charters.incomplete.destroy_all
+      expect { post skip_reset_dashboard_customer_charters_path }.not_to change(Charter, :count)
+      expect(user.reload.reset_flag).to be false
     end
   end
 end

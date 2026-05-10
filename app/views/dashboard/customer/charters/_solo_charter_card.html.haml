@@ -4,13 +4,22 @@
 
 .card.mb-4
   .card-body
+    - if solo_charter.reset? && !solo_charter.completed?
+      .alert.alert-warning.text-center.py-2.mb-3{ data: { testid: 'reset-in-progress-banner' } }
+        %i.bi-arrow-counterclockwise.me-2
+        %strong Reset In Progress
     .d-flex.justify-content-between.align-items-center.mb-3
       %h5.mb-0
         %i.bi-journal-text.me-2
         = solo_charter.name
-      = link_to dashboard_customer_charter_path(solo_charter), class: 'btn btn-sm btn-primary-amber' do
-        %i.bi-eye.me-1
-        View Details
+      .d-flex.gap-2
+        - if current_user.completed_resets?
+          = link_to dashboard_customer_reset_charters_path, class: 'btn btn-sm btn-outline-amber', data: { testid: 'view-resets-link' } do
+            %i.bi-arrow-counterclockwise.me-1
+            View Resets
+        = link_to dashboard_customer_charter_path(solo_charter), class: 'btn btn-sm btn-primary-amber' do
+          %i.bi-eye.me-1
+          View Details
 
     - if total.positive?
       .d-flex.justify-content-between.align-items-center.mb-2

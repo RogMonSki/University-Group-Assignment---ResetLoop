@@ -79,9 +79,8 @@ class CheckIn < ApplicationRecord
   def self.check_in_ids_for_goal(goal, user)
     goal.check_in_goals
         .joins(:check_in)
-        .where(check_ins: { user_id: user.id, flagged_for_deletion: false,
-                            reports_count: ...REPORT_THRESHOLD })
-        .order(Arel.sql('check_in_type = 1 DESC, check_ins.created_at ASC'))
+        .where(check_ins: { user_id: user.id, flagged_for_deletion: false, reports_count: ...REPORT_THRESHOLD })
+        .order(CheckIn.arel_table[:check_in_type].eq(1).desc, CheckIn.arel_table[:created_at].asc)
         .pluck(:check_in_id)
   end
 
@@ -96,6 +95,15 @@ class CheckIn < ApplicationRecord
 
     step = (ids.length - 1).to_f / (limit - 1)
     (0...limit).map { |i| ids[(i * step).round] }
+  end
+
+  def self.for_charter(charter, user:, within: 365.days)
+    joins(check_in_goals: :goal)
+      .where(goals: { owner_type: 'Charter', owner_id: charter.id })
+      .where(user_id: user.id, flagged_for_deletion: false)
+      .where(created_at: within.ago..)
+      .distinct
+      .order(created_at: :desc)
   end
 
   validates :check_in_type, presence: true

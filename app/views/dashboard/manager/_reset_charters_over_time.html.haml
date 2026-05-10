@@ -2,17 +2,15 @@
   .card-body
     %h5.card-title.text-muted.mb-3 Reset Charters Created Over Time
 
-    -# Bootstrap Tabs for toggling timeframes
     %ul.nav.nav-tabs{ role: "tablist", data: { testid: 'reset-charter-time-tabs' } }
       %li.nav-item{ role: "presentation" }
         %button.nav-link.active{ "data-bs-toggle" => "tab", "data-bs-target" => "#reset-weekly", type: "button", role: "tab", data: { testid: 'reset-weekly-tab' } } Weekly
       %li.nav-item{ role: "presentation" }
         %button.nav-link{ "data-bs-toggle" => "tab", "data-bs-target" => "#reset-monthly", type: "button", role: "tab", data: { testid: 'reset-monthly-tab' } } Monthly
 
-    -# Chartkick rendering within tab panes
     .tab-content.pt-3
       #reset-weekly.tab-pane.fade.show.active{ role: "tabpanel" }
-        = line_chart by_week, xtitle: "Week", ytitle: "Reset Charters", empty: "No data available"
+        = line_chart [{ name: "Incomplete", data: incomplete_by_week, color: "#ffc107" }, { name: "Completed", data: completed_by_week, color: "#198754" }], xtitle: "Week", ytitle: "Reset Charters", empty: "No data available"
 
       #reset-monthly.tab-pane.fade{ role: "tabpanel" }
-        = line_chart by_month, xtitle: "Month", ytitle: "Reset Charters", empty: "No data available"
+        = line_chart [{ name: "Incomplete", data: incomplete_by_month, color: "#ffc107" }, { name: "Completed", data: completed_by_month, color: "#198754" }], xtitle: "Month", ytitle: "Reset Charters", empty: "No data available"

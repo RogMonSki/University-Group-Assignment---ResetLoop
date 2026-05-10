@@ -456,4 +456,56 @@ RSpec.describe CheckIn do
       expect(result).to include(check_in)
     end
   end
+
+  describe '.for_charter' do
+    let(:user) { create(:user) }
+    let(:charter) { create(:charter, :solo, :reset, user: user) }
+    let(:goal) { create(:goal, owner: charter) }
+
+    it 'returns check-ins tagged with goals from the charter' do
+      check_in = create(:check_in, :text, user: user)
+      create(:check_in_goal, check_in: check_in, goal: goal)
+      result = described_class.for_charter(charter, user: user)
+      expect(result).to include(check_in)
+    end
+
+    it 'excludes check-ins not tagged with charter goals' do
+      other_charter = create(:charter, :solo, user: user)
+      other_goal = create(:goal, owner: other_charter)
+      check_in = create(:check_in, :text, user: user)
+      create(:check_in_goal, check_in: check_in, goal: other_goal)
+      result = described_class.for_charter(charter, user: user)
+      expect(result).not_to include(check_in)
+    end
+
+    it 'excludes check-ins flagged for deletion' do
+      flagged = create(:check_in, :text, user: user, flagged_for_deletion: true)
+      create(:check_in_goal, check_in: flagged, goal: goal)
+      result = described_class.for_charter(charter, user: user)
+      expect(result).not_to include(flagged)
+    end
+
+    it 'excludes check-ins older than 365 days by default' do
+      old_check_in = create(:check_in, :text, user: user, created_at: 366.days.ago)
+      create(:check_in_goal, check_in: old_check_in, goal: goal)
+      result = described_class.for_charter(charter, user: user)
+      expect(result).not_to include(old_check_in)
+    end
+
+    it 'includes check-ins within 365 days' do
+      recent = create(:check_in, :text, user: user, created_at: 364.days.ago)
+      create(:check_in_goal, check_in: recent, goal: goal)
+      result = described_class.for_charter(charter, user: user)
+      expect(result).to include(recent)
+    end
+
+    it 'orders by created_at descending' do
+      older = create(:check_in, :text, user: user, created_at: 10.days.ago)
+      newer = create(:check_in, :text, user: user, created_at: 1.day.ago)
+      create(:check_in_goal, check_in: older, goal: goal)
+      create(:check_in_goal, check_in: newer, goal: goal)
+      result = described_class.for_charter(charter, user: user)
+      expect(result.first).to eq(newer)
+    end
+  end
 end

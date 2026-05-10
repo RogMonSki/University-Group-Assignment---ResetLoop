@@ -3,6 +3,7 @@
 module Dashboard
   module Customer
     # Handles solo charter creation and management from the customer dashboard.
+    # rubocop:disable Metrics/ClassLength
     class ChartersController < ApplicationController
       before_action :authenticate_user!
       before_action :set_charter, only: %i[show edit update]
@@ -54,6 +55,13 @@ module Dashboard
           @active_charter = current_user.active_charter
           render :new_reset, status: :unprocessable_content
         end
+      end
+
+      def skip_reset
+        authorize! :show, :customer_dashboard
+        current_user.reset_charters.incomplete.destroy_all
+        current_user.update!(reset_flag: false)
+        redirect_to dashboard_customer_path, notice: 'Welcome back! Your original charter is restored.'
       end
 
       def update
@@ -115,13 +123,14 @@ module Dashboard
         )
       end
 
+      # rubocop:disable Rails/StrongParametersExpect
+      # require.permit is used here because params.expect does not correctly
+      # handle nested attributes with arbitrary keys (e.g., '0', '1').
       def charter_params
-        params.expect(
-          charter: [:charter_type,
-                    :name,
-                    { goals_attributes: {} }]
-        )
+        params.require(:charter).permit(:charter_type, :name, goals_attributes: %i[id title description _destroy])
       end
+      # rubocop:enable Rails/StrongParametersExpect
     end
+    # rubocop:enable Metrics/ClassLength
   end
 end

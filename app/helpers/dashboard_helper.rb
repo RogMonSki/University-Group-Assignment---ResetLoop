@@ -4,6 +4,19 @@
 # Add, remove, or reorder tabs and cards here to customize what each role sees.
 # rubocop:disable Metrics/ModuleLength
 module DashboardHelper
+  ALLOWED_LOCALS = %i[
+    @users @pending_faqs @visible_faqs @groups @check_ins @check_in_date
+    @reported_check_ins
+    @personal_charters @landing_geo_stats @registration_stats @subscription_counts
+    @total_users @active_counts @total_groups @unique_group_owners @avg_group_size
+    @groups_by_size @groups_by_week @groups_by_month @pricing_counts
+    @total_pricing_clicks @pricing_clicks_today @total_charters @charters_by_week
+    @charters_by_month @total_non_reset_charters @non_reset_charters_by_week
+    @non_reset_charters_by_month @total_reset_charters @total_incomplete_reset_charters
+    @total_completed_reset_charters @incomplete_reset_by_week @incomplete_reset_by_month
+    @completed_reset_by_week @completed_reset_by_month @check_ins_over_time
+  ].freeze
+
   def dashboard_tabs
     if admin_dashboard?
       admin_tabs
@@ -36,7 +49,11 @@ module DashboardHelper
     return {} unless card[:locals]
 
     card[:locals].transform_values do |value|
-      value.is_a?(Symbol) && value.to_s.start_with?('@') ? instance_variable_get(value) : value
+      if value.is_a?(Symbol) && value.to_s.start_with?('@') && ALLOWED_LOCALS.include?(value)
+        instance_variable_get(value)
+      else
+        value
+      end
     end
   end
 
@@ -178,8 +195,13 @@ module DashboardHelper
             locals: { by_week: :@non_reset_charters_by_week, by_month: :@non_reset_charters_by_month } },
           { partial: 'dashboard/manager/reset_charter_totals', cols: 'col-lg-4',
             locals: { total: :@total_reset_charters } },
+          { partial: 'dashboard/manager/reset_charter_completion_totals', cols: 'col-lg-4',
+            locals: { incomplete: :@total_incomplete_reset_charters } },
+          { partial: 'dashboard/manager/reset_charter_completed_totals', cols: 'col-lg-4',
+            locals: { completed: :@total_completed_reset_charters } },
           { partial: 'dashboard/manager/reset_charters_over_time', cols: 'col-lg-8',
-            locals: { by_week: :@reset_charters_by_week, by_month: :@reset_charters_by_month } }
+            locals: { incomplete_by_week: :@incomplete_reset_by_week, incomplete_by_month: :@incomplete_reset_by_month,
+                      completed_by_week: :@completed_reset_by_week, completed_by_month: :@completed_reset_by_month } }
         ]
       },
       {

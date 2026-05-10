@@ -179,6 +179,28 @@ RSpec.describe 'Manager Dashboard', :js do
     end
   end
 
+  describe 'reset charter completion metrics section' do
+    before do
+      create(:charter, reset: true, completed_at: nil, created_at: 5.days.ago)
+      create(:charter, reset: true, completed_at: nil, created_at: 3.days.ago)
+      create(:charter, reset: true, completed_at: 1.day.ago, created_at: 4.days.ago)
+      visit dashboard_manager_path
+      find('[data-testid="accordion-summary-charters"]').click
+    end
+
+    it 'displays the incomplete reset charters count' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="incomplete-reset-charters-count"]', text: '2')
+      end
+    end
+
+    it 'displays the completed reset charters count' do
+      within('details#charters') do
+        expect(page).to have_css('[data-testid="completed-reset-charters-count"]', text: '1')
+      end
+    end
+  end
+
   describe 'when logged in as admin' do
     let(:admin) { create(:user, :admin) }
 

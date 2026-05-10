@@ -11,3 +11,4 @@ coverage
 public/packs
 public/packs-test
 tmp/
+storage/

@@ -623,6 +623,21 @@ RSpec.describe User do
       it 'returns nil when the user has no charter' do
         expect(user_without_charter.active_charter).to be_nil
       end
+
+      it 'returns solo_charter when reset charter is completed' do
+        user = create(:user)
+        solo = create(:charter, :solo, user: user)
+        create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+        expect(user.active_charter).to eq(solo)
+      end
+
+      it 'returns solo_charter when reset charter is completed but another incomplete reset exists' do
+        user = create(:user)
+        create(:charter, :solo, user: user)
+        create(:charter, :solo, :reset, user: user, completed_at: 2.days.ago)
+        incomplete_reset = create(:charter, :solo, :reset, user: user)
+        expect(user.active_charter).to eq(incomplete_reset)
+      end
     end
 
     describe '#reset_popup_visible?' do
@@ -634,6 +649,47 @@ RSpec.describe User do
       it 'returns false when reset_flag is false' do
         user = build(:user, reset_flag: false)
         expect(user.reset_popup_visible?).to be false
+      end
+    end
+
+    describe '#completed_reset_charters' do
+      it 'returns only completed reset charters' do
+        user = create(:user)
+        create(:charter, :solo, user: user)
+        complete = create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+        incomplete = create(:charter, :solo, :reset, user: user)
+        expect(user.completed_reset_charters).to include(complete)
+        expect(user.completed_reset_charters).not_to include(incomplete)
+      end
+
+      it 'orders by completed_at descending' do
+        user = create(:user)
+        older = create(:charter, :solo, :reset, user: user, completed_at: 2.days.ago)
+        newer = create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+        expect(user.completed_reset_charters.first).to eq(newer)
+        expect(user.completed_reset_charters.last).to eq(older)
+      end
+    end
+
+    describe '#completed_resets?' do
+      it 'returns true when user has completed reset charters' do
+        user = create(:user)
+        create(:charter, :solo, user: user)
+        create(:charter, :solo, :reset, user: user, completed_at: Time.current)
+        expect(user.completed_resets?).to be true
+      end
+
+      it 'returns false when user has no completed reset charters' do
+        user = create(:user)
+        create(:charter, :solo, user: user)
+        expect(user.completed_resets?).to be false
+      end
+
+      it 'returns false when user has only incomplete reset charters' do
+        user = create(:user)
+        create(:charter, :solo, user: user)
+        create(:charter, :solo, :reset, user: user)
+        expect(user.completed_resets?).to be false
       end
     end
 

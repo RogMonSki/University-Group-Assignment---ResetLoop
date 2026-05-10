@@ -141,7 +141,15 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def active_charter
-    reset_charters.first || solo_charter
+    reset_charters.incomplete.first || solo_charter
+  end
+
+  def completed_reset_charters
+    reset_charters.completed.order(completed_at: :desc)
+  end
+
+  def completed_resets?
+    completed_reset_charters.exists?
   end
 
   def reset_popup_visible?
@@ -153,7 +161,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def all_charters
-    ([solo_charter] + all_groups.map(&:charter)).compact
+    ([active_charter] + all_groups.map(&:charter)).compact
   end
 
   def create_default_subscription

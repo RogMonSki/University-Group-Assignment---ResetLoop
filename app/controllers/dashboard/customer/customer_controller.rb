@@ -60,6 +60,7 @@ module Dashboard
         @active_charter = current_user.active_charter
         @user_groups = current_user.all_groups
         load_check_ins
+        load_reset_celebration_data
         load_progress_stats
       end
 
@@ -89,6 +90,18 @@ module Dashboard
       def load_reset_popup_data
         @reset_popup_visible = current_user.reset_popup_visible?
         @progressive_check_ins = @reset_popup_visible ? CheckIn.progressive_for_user(current_user, limit: 5) : []
+      end
+
+      def load_reset_celebration_data
+        completed_charter_id = flash[:reset_completed_charter_id]
+        return unless completed_charter_id
+
+        charter = current_user.completed_reset_charters.find_by(id: completed_charter_id)
+        return unless charter
+
+        @reset_celebration_visible = true
+        @completed_reset_charter = charter
+        @reset_celebration_check_ins = CheckIn.for_charter(charter, user: current_user).limit(10)
       end
 
       def purge_expired_check_ins!

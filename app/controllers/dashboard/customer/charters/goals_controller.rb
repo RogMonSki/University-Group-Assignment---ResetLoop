@@ -8,15 +8,31 @@ module Dashboard
         before_action :authenticate_user!
         before_action :set_charter_and_goal
 
+        # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
         def update
           authorize! :show, :customer_dashboard
-          @goal.update!(status: !@goal.status)
 
-          respond_to do |format|
-            format.turbo_stream { render_turbo_stream }
-            format.html { redirect_to redirect_path_for_charter }
+          @charter.with_lock do
+            if @charter.reset? && @charter.completed?
+              redirect_to dashboard_customer_path, alert: 'This reset charter is completed and cannot be modified.'
+              return
+            end
+
+            @goal.update!(status: !@goal.status)
+
+            if @charter.reset? && @charter.goals.reload.all?(&:status)
+              @charter.update!(completed_at: Time.current)
+              flash[:reset_completed_charter_id] = @charter.id
+              redirect_to dashboard_customer_path
+            else
+              respond_to do |format|
+                format.turbo_stream { render_turbo_stream }
+                format.html { redirect_to redirect_path_for_charter }
+              end
+            end
           end
         end
+        # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
         private
 

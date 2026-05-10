@@ -27,14 +27,7 @@ RSpec.describe 'Manager Dashboard' do
     context 'when logged in as manager' do
       let(:manager) { create(:user, :manager) }
 
-      before do
-        sign_in manager
-
-        create(:charter, created_at: 2.months.ago)
-        create(:charter, created_at: 1.month.ago)
-        create(:charter, created_at: 1.week.ago)
-        create(:charter, created_at: Time.current)
-      end
+      before { sign_in manager }
 
       it 'returns a successful 200 response' do
         get dashboard_manager_path
@@ -63,13 +56,19 @@ RSpec.describe 'Manager Dashboard' do
       end
 
       context 'when filtering charters by date range' do
-        it 'filters charter totals based on selected dates' do
-          # Unfiltered: 4 charters from outer before block
-          get dashboard_manager_path
-          expect(response.body).to include('Total Charters')
-          expect(response.body).to include('4')
+        before do
+          create(:charter, created_at: 2.months.ago)
+          create(:charter, created_at: 1.month.ago)
+          create(:charter, created_at: 1.week.ago)
+          create(:charter, created_at: Time.current)
+        end
 
-          # Filtered to last 10 days (includes 1-week-ago charter only)
+        it 'filters charter totals based on selected dates' do
+          get dashboard_manager_path
+          doc = Nokogiri::HTML(response.body)
+          total = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
+          expect(total).to eq('4')
+
           get dashboard_manager_path, params: {
             charter_start_date: 10.days.ago.to_date.to_s,
             charter_end_date: 1.day.ago.to_date.to_s
@@ -77,7 +76,7 @@ RSpec.describe 'Manager Dashboard' do
 
           expect(response).to have_http_status(:success)
           doc = Nokogiri::HTML(response.body)
-          total_text = doc.at_css('.card:has(h5:contains("Total Charters")) h2')&.text&.strip
+          total_text = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
           expect(total_text).to eq('1')
         end
 
@@ -133,6 +132,12 @@ RSpec.describe 'Manager Dashboard' do
 
           standard_total = doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip
           expect(standard_total).to eq('1')
+
+          incomplete = doc.at_css('[data-testid="incomplete-reset-charters-count"]')&.text&.strip
+          expect(incomplete).to eq('2')
+
+          completed = doc.at_css('[data-testid="completed-reset-charters-count"]')&.text&.strip
+          expect(completed).to eq('0')
         end
 
         it 'renders chart over time tabs for all charter types', :aggregate_failures do
@@ -152,14 +157,22 @@ RSpec.describe 'Manager Dashboard' do
           }
 
           doc = Nokogiri::HTML(response.body)
-          total = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
-          expect(total).to eq('3')
+          expect(doc.at_css('[data-testid="total-charters-count"]')&.text&.strip).to eq('3')
+          expect(doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip).to eq('2')
+          expect(doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip).to eq('1')
+        end
 
-          reset_total = doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip
-          expect(reset_total).to eq('2')
+        it 'filters completion stats by date range', :aggregate_failures do
+          create(:charter, reset: false, created_at: 30.days.ago)
 
-          standard_total = doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip
-          expect(standard_total).to eq('1')
+          get dashboard_manager_path, params: {
+            charter_start_date: 7.days.ago.to_date.to_s,
+            charter_end_date: Time.zone.today.to_s
+          }
+
+          doc = Nokogiri::HTML(response.body)
+          expect(doc.at_css('[data-testid="incomplete-reset-charters-count"]')&.text&.strip).to eq('2')
+          expect(doc.at_css('[data-testid="completed-reset-charters-count"]')&.text&.strip).to eq('0')
         end
 
         it 'shows zero counts when no charters exist' do
@@ -171,11 +184,45 @@ RSpec.describe 'Manager Dashboard' do
           expect(doc.at_css('[data-testid="total-charters-count"]')&.text&.strip).to eq('0')
           expect(doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip).to eq('0')
           expect(doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip).to eq('0')
+          expect(doc.at_css('[data-testid="incomplete-reset-charters-count"]')&.text&.strip).to eq('0')
+          expect(doc.at_css('[data-testid="completed-reset-charters-count"]')&.text&.strip).to eq('0')
+        end
+
+        it 'shows correct incomplete and completed reset charter counts' do
+          Charter.destroy_all
+          create(:charter, reset: true, completed_at: nil, created_at: 5.days.ago)
+          create(:charter, reset: true, completed_at: nil, created_at: 3.days.ago)
+          create(:charter, reset: true, completed_at: 1.day.ago, created_at: 4.days.ago)
+
+          get dashboard_manager_path
+          doc = Nokogiri::HTML(response.body)
+
+          incomplete = doc.at_css('[data-testid="incomplete-reset-charters-count"]')&.text&.strip
+          expect(incomplete).to eq('2')
+
+          completed = doc.at_css('[data-testid="completed-reset-charters-count"]')&.text&.strip
+          expect(completed).to eq('1')
+
+          reset_total = doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip
+          expect(reset_total).to eq('3')
+        end
+
+        it 'provides weekly and monthly breakdown of reset charter completion' do
+          Charter.destroy_all
+          create(:charter, reset: true, completed_at: nil, created_at: 3.days.ago)
+          create(:charter, reset: true, completed_at: 2.days.ago, created_at: 4.days.ago)
+
+          get dashboard_manager_path
+
+          expect(response.body).to include('Incomplete')
+          expect(response.body).to include('Completed')
         end
       end
 
       context 'when viewing Group Metrics' do
         before do
+          Core::Group.destroy_all
+
           owner_a = create(:user, :customer)
           owner_b = create(:user, :customer)
 
@@ -189,11 +236,11 @@ RSpec.describe 'Manager Dashboard' do
           get dashboard_manager_path
           body = response.body
 
-          # 4 groups from outer charter creations + 4 created here = 8 total
-          # 4 unique owners from charter groups + 2 created here = 6 unique owners
           doc = Nokogiri::HTML(body)
-          total_text = doc.at_css('.card:has(h5:contains("Total Groups")) h2')&.text&.strip
-          expect(total_text).to eq('8')
+          total_card = doc.css('.card').find { |c| c.at_css('h5')&.text&.include?('Total Groups') }
+          h2 = total_card&.at_css('h2')
+          total_text = h2&.text&.strip
+          expect(total_text).to eq('4')
         end
       end
 
@@ -299,7 +346,7 @@ RSpec.describe 'Manager Dashboard' do
 
         context 'when viewing average check-ins per group' do
           it 'shows average check-ins per group section', :aggregate_failures do
-            group = Core::Group.first
+            group = create(:group, owner: create(:user, :customer))
             member = create(:user, :customer)
             create(:group_membership, group: group, user: member)
             create(:check_in, user: member, check_in_type: :text)
