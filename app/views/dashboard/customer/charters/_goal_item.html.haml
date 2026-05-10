@@ -5,8 +5,19 @@
         %i.bi-check-circle-fill.text-success.fs-5
       - else
         %i.bi-circle.text-muted.fs-5
-    .goal-content
+    .goal-content.flex-grow-1
       %span{ class: goal.status? ? 'text-decoration-line-through text-muted' : '' }
         = goal.title
       - if goal.description.present?
         %small.text-muted.d-block= goal.description
+    - if local_assigns.fetch(:show_focus_buttons, false)
+      - if focused_goal_ids.include?(goal.id)
+        = button_to focus_goal_dashboard_customer_group_group_charter_path(charter.group, goal_id: goal.id),
+            method: :patch, class: 'btn btn-link p-0 ms-2 text-warning',
+            form: { data: { turbo_frame: '_top' } } do
+          %i.bi-star-fill.fs-5
+      - else
+        = button_to focus_goal_dashboard_customer_group_group_charter_path(charter.group, goal_id: goal.id),
+            method: :patch, class: 'btn btn-link p-0 ms-2 text-muted',
+            form: { data: { turbo_frame: '_top' } } do
+          %i.bi-star.fs-5

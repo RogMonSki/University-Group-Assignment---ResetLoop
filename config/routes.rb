@@ -79,7 +79,9 @@ Rails.application.routes.draw do
           get 'join/:token', to: 'groups#join', as: :join
         end
         resource :charter, only: %i[new create show edit update],
-                           module: :groups, as: :group_charter
+                           module: :groups, as: :group_charter do
+          patch 'goals/:goal_id/focus', to: 'charters#focus_goal', as: :focus_goal
+        end
       end
 
       resources :check_ins, only: %i[create index] do

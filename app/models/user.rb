@@ -46,7 +46,10 @@
 #  fk_rails_...  (ahoy_visit_id => ahoy_visits.id)
 #  fk_rails_...  (user_subscriptions_id => user_subscriptions.id)
 #
+
 class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
+  include UserProgress
+
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,

@@ -1000,13 +1000,16 @@ RSpec.describe 'Check In' do
     let(:customer) { create(:user, :customer) }
     let(:member) { create(:user, :customer) }
     let(:group) { create(:group, owner: customer) }
+    let(:charter) { create(:charter, group: group, solo: false) }
+    let(:goal) { create(:goal, owner: charter) }
 
     before do
       create(:group_membership, group: group, user: member)
     end
 
     it 'shows group member check-ins on the group page' do
-      create(:check_in, user: member, check_in_type: :text, title: 'Member update')
+      check_in = create(:check_in, user: member, check_in_type: :text, title: 'Member update')
+      create(:check_in_goal, check_in: check_in, goal: goal)
       login_as(customer, scope: :user)
       visit dashboard_customer_group_path(group)
       expect(page).to have_content('Group Check-Ins')
@@ -1014,7 +1017,8 @@ RSpec.describe 'Check In' do
     end
 
     it 'shows the member name alongside their check-in' do
-      create(:check_in, user: member, check_in_type: :text, title: 'Title test')
+      check_in = create(:check_in, user: member, check_in_type: :text, title: 'Title test')
+      create(:check_in_goal, check_in: check_in, goal: goal)
       login_as(customer, scope: :user)
       visit dashboard_customer_group_path(group)
       within('#group-check-in-feed') do

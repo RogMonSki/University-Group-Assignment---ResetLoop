@@ -8,12 +8,9 @@ class SendUserReminderJob < ApplicationJob
     user = User.find_by(id: user_id)
     return unless user
 
-    # Double-check: Have they already checked in today?
     has_checked_in_today = user.check_ins.exists?(created_at: Time.current.beginning_of_day..)
-
-    # Only send the email if they haven't checked in yet
     return if has_checked_in_today
 
-    GoalReminderMailer.reminder_email(user).deliver_now
+    GoalReminderMailer.check_in_reminder(user).deliver_now
   end
 end

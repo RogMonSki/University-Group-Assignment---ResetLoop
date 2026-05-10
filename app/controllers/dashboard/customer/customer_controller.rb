@@ -59,6 +59,11 @@ module Dashboard
       def load_dashboard_data
         @active_charter = current_user.active_charter
         @user_groups = current_user.all_groups
+        load_check_ins
+        load_progress_stats
+      end
+
+      def load_check_ins
         load_check_in_data
         load_reset_popup_data
       end
@@ -70,6 +75,15 @@ module Dashboard
                                  .limit(20)
         @total_check_ins = current_user.visible_check_ins.where(flagged_for_deletion: false).count
         @flagged_check_ins = current_user.check_ins.where(flagged_for_deletion: true)
+      end
+
+      def load_progress_stats
+        @checked_in_today = current_user.checked_in_today?
+        @current_streak = current_user.current_streak
+        @longest_streak = current_user.longest_streak
+        @check_ins_this_week = current_user.check_ins_this_week
+        @goals_completed_this_week = current_user.goals_completed_this_week
+        @completion_rate = current_user.overall_completion_rate
       end
 
       def load_reset_popup_data

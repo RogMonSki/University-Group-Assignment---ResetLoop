@@ -1,12 +1,19 @@
 %h1
   Hi #{@user.name.presence || 'there'},
 
-%p This is your friendly reminder to check in and record your progress today.
-
-- if @goal.present?
+- if @total_incomplete.positive?
   %p
-    Keep up the great work on your goal:
-    %strong= @goal.title
+    Here are your incomplete goals to keep you on track:
+
+  - @incomplete_goals_by_charter.each do |_charter_id, data|
+    %h2= data[:name]
+    %ul
+      - data[:goals].each do |goal|
+        %li= goal.title
+
+- else
+  %p
+    You have no incomplete goals — great job!
 
 %p
-  = link_to 'Check In Now', root_url
+  = link_to 'Check In Now', dashboard_customer_url

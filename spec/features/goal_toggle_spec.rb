@@ -81,4 +81,40 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
       expect(page).to have_content('0/3 goals completed')
     end
   end
+
+  describe 'goal focus toggle on group charter' do
+    let(:group) { create(:group) }
+    let!(:charter) { create(:charter, :with_goals, group: group, goals_count: 3) }
+
+    before do
+      login_as(customer, scope: :user)
+      group.members << customer
+    end
+
+    it 'shows star buttons on each goal' do
+      visit dashboard_customer_group_group_charter_path(group)
+      expect(page).to have_css('.goal-item .bi-star', count: 3)
+    end
+
+    it 'shows focused goals in the priority section' do
+      membership = group.group_memberships.find_by(user: customer)
+      goal = charter.goals.first
+      membership.toggle_goal_focus!(goal.id)
+
+      visit dashboard_customer_group_group_charter_path(group)
+
+      expect(page).to have_css('.goal-item .bi-star-fill', count: 1)
+      expect(page).to have_css('.goal-item .bi-star', count: 2)
+      expect(page).to have_content('My Priority Goals')
+    end
+
+    it 'shows all goals in other section when none are focused' do
+      visit dashboard_customer_group_group_charter_path(group)
+
+      expect(page).to have_content('My Priority Goals')
+      expect(page).to have_content('No priority goals selected')
+      expect(page).to have_css('.goal-item', count: 3)
+      expect(page).to have_content('Other Goals')
+    end
+  end
 end

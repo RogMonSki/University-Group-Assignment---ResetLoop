@@ -41,7 +41,41 @@
                 .row.justify-content-center.my-4
                   .col-md-8
                     = render 'dashboard/customer/charters/solo_charter_card', solo_charter: @active_charter
-
+    .row.justify-content-center.mt-4
+      .col-md-10
+        .card{ data: { testid: 'progress-stats' } }
+          .card-header
+            %h5.mb-0
+              %i.bi-graph-up.me-2
+              Your Progress
+          .card-body
+            .row.text-center
+              .col-6.col-md-3.mb-3
+                .display-6.fw-bold.text-amber= @current_streak
+                %small.text-muted Day#{'s' if @current_streak != 1} Streak
+                - if @checked_in_today
+                  %br
+                  %span.badge.bg-success Today ✓
+                - else
+                  %br
+                  %span.badge.bg-warning Check in today!
+              .col-6.col-md-3.mb-3
+                .display-6.fw-bold.text-amber= @longest_streak
+                %small.text-muted Longest Streak
+              .col-6.col-md-3.mb-3
+                .display-6.fw-bold.text-amber= @check_ins_this_week
+                %small.text-muted Check-Ins This Week
+              .col-6.col-md-3.mb-3
+                .display-6.fw-bold.text-amber= @goals_completed_this_week
+                %small.text-muted Goals Completed This Week
+            .row.text-center.mt-2
+              .col-12
+                %small
+                  Overall Goal Completion:
+                  %strong= "#{@completion_rate}%"
+                  .progress.mt-1{ style: 'height: 6px' }
+                    .progress-bar.bg-amber{ style: "width: #{@completion_rate}%" }
+                    
     - if @check_ins.present?
       .row.justify-content-center.mt-4
         .col-md-10
@@ -87,15 +121,6 @@
               %button.btn.btn-outline-amber#load-more-check-ins{ type: 'button', 'data-offset' => @check_ins.length }
                 %i.bi-arrow-down.me-2
                 Load More
-
-    .row.justify-content-center.mt-4
-      .col-md-10
-        .alert.alert-info.d-flex.align-items-center{ data: { testid: 'coming-soon-alert' } }
-          %i.bi-info-circle-fill.me-3.fs-4
-          .alert-content
-            %strong Coming Soon:
-            %span.ms-1
-              Usage analytics, support tickets, and more.
 
 = render 'check_in_overlay'
 = render 'reset_popup'

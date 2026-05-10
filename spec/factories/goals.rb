@@ -4,14 +4,15 @@
 #
 # Table name: goals
 #
-#  id          :bigint           not null, primary key
-#  description :text
-#  owner_type  :string           not null
-#  status      :boolean          default(FALSE)
-#  title       :string
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  owner_id    :bigint           not null
+#  id           :bigint           not null, primary key
+#  completed_at :datetime
+#  description  :text
+#  owner_type   :string           not null
+#  status       :boolean          default(FALSE)
+#  title        :string
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  owner_id     :bigint           not null
 #
 # Indexes
 #

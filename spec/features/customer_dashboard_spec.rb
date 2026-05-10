@@ -28,6 +28,21 @@ RSpec.describe 'Customer Dashboard' do
       expect(page).to have_css('[data-testid="account-settings-link"]')
     end
 
+    it 'displays the progress stats card' do
+      expect(page).to have_css('[data-testid="progress-stats"]')
+    end
+
+    context 'when user has a check-in today' do
+      before do
+        create(:check_in, user: customer, created_at: Time.current)
+        visit dashboard_customer_path
+      end
+
+      it 'shows the checked-in today badge' do
+        expect(page).to have_css('.badge.bg-success', text: /Today/)
+      end
+    end
+
     context 'when user has no solo charter' do
       it 'shows the Create Charter link' do
         expect(page).to have_css('[data-testid="create-charter-link"]')

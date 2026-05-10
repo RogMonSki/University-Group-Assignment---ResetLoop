@@ -3,6 +3,7 @@
 module Dashboard
   module Customer
     # Manages groups: creation, dashboard, invite links, and member management.
+    # rubocop:disable Metrics/ClassLength
     class GroupsController < ApplicationController
       include Dashboard::Customer::GroupWarnings
 
@@ -17,13 +18,16 @@ module Dashboard
 
       def show
         authorize! :show, :customer_dashboard
-        group_user_ids = [@group.owner_id] + @group.members.pluck(:id)
-        @group_check_ins = CheckIn.where(user_id: group_user_ids)
+        return unless @group.charter
+
+        @group_check_ins = CheckIn.joins(:goals)
+                                  .where(goals: { owner_type: 'Charter', owner_id: @group.charter.id })
                                   .where(flagged_for_deletion: false)
                                   .within_retention(current_user.user_subscriptions&.retention_days || 7)
                                   .order(created_at: :desc)
                                   .limit(20)
                                   .includes(:user, :goals, media_attachment: :blob)
+                                  .distinct
       end
 
       def new
@@ -77,7 +81,6 @@ module Dashboard
           store_location_for(:user, join_dashboard_customer_groups_url(token: params[:token]))
           return redirect_to new_user_session_path, notice: 'Please sign in to join the group.'
         end
-
         handle_join(group)
       end
 
@@ -90,7 +93,6 @@ module Dashboard
       def warn_member
         authorize! :manage, @group
         user = User.find(params[:user_id])
-
         if user == @group.owner
           warn_leader(@group)
         else
@@ -129,6 +131,7 @@ module Dashboard
       def group_params
         params.expect(group: [:name])
       end
+      # rubocop:enable Metrics/ClassLength
     end
   end
 end

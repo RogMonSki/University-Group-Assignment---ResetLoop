@@ -70,14 +70,20 @@ RSpec.describe 'Dashboard::Groups' do
     it 'shows check-ins from group members' do
       member = create(:user, :customer)
       create(:group_membership, group: group, user: member)
-      create(:check_in, user: member, check_in_type: :text, title: 'Member check-in')
+      charter = create(:charter, group: group, solo: false)
+      goal = create(:goal, owner: charter)
+      check_in = create(:check_in, user: member, check_in_type: :text, title: 'Member check-in')
+      create(:check_in_goal, check_in: check_in, goal: goal)
       get dashboard_customer_group_path(group)
       expect(response.body).to include('Member check-in')
       expect(response.body).to include('Group Check-Ins')
     end
 
     it 'shows check-ins from the group owner' do
-      create(:check_in, user: customer, check_in_type: :text, title: 'Owner check-in')
+      charter = create(:charter, group: group, solo: false)
+      goal = create(:goal, owner: charter)
+      check_in = create(:check_in, user: customer, check_in_type: :text, title: 'Owner check-in')
+      create(:check_in_goal, check_in: check_in, goal: goal)
       get dashboard_customer_group_path(group)
       expect(response.body).to include('Owner check-in')
     end

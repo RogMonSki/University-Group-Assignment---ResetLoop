@@ -75,7 +75,10 @@ end
 
 RSpec.describe SendCharterReminderJob do
   let!(:user_with_charter_reminder) do
-    create(:user, charter_reminder_days: [Time.current.strftime('%A')], charter_reminder_time: '10:00')
+    user = create(:user, charter_reminder_days: [Time.current.strftime('%A')], charter_reminder_time: '10:00')
+    charter = create(:charter, :solo, user: user)
+    create(:goal, owner: charter, status: false)
+    user
   end
 
   it 'sends an email to the user' do
