@@ -148,14 +148,13 @@ RSpec.describe 'Reset Charter Flow' do
     it 'shows the popup when reset_flag is true' do
       user.update!(reset_flag: true)
       get dashboard_customer_path
-      expect(response.body).to include('Welcome Back!')
-      expect(response.body).to include('reset-popup-modal')
+      expect(response.body).to include('data-testid="reset-popup-modal"')
     end
 
     it 'does not show the popup when reset_flag is false' do
       user.update!(reset_flag: false)
       get dashboard_customer_path
-      expect(response.body).not_to include('Welcome Back!')
+      expect(response.body).not_to include('data-testid="reset-popup-modal"')
     end
 
     it 'displays the active charter on the dashboard' do
@@ -185,13 +184,13 @@ RSpec.describe 'Reset Charter Flow' do
       create(:charter, :solo, user: user)
       create(:charter, :solo, :reset, user: user, completed_at: Time.current)
       get dashboard_customer_path
-      expect(response.body).to include('View Resets')
+      expect(response.body).to include('data-testid="view-resets-link"')
     end
 
     it 'does not show the View Resets button when user has no completed resets' do
       create(:charter, :solo, user: user)
       get dashboard_customer_path
-      expect(response.body).not_to include('View Resets')
+      expect(response.body).not_to include('data-testid="view-resets-link"')
     end
   end
 
@@ -233,6 +232,16 @@ RSpec.describe 'Reset Charter Flow' do
       expect(response).to redirect_to(dashboard_customer_path)
       follow_redirect!
       expect(response.body).to include('This reset charter is completed and cannot be modified')
+    end
+
+    it 'prevents toggling an incomplete goal on a completed reset charter' do
+      reset_charter.update!(completed_at: Time.current)
+      goal.update!(status: false)
+      patch dashboard_customer_charter_goal_path(reset_charter, goal)
+      expect(response).to redirect_to(dashboard_customer_path)
+      follow_redirect!
+      expect(response.body).to include('This reset charter is completed and cannot be modified')
+      expect(goal.reload.status).to be false
     end
 
     it 'redirects to dashboard when completing last reset goal' do

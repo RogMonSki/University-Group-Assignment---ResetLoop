@@ -25,6 +25,29 @@ module Dashboard
         @total_reset_charters = Charter.reset_charters.where(created_at: range).count
         @reset_charters_by_week = Charter.reset_charters.where(created_at: range).group_by_week(:created_at).count
         @reset_charters_by_month = Charter.reset_charters.where(created_at: range).group_by_month(:created_at).count
+        load_reset_charter_completion_stats(range)
+      end
+
+      def load_reset_charter_completion_stats(range)
+        @incomplete_reset_by_week = count_by_period(reset_incomplete_scope, range, :week)
+        @incomplete_reset_by_month = count_by_period(reset_incomplete_scope, range, :month)
+        @completed_reset_by_week = count_by_period(reset_completed_scope, range, :week)
+        @completed_reset_by_month = count_by_period(reset_completed_scope, range, :month)
+        @total_incomplete_reset_charters = reset_incomplete_scope.where(created_at: range).count
+        @total_completed_reset_charters = reset_completed_scope.where(created_at: range).count
+      end
+
+      def reset_incomplete_scope
+        Charter.reset_charters.incomplete
+      end
+
+      def reset_completed_scope
+        Charter.reset_charters.completed
+      end
+
+      def count_by_period(scope, range, period)
+        method = period == :week ? :group_by_week : :group_by_month
+        scope.where(created_at: range).public_send(method, :created_at).count
       end
 
       def load_non_reset_charter_stats(range)
