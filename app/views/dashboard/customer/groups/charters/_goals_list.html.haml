@@ -4,25 +4,31 @@
     - focused_goals = charter.goals.where(id: focused_ids).sort_by { |g| focused_ids.index(g.id) }
     - other_ids = charter.goal_ids - focused_ids
 
-    - if focused_goals.any?
-      .card.mb-4
-        .card-header
-          %h5.mb-0
-            %i.bi-star-fill.text-warning.me-2
-            My Priority Goals
-        .card-body
+    .card.mb-4
+      .card-header
+        %h5.mb-0
+          %i.bi-star-fill.text-warning.me-2
+          My Priority Goals
+      .card-body
+        - if focused_goals.any?
           - focused_goals.each do |goal|
             = render 'dashboard/customer/charters/goal_item', goal: goal, charter: charter, show_focus_buttons: true, focused_goal_ids: focused_ids
+        - else
+          .text-center.py-4
+            %p.text-muted.mb-0 No priority goals selected. Click the star next to a goal to prioritise it.
 
-    - if other_ids.any?
-      .card
-        .card-header
-          %h5.mb-0
-            %i.bi-bullseye.me-2
-            Other Goals
-        .card-body
+    .card
+      .card-header
+        %h5.mb-0
+          %i.bi-bullseye.me-2
+          Other Goals
+      .card-body
+        - if other_ids.any?
           - charter.goals.where(id: other_ids).each do |goal|
             = render 'dashboard/customer/charters/goal_item', goal: goal, charter: charter, show_focus_buttons: true, focused_goal_ids: focused_ids
+        - else
+          .text-center.py-4
+            %p.text-muted.mb-0 All your goals are prioritised!
 
   - else
     .card

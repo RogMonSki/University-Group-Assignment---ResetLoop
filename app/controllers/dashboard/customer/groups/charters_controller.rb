@@ -60,19 +60,7 @@ module Dashboard
           goal = @charter.goals.find(params[:goal_id])
           current_user_membership.toggle_goal_focus!(goal.id)
 
-          respond_to do |format|
-            format.turbo_stream { render_turbo_focus_response }
-            format.html { redirect_to dashboard_customer_group_group_charter_path(@group) }
-          end
-        end
-
-        def render_turbo_focus_response
-          membership = current_user_membership.reload
-          render turbo_stream: turbo_stream.replace(
-            "charter_goals_#{@charter.id}",
-            partial: 'dashboard/customer/groups/charters/goals_list',
-            locals: { charter: @charter, membership: membership }
-          )
+          redirect_to dashboard_customer_group_group_charter_path(@group)
         end
 
         private
