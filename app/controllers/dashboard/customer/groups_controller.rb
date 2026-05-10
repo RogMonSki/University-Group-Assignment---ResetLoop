@@ -28,6 +28,11 @@ module Dashboard
                                   .limit(20)
                                   .includes(:user, :goals, media_attachment: :blob)
                                   .distinct
+
+        @reported_check_in_ids = ContentReport.where(
+          user: current_user,
+          check_in_id: @group_check_ins.map(&:id)
+        ).pluck(:check_in_id)
       end
 
       def new

@@ -90,7 +90,7 @@
                           %small.text-muted= check_in.user.name
                         .d-flex.align-items-center.gap-2
                           %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
-                          - unless check_in.user == current_user
+                          - unless check_in.user == current_user || @reported_check_in_ids.include?(check_in.id)
                             = button_to report_dashboard_customer_check_in_path(check_in),
                                 method: :post,
                                 class: 'btn btn-sm btn-outline-danger btn-report',
