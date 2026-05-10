@@ -111,9 +111,10 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
     it 'shows all goals in other section when none are focused' do
       visit dashboard_customer_group_group_charter_path(group)
 
-      expect(page).to have_no_content('My Priority Goals')
+      expect(page).to have_content('My Priority Goals')
+      expect(page).to have_content('No priority goals selected')
       expect(page).to have_css('.goal-item', count: 3)
-      expect(page).to have_content('Goals')
+      expect(page).to have_content('Other Goals')
     end
   end
 end

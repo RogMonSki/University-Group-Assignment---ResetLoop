@@ -501,6 +501,7 @@ RSpec.describe User do
       create(:goal, owner: charter, status: true)
       create(:goal, owner: charter, status: true)
       expect(user.overall_completion_rate).to eq(100)
+    end
 
   describe '.inactive_for_reset' do
     let!(:inactive_user) { create(:user, :inactive_for_reset) }
@@ -646,7 +647,7 @@ RSpec.describe User do
 
     it 'destroys all solo charters when the user is destroyed' do
       expect { user.destroy }.to change(Charter, :count).by(-2)
-
     end
+  end
   end
 end

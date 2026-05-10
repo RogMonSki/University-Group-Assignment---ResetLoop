@@ -84,6 +84,7 @@ module Dashboard
         @check_ins_this_week = current_user.check_ins_this_week
         @goals_completed_this_week = current_user.goals_completed_this_week
         @completion_rate = current_user.overall_completion_rate
+      end
 
       def load_reset_popup_data
         @reset_popup_visible = current_user.reset_popup_visible?
