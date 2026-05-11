@@ -27,7 +27,7 @@ class Goal < ApplicationRecord
   before_save :track_completion_time, if: :status_changed?
 
   scope :incomplete, -> { where(status: false) }
-  scope :completed_this_week, -> { where(completed_at: Time.current.beginning_of_week..) }
+  scope :completed_this_week, -> { where(completed_at: 7.days.ago..) }
 
   validates :title, presence: true
 

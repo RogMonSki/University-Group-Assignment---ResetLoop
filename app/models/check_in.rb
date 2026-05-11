@@ -38,7 +38,7 @@ class CheckIn < ApplicationRecord
 
   REPORT_THRESHOLD = 3
 
-  scope :this_week, -> { where(created_at: Time.current.beginning_of_week..) }
+  scope :this_week, -> { where(created_at: 7.days.ago..) }
   scope :this_month, -> { where(created_at: Time.current.beginning_of_month..) }
   scope :within_retention, ->(days) { where(created_at: days.days.ago..) }
   scope :visible_in_feed, -> { where(flagged_for_deletion: false, reports_count: ...REPORT_THRESHOLD) }
