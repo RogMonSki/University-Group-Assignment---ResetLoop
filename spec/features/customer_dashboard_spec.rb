@@ -39,7 +39,7 @@ RSpec.describe 'Customer Dashboard' do
       end
 
       it 'shows the checked-in today badge' do
-        expect(page).to have_css('.badge.bg-success', text: /Today/)
+        expect(page).to have_css('[data-testid="checked-in-today-badge"]')
       end
     end
 

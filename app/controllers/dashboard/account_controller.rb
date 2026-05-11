@@ -81,10 +81,10 @@ module Dashboard
     end
 
     def clean_reminder_params!
-      return unless params[:user].respond_to?(:[]=)
+      return unless params.expect(:user).respond_to?(:[]=)
 
       %i[reminder_days charter_reminder_days].each do |key|
-        params[:user][key] = Array(params[:user][key]).compact_blank
+        params.expect(:user)[key] = Array(params[:user][key]).compact_blank if params[:user][key]
       end
     end
 
@@ -94,8 +94,10 @@ module Dashboard
     end
 
     def reminder_params
-      params.expect(user: [:reminder_time, { reminder_days: [] }, :charter_reminder_time,
-                           { charter_reminder_days: [] }])
+      params.expect(
+        user: [:reminder_time, :charter_reminder_time,
+               { reminder_days: [], charter_reminder_days: [] }]
+      )
     end
   end
 end

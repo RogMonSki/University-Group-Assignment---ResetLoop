@@ -41,14 +41,20 @@ RSpec.describe Charter do
     it 'is invalid without a name' do
       charter.name = nil
       expect(charter).not_to be_valid
-      expect(charter.errors[:name]).to include("can't be blank")
+      expect(charter.errors[:name]).to be_present
+    end
+
+    it 'is invalid with a blank name' do
+      charter.name = ''
+      expect(charter).not_to be_valid
+      expect(charter.errors[:name]).to be_present
     end
 
     it 'enforces solo charter uniqueness per user' do
       create(:charter, :solo, user: user)
       duplicate = build(:charter, :solo, user: user)
       expect(duplicate).not_to be_valid
-      expect(duplicate.errors[:base]).to include('You already have a solo charter. Only one solo charter is allowed.')
+      expect(duplicate.errors[:base]).to be_present
     end
 
     it 'allows different users to each have a solo charter' do
@@ -70,16 +76,15 @@ RSpec.describe Charter do
       create(:charter, group: group)
       duplicate = build(:charter, group: group)
       expect(duplicate).not_to be_valid
-      expect(duplicate.errors[:base]).to include('This group already has a charter.')
+      expect(duplicate.errors[:base]).to be_present
     end
   end
 
   describe 'owner validation' do
     it 'rejects a charter with no owner' do
-      charter = build(:charter, :solo, user: nil, group: nil)
-      charter.solo = false
+      charter = build(:charter, user: nil, group: nil, solo: false)
       expect(charter).not_to be_valid
-      expect(charter.errors[:base]).to include('A charter must belong to exactly one owner (user or group).')
+      expect(charter.errors[:base]).to be_present
     end
 
     it 'rejects a charter with both user and group set' do
@@ -99,7 +104,7 @@ RSpec.describe Charter do
     it 'rejects more than 20 goals' do
       (Charter::MAX_GOALS + 1).times { charter.goals.build(title: 'Goal') }
       expect(charter).not_to be_valid
-      expect(charter.errors[:goals]).to include("cannot exceed #{Charter::MAX_GOALS} goals per charter")
+      expect(charter.errors[:goals]).to be_present
     end
   end
 

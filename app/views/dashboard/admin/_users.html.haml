@@ -3,7 +3,7 @@
     %h5.mb-0
       %i.bi-people-fill.me-2
       Users
-    %span.badge.bg-primary= users.count
+    %span.badge.bg-primary{ data: { testid: 'user-count' } }= users.count
 
   .card-body
     - if users.any?
@@ -15,7 +15,7 @@
               %br
               %small.text-muted
                 Role:
-                %span.badge{ class: role_badge_class(user.role) }= user.role.capitalize
+                %span.badge{ class: role_badge_class(user.role), data: { testid: 'user-role-badge' } }= user.role.capitalize
                 - if user.banned?
                   %span.badge.bg-dark Banned
             .user-actions

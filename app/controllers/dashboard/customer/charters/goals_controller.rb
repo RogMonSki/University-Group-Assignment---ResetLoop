@@ -37,14 +37,14 @@ module Dashboard
         private
 
         def set_charter_and_goal
-          @charter = Charter.find(params[:charter_id])
+          @charter = Charter.find(params.expect(:charter_id))
 
           unless authorized_for_charter?
             redirect_to dashboard_customer_path, alert: 'You are not authorized to modify this goal.'
             return
           end
 
-          @goal = @charter.goals.find(params[:id])
+          @goal = @charter.goals.find(params.expect(:id))
         end
 
         def authorized_for_charter?

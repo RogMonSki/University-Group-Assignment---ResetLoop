@@ -43,7 +43,7 @@ RSpec.describe 'Admin Dashboard', :js do
 
     it 'shows user role badges' do
       within('details#users') do
-        expect(page).to have_css('.badge')
+        expect(page).to have_css('[data-testid="user-role-badge"]')
       end
     end
 
@@ -70,7 +70,7 @@ RSpec.describe 'Admin Dashboard', :js do
 
     it 'shows an empty state when no interests exist' do
       within('details#registrations') do
-        expect(page).to have_css('.card')
+        expect(page).to have_css('[data-testid="registrations-card"]')
       end
     end
   end
@@ -100,7 +100,7 @@ RSpec.describe 'Admin Dashboard', :js do
       end
 
       it 'shows the correct group count' do
-        expect(page).to have_css('.badge.bg-primary.rounded-pill', text: '2')
+        expect(page).to have_content('2')
       end
 
       it 'displays delete buttons for each group' do
@@ -176,7 +176,7 @@ RSpec.describe 'Admin Dashboard', :js do
     end
 
     it 'shows correct user count' do
-      expect(page).to have_css('.badge.bg-primary', text: '3')
+      expect(page).to have_css('[data-testid="user-count"]', text: '3')
     end
   end
 

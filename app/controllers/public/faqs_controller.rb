@@ -26,7 +26,7 @@ module Public
     end
 
     def new
-      @faq = Content::Faq.new
+      redirect_to root_path
     end
 
     def create
@@ -36,8 +36,7 @@ module Public
       if @faq.save
         redirect_to root_path, notice: 'Your question has been submitted for review!'
       else
-        flash.now[:alert] = 'Please fix the errors below.'
-        render :new
+        redirect_to root_path, alert: @faq.errors.full_messages.to_sentence
       end
     end
 
@@ -67,12 +66,12 @@ module Public
 
     def set_faq_pagination
       @faq_limit = 5
-      @faq_offset = params[:offset].to_i
+      @faq_offset = params.fetch(:offset, 0).to_i
       @faq_next_offset = @faq_offset + @faq_limit
     end
 
     def set_faq
-      @faq = Content::Faq.find(params[:id])
+      @faq = Content::Faq.find(params.expect(:id))
     end
 
     def faq_params

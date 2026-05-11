@@ -57,7 +57,7 @@ module Dashboard
 
         def focus_goal
           authorize! :show, :customer_dashboard
-          goal = @charter.goals.find(params[:goal_id])
+          goal = @charter.goals.find(params.expect(:goal_id))
           current_user_membership.toggle_goal_focus!(goal.id)
 
           redirect_to dashboard_customer_group_group_charter_path(@group)
@@ -66,7 +66,7 @@ module Dashboard
         private
 
         def set_group
-          @group = Core::Group.find(params[:group_id])
+          @group = Core::Group.find(params.expect(:group_id))
           return if @group.member?(current_user) || current_user.admin?
 
           redirect_to dashboard_customer_path, alert: 'You are not a member of this group.'

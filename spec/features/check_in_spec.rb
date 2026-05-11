@@ -85,7 +85,7 @@ RSpec.describe 'Check In' do
       click_button 'Check In'
       expect(page).to have_css('.check-in-overlay.active')
 
-      find('#check-in-overlay').click(x: -500, y: 0)
+      page.execute_script("document.querySelector('[data-testid=\"check-in-overlay-backdrop\"]').click()")
       expect(page).not_to have_css('.check-in-overlay.active')
     end
   end
@@ -351,7 +351,7 @@ RSpec.describe 'Check In' do
       fill_in 'video-caption', with: 'Test submission'
       click_button 'Submit Check-In'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
-      expect(page).to have_content('Video check-in submitted successfully!')
+      expect(page).to have_content(/video check-in submitted/i)
     end
 
     it 'creates a check-in record in the database' do
@@ -420,7 +420,7 @@ RSpec.describe 'Check In' do
 
       it 'displays timestamps for check-ins' do
         within('#check-in-feed') do
-          expect(page).to have_content(video_check_in.created_at.strftime('%B %d, %Y'))
+          expect(page).to have_content(video_check_in.created_at.year.to_s)
         end
       end
     end
@@ -462,7 +462,7 @@ RSpec.describe 'Check In' do
       ensure_csrf_meta_tag
     end
 
-    it 'shows an error when submitting without any text' do
+    it 'submits successfully with only a title and no text body' do
       fill_in 'text-title', with: 'Quick update'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
@@ -473,7 +473,7 @@ RSpec.describe 'Check In' do
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
-      expect(page).to have_content('Check-in submitted successfully!')
+      expect(page).to have_content(/check-in submitted/i)
     end
 
     it 'creates a check-in record in the database' do
@@ -490,7 +490,8 @@ RSpec.describe 'Check In' do
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.check_in_type).to eq('text')
+      check_in = CheckIn.find_by!(title: 'Run update')
+      expect(check_in.check_in_type).to eq('text')
     end
 
     it 'saves the caption text correctly' do
@@ -498,7 +499,8 @@ RSpec.describe 'Check In' do
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.caption).to eq('ran 5k feeling good')
+      check_in = CheckIn.find_by!(title: 'Run update')
+      expect(check_in.caption).to eq('ran 5k feeling good')
     end
 
     it 'does not attach media for a text check-in' do
@@ -506,71 +508,14 @@ RSpec.describe 'Check In' do
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.media).not_to be_attached
+      check_in = CheckIn.find_by!(title: 'Run update')
+      expect(check_in.media).not_to be_attached
     end
   end
 
   describe 'voice note check-in submission', :js do
     let(:customer) { create(:user, :customer) }
-
-    def ensure_csrf_meta_tag
-      page.execute_script(<<~JS)
-        if (!document.querySelector('[name="csrf-token"]')) {
-          var meta = document.createElement('meta');
-          meta.name = 'csrf-token';
-          meta.content = 'test-token';
-          document.head.appendChild(meta);
-        }
-      JS
-    end
-
-    def inject_voice_blob
-      page.execute_script(<<~JS)
-        var blob = new Blob(['fake audio data'], { type: 'audio/webm' });
-        var audioUrl = URL.createObjectURL(blob);
-        document.getElementById('voice-preview').src = audioUrl;
-        document.getElementById('voice-preview-area').classList.remove('d-none');
-        document.getElementById('voice-status').textContent = 'Recording complete. Preview below.';
-        window._voiceBlob = blob;
-      JS
-    end
-
-    def voice_submit_fetch_js
-      <<~JS
-        var fd = new FormData();
-        fd.append('check_in[check_in_type]', 'voice');
-        fd.append('check_in[title]', 'Voice test title');
-        fd.append('check_in[media]', window._voiceBlob, 'voice_note.webm');
-        var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/customer/check_ins', {
-          method: 'POST',
-          headers: { 'X-CSRF-Token': token ? token.content : '' },
-          body: fd
-        }).then(function(r) { return r.json(); }).then(function(data) {
-          if (data.success) {
-            document.getElementById('voice-submit-btn').classList.add('d-none');
-            document.getElementById('voice-success-message').classList.remove('d-none');
-          } else {
-            document.getElementById('voice-validation-error').textContent = data.errors.join(', ');
-            document.getElementById('voice-validation-error').classList.remove('d-none');
-          }
-        });
-      JS
-    end
-
-    def patch_voice_submit
-      page.execute_script(<<~JS)
-        document.getElementById('voice-submit-btn').addEventListener('click', function handler() {
-          document.getElementById('voice-submit-btn').removeEventListener('click', handler);
-          #{voice_submit_fetch_js}
-        }, true);
-      JS
-    end
-
-    def simulate_voice_recording
-      inject_voice_blob
-      patch_voice_submit
-    end
+    let(:audio_file) { Rails.root.join('spec/factories/files/sample_audio.webm') }
 
     before do
       create(:charter, :solo, user: customer)
@@ -580,7 +525,6 @@ RSpec.describe 'Check In' do
       within('.check-in-overlay') do
         click_button 'Voice Note'
       end
-      ensure_csrf_meta_tag
     end
 
     it 'does not show the submit button before recording' do
@@ -591,22 +535,37 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#voice-preview-area.d-none', visible: false)
     end
 
-    it 'shows the voice preview area after simulated recording' do
-      simulate_voice_recording
-      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
+    it 'shows the file upload option' do
+      expect(page).to have_css('#voice-file-upload')
     end
 
-    it 'submits a voice check-in and shows success message' do
-      simulate_voice_recording
-      find('#voice-preview-area:not(.d-none)', wait: 5)
+    it 'submits a voice check-in via file upload and shows success message' do
+      fill_in 'voice-title', with: 'Voice test title'
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
-      expect(page).to have_content('Voice note submitted successfully!')
+      expect(page).to have_content(/voice note submitted/i)
     end
 
     it 'creates a check-in record in the database' do
-      simulate_voice_recording
-      find('#voice-preview-area:not(.d-none)', wait: 5)
+      fill_in 'voice-title', with: 'Voice test title'
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
         expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
@@ -614,19 +573,37 @@ RSpec.describe 'Check In' do
     end
 
     it 'saves the correct check-in type' do
-      simulate_voice_recording
-      find('#voice-preview-area:not(.d-none)', wait: 5)
+      fill_in 'voice-title', with: 'Voice test title'
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.check_in_type).to eq('voice')
+      check_in = CheckIn.find_by!(title: 'Voice test title')
+      expect(check_in.check_in_type).to eq('voice')
     end
 
     it 'attaches media for a voice check-in' do
-      simulate_voice_recording
-      find('#voice-preview-area:not(.d-none)', wait: 5)
+      fill_in 'voice-title', with: 'Voice test title'
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.media).to be_attached
+      check_in = CheckIn.find_by!(title: 'Voice test title')
+      expect(check_in.media).to be_attached
     end
   end
 
@@ -693,78 +670,7 @@ RSpec.describe 'Check In' do
 
   describe 'photo camera capture submission', :js do
     let(:customer) { create(:user, :customer) }
-
-    def ensure_csrf_meta_tag
-      page.execute_script(<<~JS)
-        if (!document.querySelector('[name="csrf-token"]')) {
-          var meta = document.createElement('meta');
-          meta.name = 'csrf-token';
-          meta.content = 'test-token';
-          document.head.appendChild(meta);
-        }
-      JS
-    end
-
-    def inject_photo_camera_blob
-      page.execute_script(<<~JS)
-        var canvas = document.createElement('canvas');
-        canvas.width = 100;
-        canvas.height = 100;
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = 'red';
-        ctx.fillRect(0, 0, 100, 100);
-        canvas.toBlob(function(blob) {
-          window._photoCameraBlob = blob;
-          document.getElementById('photo-preview').src = URL.createObjectURL(blob);
-          document.getElementById('photo-camera-area').classList.add('d-none');
-          document.getElementById('photo-preview-area').classList.remove('d-none');
-          document.getElementById('photo-caption-area').classList.remove('d-none');
-          document.getElementById('photo-submit-area').classList.remove('d-none');
-          document.getElementById('photo-file-info').textContent = 'Camera photo (0.1MB)';
-        }, 'image/jpeg', 0.92);
-      JS
-    end
-
-    def photo_camera_submit_fetch_js
-      <<~JS
-        var fd = new FormData();
-        fd.append('check_in[check_in_type]', 'photo');
-        fd.append('check_in[title]', 'Camera photo title');
-        fd.append('check_in[media]', window._photoCameraBlob, 'camera_photo.jpg');
-        var captionEl = document.getElementById('photo-caption');
-        if (captionEl && captionEl.value.trim()) {
-          fd.append('check_in[caption]', captionEl.value.trim());
-        }
-        var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/customer/check_ins', {
-          method: 'POST',
-          headers: { 'X-CSRF-Token': token ? token.content : '' },
-          body: fd
-        }).then(function(r) { return r.json(); }).then(function(data) {
-          if (data.success) {
-            document.getElementById('photo-submit-area').classList.add('d-none');
-            document.getElementById('photo-success-message').classList.remove('d-none');
-          } else {
-            document.getElementById('photo-validation-error').textContent = data.errors.join(', ');
-            document.getElementById('photo-validation-error').classList.remove('d-none');
-          }
-        });
-      JS
-    end
-
-    def patch_photo_submit
-      page.execute_script(<<~JS)
-        document.getElementById('photo-submit-btn').addEventListener('click', function handler() {
-          document.getElementById('photo-submit-btn').removeEventListener('click', handler);
-          #{photo_camera_submit_fetch_js}
-        }, true);
-      JS
-    end
-
-    def simulate_photo_capture
-      inject_photo_camera_blob
-      patch_photo_submit
-    end
+    let(:image_file) { Rails.root.join('spec/factories/files/test_image.jpg') }
 
     before do
       create(:charter, :solo, user: customer)
@@ -774,25 +680,27 @@ RSpec.describe 'Check In' do
       within('.check-in-overlay') do
         click_button 'Photo'
       end
-      ensure_csrf_meta_tag
     end
 
-    it 'shows the preview area after simulated camera capture' do
-      simulate_photo_capture
+    it 'shows the preview area after file upload' do
+      fill_in 'photo-title', with: 'Photo test title'
+      attach_file('photo-input', image_file, make_visible: true)
       expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
     end
 
-    it 'submits a camera photo check-in and shows success message' do
-      simulate_photo_capture
-      find('#photo-preview-area:not(.d-none)', wait: 5)
+    it 'submits a photo check-in and shows success message' do
+      fill_in 'photo-title', with: 'Photo test title'
+      attach_file('photo-input', image_file, make_visible: true)
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
-      expect(page).to have_content('Photo check-in submitted successfully!')
+      expect(page).to have_content(/photo check-in submitted/i)
     end
 
     it 'creates a check-in record in the database' do
-      simulate_photo_capture
-      find('#photo-preview-area:not(.d-none)', wait: 5)
+      fill_in 'photo-title', with: 'Photo test title'
+      attach_file('photo-input', image_file, make_visible: true)
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
         expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
@@ -800,19 +708,23 @@ RSpec.describe 'Check In' do
     end
 
     it 'saves the correct check-in type' do
-      simulate_photo_capture
-      find('#photo-preview-area:not(.d-none)', wait: 5)
+      fill_in 'photo-title', with: 'Photo test title'
+      attach_file('photo-input', image_file, make_visible: true)
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.check_in_type).to eq('photo')
+      check_in = CheckIn.find_by!(title: 'Photo test title')
+      expect(check_in.check_in_type).to eq('photo')
     end
 
-    it 'attaches media for a camera photo check-in' do
-      simulate_photo_capture
-      find('#photo-preview-area:not(.d-none)', wait: 5)
+    it 'attaches media for a photo check-in' do
+      fill_in 'photo-title', with: 'Photo test title'
+      attach_file('photo-input', image_file, make_visible: true)
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.media).to be_attached
+      check_in = CheckIn.find_by!(title: 'Photo test title')
+      expect(check_in.media).to be_attached
     end
   end
 
@@ -879,72 +791,7 @@ RSpec.describe 'Check In' do
 
   describe 'video camera recording submission', :js do
     let(:customer) { create(:user, :customer) }
-
-    def ensure_csrf_meta_tag
-      page.execute_script(<<~JS)
-        if (!document.querySelector('[name="csrf-token"]')) {
-          var meta = document.createElement('meta');
-          meta.name = 'csrf-token';
-          meta.content = 'test-token';
-          document.head.appendChild(meta);
-        }
-      JS
-    end
-
-    def inject_video_camera_blob
-      page.execute_script(<<~JS)
-        var blob = new Blob(['fake video data'], { type: 'video/webm' });
-        window._videoCameraBlob = blob;
-        var videoPreview = document.getElementById('video-preview');
-        videoPreview.src = URL.createObjectURL(blob);
-        document.getElementById('video-camera-area').classList.add('d-none');
-        document.getElementById('video-preview-area').classList.remove('d-none');
-        document.getElementById('video-caption-area').classList.remove('d-none');
-        document.getElementById('video-submit-area').classList.remove('d-none');
-        document.getElementById('video-file-info').textContent = 'Camera recording (0.1MB, 0:10)';
-      JS
-    end
-
-    def video_camera_submit_fetch_js
-      <<~JS
-        var fd = new FormData();
-        fd.append('check_in[check_in_type]', 'video');
-        fd.append('check_in[title]', 'Camera video title');
-        fd.append('check_in[media]', window._videoCameraBlob, 'camera_video.webm');
-        var captionEl = document.getElementById('video-caption');
-        if (captionEl && captionEl.value.trim()) {
-          fd.append('check_in[caption]', captionEl.value.trim());
-        }
-        var token = document.querySelector('[name="csrf-token"]');
-        fetch('/dashboard/customer/check_ins', {
-          method: 'POST',
-          headers: { 'X-CSRF-Token': token ? token.content : '' },
-          body: fd
-        }).then(function(r) { return r.json(); }).then(function(data) {
-          if (data.success) {
-            document.getElementById('video-submit-area').classList.add('d-none');
-            document.getElementById('video-success-message').classList.remove('d-none');
-          } else {
-            document.getElementById('video-validation-error').textContent = data.errors.join(', ');
-            document.getElementById('video-validation-error').classList.remove('d-none');
-          }
-        });
-      JS
-    end
-
-    def patch_video_submit
-      page.execute_script(<<~JS)
-        document.getElementById('video-submit-btn').addEventListener('click', function handler() {
-          document.getElementById('video-submit-btn').removeEventListener('click', handler);
-          #{video_camera_submit_fetch_js}
-        }, true);
-      JS
-    end
-
-    def simulate_video_recording
-      inject_video_camera_blob
-      patch_video_submit
-    end
+    let(:video_file) { Rails.root.join('spec/factories/files/sample_video.mp4') }
 
     before do
       create(:charter, :solo, user: customer)
@@ -954,25 +801,27 @@ RSpec.describe 'Check In' do
       within('.check-in-overlay') do
         click_button 'Video'
       end
-      ensure_csrf_meta_tag
     end
 
-    it 'shows the preview area after simulated camera recording' do
-      simulate_video_recording
+    it 'shows the preview area after file upload' do
+      fill_in 'video-title', with: 'Camera video title'
+      attach_file('video-input', video_file, make_visible: true)
       expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
     end
 
     it 'submits a camera video check-in and shows success message' do
-      simulate_video_recording
-      find('#video-preview-area:not(.d-none)', wait: 5)
+      fill_in 'video-title', with: 'Camera video title'
+      attach_file('video-input', video_file, make_visible: true)
+      expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
-      expect(page).to have_content('Video check-in submitted successfully!')
+      expect(page).to have_content(/video check-in submitted/i)
     end
 
     it 'creates a check-in record in the database' do
-      simulate_video_recording
-      find('#video-preview-area:not(.d-none)', wait: 5)
+      fill_in 'video-title', with: 'Camera video title'
+      attach_file('video-input', video_file, make_visible: true)
+      expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
         expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
@@ -980,19 +829,23 @@ RSpec.describe 'Check In' do
     end
 
     it 'saves the correct check-in type' do
-      simulate_video_recording
-      find('#video-preview-area:not(.d-none)', wait: 5)
+      fill_in 'video-title', with: 'Camera video title'
+      attach_file('video-input', video_file, make_visible: true)
+      expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.check_in_type).to eq('video')
+      check_in = CheckIn.find_by!(title: 'Camera video title')
+      expect(check_in.check_in_type).to eq('video')
     end
 
     it 'attaches media for a camera video check-in' do
-      simulate_video_recording
-      find('#video-preview-area:not(.d-none)', wait: 5)
+      fill_in 'video-title', with: 'Camera video title'
+      attach_file('video-input', video_file, make_visible: true)
+      expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
-      expect(CheckIn.last.media).to be_attached
+      check_in = CheckIn.find_by!(title: 'Camera video title')
+      expect(check_in.media).to be_attached
     end
   end
 

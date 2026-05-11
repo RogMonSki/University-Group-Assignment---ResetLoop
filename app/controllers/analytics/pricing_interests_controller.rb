@@ -6,7 +6,7 @@ module Analytics
   class PricingInterestsController < ApplicationController
     def track
       authorize! :create, Analytics::PricingInterest
-      plan = params[:plan].to_s.downcase
+      plan = params.expect(:plan).to_s.downcase
       Analytics::PricingInterest.create!(
         plan: plan,
         ip_address: request.remote_ip,

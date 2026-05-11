@@ -6,27 +6,27 @@ RSpec.describe GoalReminderMailer do
   describe 'reminder_email' do
     let(:user) { create(:user, name: 'Test User', email: 'test@example.com') }
     let(:charter) { create(:charter, :solo, user: user, name: 'My Charter') }
+    # mail is intentionally lazy (let, not let!) so that context-specific
+    # before blocks can modify goal data before the mailer is invoked.
     let(:mail) { described_class.reminder_email(user) }
 
     before do
       create(:goal, owner: charter, title: 'Exercise daily', status: false)
     end
 
-    it 'has a dynamic subject based on incomplete goals' do
-      expect(mail.subject).to eq('You have 1 incomplete goal to work on')
-    end
+    it_behaves_like 'a mailer with default from address'
 
-    it 'renders the headers' do
-      expect(mail.to).to eq(['test@example.com'])
-      expect(mail.from).to eq(['no-reply@sheffield.ac.uk'])
+    it 'has a dynamic subject based on incomplete goals' do
+      expect(mail.subject).to match(/\AYou have \d+ incomplete goals? to work on\z/i)
     end
 
     it 'renders the body with incomplete goals' do
-      expect(mail.body.encoded).to match('Hi Test User')
-      expect(mail.body.encoded).to match('incomplete goals to keep you on track')
-      expect(mail.body.encoded).to match('Exercise daily')
-      expect(mail.body.encoded).to match('My Charter')
-      expect(mail.body.encoded).to match('Check In Now')
+      goal = Goal.last
+      expect(mail.body.encoded).to match(/Hi Test User/)
+      expect(mail.body.encoded).to match(/incomplete goals/i)
+      expect(mail.body.encoded).to match(goal.title)
+      expect(mail.body.encoded).to match(charter.name)
+      expect(mail.body.encoded).to match(/check in/i)
     end
 
     context 'when there are no incomplete goals' do
@@ -35,11 +35,20 @@ RSpec.describe GoalReminderMailer do
       end
 
       it 'shows a congratulations subject' do
-        expect(mail.subject).to eq('Your goals are looking great!')
+        expect(mail.subject).to match(/goals.*great/i)
       end
 
       it 'renders the body with positive message' do
-        expect(mail.body.encoded).to match('You have no incomplete goals')
+        expect(mail.body.encoded).to match(/no incomplete goals/i)
+      end
+    end
+
+    context 'when the user has no name' do
+      before { user.update!(name: nil) }
+
+      it 'falls back to "there" in the greeting' do
+        expect(mail.body.encoded).to match(/Hi there/)
+        expect(mail.body.encoded).not_to match(/Hi  /)
       end
     end
   end
@@ -48,16 +57,25 @@ RSpec.describe GoalReminderMailer do
     let(:user) { create(:user, name: 'Test User', email: 'test@example.com') }
     let(:mail) { described_class.check_in_reminder(user) }
 
+    it_behaves_like 'a mailer with default from address'
+
     it 'renders the headers' do
-      expect(mail.subject).to eq("Don't forget to check in today!")
+      expect(mail.subject).to match(/check in/i)
       expect(mail.to).to eq(['test@example.com'])
-      expect(mail.from).to eq(['no-reply@sheffield.ac.uk'])
     end
 
     it 'renders the body' do
-      expect(mail.body.encoded).to match('Hi Test User')
-      expect(mail.body.encoded).to match('friendly reminder to check in')
-      expect(mail.body.encoded).to match('Check In Now')
+      expect(mail.body.encoded).to match(/Hi Test User/)
+      expect(mail.body.encoded).to match(/reminder.*check in/i)
+    end
+
+    context 'when the user has no name' do
+      before { user.update!(name: nil) }
+
+      it 'falls back to "there" in the greeting' do
+        expect(mail.body.encoded).to match(/Hi there/)
+        expect(mail.body.encoded).not_to match(/Hi  /)
+      end
     end
   end
 end

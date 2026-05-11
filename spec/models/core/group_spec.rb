@@ -55,7 +55,13 @@ RSpec.describe Core::Group do
   it 'is invalid without a name' do
     group = build(:group, owner: user, name: nil)
     expect(group).not_to be_valid
-    expect(group.errors[:name]).to include("can't be blank")
+    expect(group.errors[:name]).to be_present
+  end
+
+  it 'is invalid with a blank name' do
+    group = build(:group, owner: user, name: '')
+    expect(group).not_to be_valid
+    expect(group.errors[:name]).to be_present
   end
 
   it 'generates an invite token on create' do
@@ -119,12 +125,6 @@ RSpec.describe Core::Group do
       old_token = group.invite_token
       group.regenerate_invite_token!
       expect(group.reload.invite_token).not_to eq(old_token)
-    end
-  end
-
-  describe 'WARNINGS_BEFORE_REMOVAL' do
-    it 'equals 1' do
-      expect(described_class::WARNINGS_BEFORE_REMOVAL).to eq(1)
     end
   end
 

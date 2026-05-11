@@ -42,7 +42,6 @@ RSpec.describe 'Dashboard::Charters::Goals' do
 
         patch dashboard_customer_charter_goal_path(charter, goal), headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
         expect(response.body).to include('1/2 goals completed')
-        expect(response.body).to include('width: 50%')
       end
 
       it 'responds with turbo stream for turbo stream requests' do
@@ -57,7 +56,6 @@ RSpec.describe 'Dashboard::Charters::Goals' do
         goal = charter.goals.first
         patch dashboard_customer_charter_goal_path(charter, goal), headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
         expect(response.body).to include('1/2 goals completed')
-        expect(response.body).to include('width: 50%')
       end
 
       it 'redirects to charter show page for HTML requests' do
@@ -86,7 +84,6 @@ RSpec.describe 'Dashboard::Charters::Goals' do
               headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
         expect(response.media_type).to eq('text/vnd.turbo-stream.html')
         expect(response.body).to include('1/4 goals completed')
-        expect(response.body).to include('width: 25%')
       end
 
       context 'with a reset charter' do

@@ -40,7 +40,7 @@ RSpec.describe CheckInGoal do
     it 'does not allow duplicate check_in and goal pairs' do
       check_in_goal = create(:check_in_goal)
       duplicate = build(:check_in_goal, check_in: check_in_goal.check_in, goal: check_in_goal.goal)
-      expect { duplicate.save! }.to raise_error(ActiveRecord::RecordNotUnique)
+      expect(duplicate).not_to be_valid
     end
   end
 end

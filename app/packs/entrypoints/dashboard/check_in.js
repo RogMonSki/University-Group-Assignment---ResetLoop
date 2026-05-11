@@ -120,7 +120,8 @@ export function initCheckIn() {
   });
 
   overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) {
+    var backdrop = overlay.querySelector('.check-in-overlay-backdrop');
+    if (e.target === overlay || e.target === backdrop) {
       overlay.classList.remove('active');
       stopCameraStream();
       resetPhotoForm();
@@ -848,6 +849,34 @@ export function initCheckIn() {
   var recordBtn = document.getElementById('voice-record-btn');
   var voiceStatus = document.getElementById('voice-status');
   var mediaRecorder, audioChunks = [], audioBlob = null;
+  var voiceInput = document.getElementById('voice-input');
+  var voiceFile = null;
+
+  if (voiceInput) {
+    voiceInput.addEventListener('change', function () {
+      var file = voiceInput.files[0];
+      if (!file) return;
+
+      var errorEl = document.getElementById('voice-validation-error');
+      errorEl.classList.add('d-none');
+      errorEl.textContent = '';
+
+      var allowedTypes = ['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/ogg'];
+      if (allowedTypes.indexOf(file.type) === -1) {
+        showError('voice-validation-error', 'Please select a valid audio file (WEBM, MP4, MP3, WAV, or OGG).');
+        voiceInput.value = '';
+        return;
+      }
+
+      voiceFile = file;
+      audioBlob = null;
+
+      var audioPreview = document.getElementById('voice-preview');
+      audioPreview.src = URL.createObjectURL(file);
+      document.getElementById('voice-preview-area').classList.remove('d-none');
+      voiceStatus.textContent = 'File selected: ' + file.name;
+    });
+  }
 
   if (recordBtn && voiceStatus) {
     recordBtn.addEventListener('mousedown', async function () {
@@ -908,20 +937,24 @@ export function initCheckIn() {
         return;
       }
 
-      if (!audioBlob) {
-        showError('voice-validation-error', 'Please record a voice note first.');
+      if (!audioBlob && !voiceFile) {
+        showError('voice-validation-error', 'Please record or upload a voice note first.');
         return;
       }
 
       voiceSubmitBtn.disabled = true;
       voiceSubmitBtn.textContent = 'Uploading...';
 
-      var extension = audioBlob.type.includes('webm') ? 'webm' : 'mp4';
-
       var formData = new FormData();
       formData.append('check_in[check_in_type]', 'voice');
       formData.append('check_in[title]', title);
-      formData.append('check_in[media]', audioBlob, 'voice_note.' + extension);
+
+      if (voiceFile) {
+        formData.append('check_in[media]', voiceFile);
+      } else {
+        var extension = audioBlob.type.includes('webm') ? 'webm' : 'mp4';
+        formData.append('check_in[media]', audioBlob, 'voice_note.' + extension);
+      }
 
       submitCheckIn(formData, {
         onSuccess: function () {
@@ -1074,6 +1107,8 @@ export function initCheckIn() {
     if (titleInput) titleInput.value = '';
     audioBlob = null;
     audioChunks = [];
+    voiceFile = null;
+    if (voiceInput) voiceInput.value = '';
     var preview = document.getElementById('voice-preview');
     if (preview) { URL.revokeObjectURL(preview.src); preview.src = ''; }
     var previewArea = document.getElementById('voice-preview-area');

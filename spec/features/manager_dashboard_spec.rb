@@ -71,7 +71,7 @@ RSpec.describe 'Manager Dashboard', :js do
     it 'displays the groups by size card' do
       within('details#groups') do
         expect(page).to have_content('Groups by Size')
-        expect(page).to have_css('.group-size-row', minimum: 1)
+        expect(page).to have_css('[data-testid="group-size-row"]', minimum: 1)
       end
     end
   end
@@ -90,15 +90,15 @@ RSpec.describe 'Manager Dashboard', :js do
 
     it 'displays the total check-ins card' do
       within('details#check_ins') do
-        expect(page).to have_css('.check-in-stats')
-        expect(page).to have_css('.check-in-type-row', minimum: 1)
+        expect(page).to have_css('[data-testid="check-in-stats"]')
+        expect(page).to have_css('[data-testid="check-in-type-row"]', minimum: 1)
       end
     end
 
     it 'displays the check-ins by timeframe card' do
       within('details#check_ins') do
-        expect(page).to have_css('.check-in-week-row', minimum: 1)
-        expect(page).to have_css('.check-in-month-row', minimum: 1)
+        expect(page).to have_css('[data-testid="check-in-week-row"]', minimum: 1)
+        expect(page).to have_css('[data-testid="check-in-month-row"]', minimum: 1)
       end
     end
 

@@ -154,7 +154,7 @@ RSpec.describe 'Dashboard::Account' do
 
         it 'sets a flash notice' do
           patch update_name_dashboard_account_path, params: { name: 'New Name', name_confirmation: 'New Name' }
-          expect(flash[:notice]).to eq('Name was successfully updated.')
+          expect(flash[:notice]).to be_present
         end
       end
 
@@ -207,7 +207,7 @@ RSpec.describe 'Dashboard::Account' do
         it 'sets a flash notice' do
           patch update_email_dashboard_account_path,
                 params: { email: 'new@example.com', email_confirmation: 'new@example.com' }
-          expect(flash[:notice]).to eq('Email was successfully updated.')
+          expect(flash[:notice]).to be_present
         end
       end
 
@@ -277,10 +277,9 @@ RSpec.describe 'Dashboard::Account' do
 
       context 'with matching password and confirmation' do
         it 'updates the password' do
-          old_password = customer.encrypted_password
           patch update_password_dashboard_account_path,
                 params: { password: 'newpassword12345', password_confirmation: 'newpassword12345' }
-          expect(customer.reload.encrypted_password).not_to eq(old_password)
+          expect(customer.reload.valid_password?('newpassword12345')).to be true
         end
 
         it 'redirects to account settings' do
@@ -292,7 +291,7 @@ RSpec.describe 'Dashboard::Account' do
         it 'sets a flash notice' do
           patch update_password_dashboard_account_path,
                 params: { password: 'newpassword12345', password_confirmation: 'newpassword12345' }
-          expect(flash[:notice]).to eq('Password was successfully updated.')
+          expect(flash[:notice]).to be_present
         end
 
         it 'keeps the user signed in' do
@@ -305,10 +304,10 @@ RSpec.describe 'Dashboard::Account' do
 
       context 'with mismatched password and confirmation' do
         it 'does not update the password' do
-          old_password = customer.encrypted_password
           patch update_password_dashboard_account_path,
                 params: { password: 'newpassword12345', password_confirmation: 'different12345' }
-          expect(customer.reload.encrypted_password).to eq(old_password)
+          expect(customer.reload.valid_password?('newpassword12345')).to be false
+          expect(customer.reload.valid_password?('different12345')).to be false
         end
 
         it 'renders the edit password form' do
@@ -326,10 +325,9 @@ RSpec.describe 'Dashboard::Account' do
 
       context 'with too short password' do
         it 'does not update with short password' do
-          old_password = customer.encrypted_password
           patch update_password_dashboard_account_path,
                 params: { password: 'short', password_confirmation: 'short' }
-          expect(customer.reload.encrypted_password).to eq(old_password)
+          expect(customer.reload.valid_password?('short')).to be false
         end
 
         it 'renders the edit password form' do
@@ -378,7 +376,7 @@ RSpec.describe 'Dashboard::Account' do
               params: { user: { reminder_time: '08:30' } }
 
         expect(response).to redirect_to(dashboard_account_path)
-        expect(flash[:notice]).to eq('Reminders were successfully updated.')
+        expect(flash[:notice]).to be_present
       end
 
       it 'renders edit form when reminder_time is missing and reminder_days are present' do

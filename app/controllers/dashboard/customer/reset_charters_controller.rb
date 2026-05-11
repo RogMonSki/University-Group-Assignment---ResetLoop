@@ -24,7 +24,7 @@ module Dashboard
       private
 
       def set_reset_charter
-        @reset_charter = current_user.reset_charters.find(params[:id])
+        @reset_charter = current_user.reset_charters.find(params.expect(:id))
       end
     end
   end

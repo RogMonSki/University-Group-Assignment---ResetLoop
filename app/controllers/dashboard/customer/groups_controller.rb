@@ -53,7 +53,7 @@ module Dashboard
 
       def remove_member
         authorize! :remove_member, @group
-        user = User.find(params[:user_id])
+        user = User.find(params.expect(:user_id))
         if user == @group.owner
           return redirect_to dashboard_customer_group_path(@group),
                              alert: 'Cannot remove the group owner.'
@@ -86,7 +86,7 @@ module Dashboard
 
       def warn_member
         authorize! :manage, @group
-        user = User.find(params[:user_id])
+        user = User.find(params.expect(:user_id))
         if user == @group.owner
           warn_leader(@group)
         else
@@ -97,7 +97,7 @@ module Dashboard
       private
 
       def set_group
-        @group = Core::Group.find(params[:id])
+        @group = Core::Group.find(params.expect(:id))
         return if @group.member?(current_user) || current_user.admin?
 
         redirect_to dashboard_customer_path, alert: 'You are not a member of this group.'

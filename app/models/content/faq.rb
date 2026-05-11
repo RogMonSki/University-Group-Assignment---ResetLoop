@@ -17,5 +17,8 @@ module Content
     self.table_name = 'faq' # explicitly use singular table name
 
     validates :question, :email, presence: true
+
+    scope :visible, -> { where(visible: true) }
+    scope :hidden, -> { where(visible: false) }
   end
 end

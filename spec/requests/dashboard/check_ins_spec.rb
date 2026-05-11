@@ -362,35 +362,43 @@ RSpec.describe 'Dashboard::CheckIns' do
     end
 
     it 'hides check-ins older than the free plan retention period' do
-      create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
-      fresh = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
-      get dashboard_customer_check_ins_path
-      json = response.parsed_body
-      expect(json['check_ins'].length).to eq(1)
-      expect(json['check_ins'].first['id']).to eq(fresh.id)
+      freeze_time do
+        create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
+        fresh = create(:check_in, user: customer, check_in_type: :text, created_at: 6.days.ago)
+        get dashboard_customer_check_ins_path
+        json = response.parsed_body
+        expect(json['check_ins'].length).to eq(1)
+        expect(json['check_ins'].first['id']).to eq(fresh.id)
+      end
     end
 
     it 'does not delete check-ins older than the free plan retention period' do
-      create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
-      get dashboard_customer_check_ins_path
-      expect(CheckIn.where(user: customer).count).to eq(1)
+      freeze_time do
+        create(:check_in, user: customer, check_in_type: :text, created_at: 8.days.ago)
+        get dashboard_customer_check_ins_path
+        expect(CheckIn.where(user: customer).count).to eq(1)
+      end
     end
 
     it 'shows check-ins within the professional plan retention period' do
-      customer.user_subscriptions.update!(plan_name: :professional)
-      old = create(:check_in, user: customer, check_in_type: :text, created_at: 30.days.ago)
-      get dashboard_customer_check_ins_path
-      json = response.parsed_body
-      expect(json['check_ins'].length).to eq(1)
-      expect(json['check_ins'].first['id']).to eq(old.id)
+      freeze_time do
+        customer.user_subscriptions.update!(plan_name: :professional)
+        old = create(:check_in, user: customer, check_in_type: :text, created_at: 30.days.ago)
+        get dashboard_customer_check_ins_path
+        json = response.parsed_body
+        expect(json['check_ins'].length).to eq(1)
+        expect(json['check_ins'].first['id']).to eq(old.id)
+      end
     end
 
     it 'hides check-ins older than the professional plan retention period' do
-      customer.user_subscriptions.update!(plan_name: :professional)
-      create(:check_in, user: customer, check_in_type: :text, created_at: 91.days.ago)
-      get dashboard_customer_check_ins_path
-      json = response.parsed_body
-      expect(json['check_ins']).to be_empty
+      freeze_time do
+        customer.user_subscriptions.update!(plan_name: :professional)
+        create(:check_in, user: customer, check_in_type: :text, created_at: 91.days.ago)
+        get dashboard_customer_check_ins_path
+        json = response.parsed_body
+        expect(json['check_ins']).to be_empty
+      end
     end
   end
 
@@ -443,11 +451,13 @@ RSpec.describe 'Dashboard::CheckIns' do
 
       it 'enqueues PurgeFlaggedCheckInsJob with a 24-hour delay when flagging' do
         ActiveJob::Base.queue_adapter = :test
-        expect do
-          patch flag_dashboard_customer_check_in_path(check_in)
-        end.to have_enqueued_job(PurgeFlaggedCheckInsJob)
-          .with(check_in.id)
-          .at(be_within(5.seconds).of(24.hours.from_now))
+        freeze_time do
+          expect do
+            patch flag_dashboard_customer_check_in_path(check_in)
+          end.to have_enqueued_job(PurgeFlaggedCheckInsJob)
+            .with(check_in.id)
+            .at(24.hours.from_now)
+        end
       end
 
       it 'does not send an email when restoring a flagged check-in' do

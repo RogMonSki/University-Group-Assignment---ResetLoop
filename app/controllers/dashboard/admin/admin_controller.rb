@@ -17,7 +17,7 @@ module Dashboard
 
       def journey
         authorize! :show, :admin_dashboard
-        @interest = Content::Interest.find(params[:id])
+        @interest = Content::Interest.find(params.expect(:id))
         @page_visits = Analytics::PageVisit.where(ip_address: @interest.ip_address).order(:created_at)
         render 'dashboard/admin/journey'
       end

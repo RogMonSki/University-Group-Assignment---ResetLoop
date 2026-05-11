@@ -40,7 +40,7 @@ RSpec.describe 'Charter and Group Creation' do
     end
 
     it 'starts with at least one goal field' do
-      expect(page).to have_css('.goal-fields', minimum: 1)
+      expect(page).to have_css('[data-testid="goal-fields"]', minimum: 1)
     end
 
     it 'displays Add Goal button' do
@@ -48,16 +48,16 @@ RSpec.describe 'Charter and Group Creation' do
     end
 
     it 'successfully creates a solo charter with goals' do
-      within(first('.goal-fields')) do
+      within(first('[data-testid="goal-fields"]')) do
         fill_in 'Goal Title', with: 'Learn Ruby on Rails'
         fill_in 'Description (optional)', with: 'Complete tutorials'
       end
 
       click_button 'Create Charter'
 
-      expect(page).to have_content('Charter created successfully')
-      expect(Charter.last.name).to eq("Test User's Charter")
-      expect(Charter.last.solo).to be true
+      expect(page).to have_content(/charter created/i)
+      charter = Charter.find_by!(name: "Test User's Charter")
+      expect(charter.solo).to be true
     end
   end
 
@@ -72,9 +72,9 @@ RSpec.describe 'Charter and Group Creation' do
       fill_in 'Group Name', with: 'Study Squad'
       click_button 'Create Group'
 
-      expect(page).to have_content('Group created successfully')
-      expect(Core::Group.last.name).to eq('Study Squad')
-      expect(Core::Group.last.owner).to eq(customer)
+      expect(page).to have_content(/group created/i)
+      group = Core::Group.find_by!(name: 'Study Squad')
+      expect(group.owner).to eq(customer)
     end
 
     it 'shows the group dashboard after creation' do
@@ -104,16 +104,16 @@ RSpec.describe 'Charter and Group Creation' do
       click_link 'Create Group Charter'
       fill_in 'Charter Name', with: 'Q2 Goals'
 
-      within(first('.goal-fields')) do
+      within(first('[data-testid="goal-fields"]')) do
         fill_in 'Goal Title', with: 'Team goal 1'
       end
 
       click_button 'Create Charter'
 
-      expect(page).to have_content('Group charter created successfully')
-      expect(Charter.last.name).to eq('Q2 Goals')
-      expect(Charter.last.solo).to be false
-      expect(Charter.last.group).to eq(group)
+      expect(page).to have_content(/group charter created/i)
+      charter = Charter.find_by!(name: 'Q2 Goals')
+      expect(charter.solo).to be false
+      expect(charter.group).to eq(group)
     end
   end
 
@@ -121,9 +121,9 @@ RSpec.describe 'Charter and Group Creation' do
     before { visit new_dashboard_customer_charter_path }
 
     it 'adds a new goal field when clicking Add Goal' do
-      initial_count = all('.goal-fields').count
+      initial_count = all('[data-testid="goal-fields"]').count
       click_button 'Add Goal'
-      expect(all('.goal-fields').count).to eq(initial_count + 1)
+      expect(all('[data-testid="goal-fields"]').count).to eq(initial_count + 1)
     end
 
     it 'updates goal count badge when adding goals' do
@@ -133,13 +133,13 @@ RSpec.describe 'Charter and Group Creation' do
 
     it 'removes a goal field when clicking Remove' do
       click_button 'Add Goal'
-      expect(all('.goal-fields').count).to eq(2)
+      expect(all('[data-testid="goal-fields"]').count).to eq(2)
 
-      within(all('.goal-fields').last) do
+      within(all('[data-testid="goal-fields"]').last) do
         click_button 'Remove'
       end
 
-      expect(all('.goal-fields').count).to eq(1)
+      expect(all('[data-testid="goal-fields"]').count).to eq(1)
     end
   end
 

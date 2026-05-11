@@ -4,39 +4,30 @@ require 'rails_helper'
 
 RSpec.describe ApplicationHelper do
   describe '#role_badge_class' do
-    it 'returns bg-danger for admin role' do
-      expect(helper.role_badge_class('admin')).to eq('bg-danger')
+    let(:expected_mapping) do
+      {
+        admin: 'bg-danger',
+        manager: 'bg-warning text-dark',
+        customer: 'bg-info'
+      }
     end
 
-    it 'returns bg-danger for admin role as symbol' do
-      expect(helper.role_badge_class(:admin)).to eq('bg-danger')
+    it 'returns the correct class for each role given as string or symbol' do
+      expected_mapping.each do |role, klass|
+        expect(helper.role_badge_class(role.to_s)).to eq(klass)
+        expect(helper.role_badge_class(role)).to eq(klass)
+      end
     end
 
-    it 'returns bg-warning text-dark for manager role' do
-      expect(helper.role_badge_class('manager')).to eq('bg-warning text-dark')
-    end
-
-    it 'returns bg-warning text-dark for manager role as symbol' do
-      expect(helper.role_badge_class(:manager)).to eq('bg-warning text-dark')
-    end
-
-    it 'returns bg-info for customer role' do
-      expect(helper.role_badge_class('customer')).to eq('bg-info')
-    end
-
-    it 'returns bg-info for customer role as symbol' do
-      expect(helper.role_badge_class(:customer)).to eq('bg-info')
-    end
-
-    it 'returns bg-secondary for unknown role' do
+    it 'returns secondary class for unknown roles' do
       expect(helper.role_badge_class('unknown')).to eq('bg-secondary')
     end
 
-    it 'returns bg-secondary for nil role' do
+    it 'returns secondary class for nil' do
       expect(helper.role_badge_class(nil)).to eq('bg-secondary')
     end
 
-    it 'returns bg-secondary for empty string role' do
+    it 'returns secondary class for empty string' do
       expect(helper.role_badge_class('')).to eq('bg-secondary')
     end
   end

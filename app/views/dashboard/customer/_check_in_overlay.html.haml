@@ -1,4 +1,5 @@
 .check-in-overlay#check-in-overlay
+  .check-in-overlay-backdrop{ data: { testid: 'check-in-overlay-backdrop' } }
   .check-in-container
     .check-in-card
       .check-in-header
@@ -178,6 +179,9 @@
               %button.btn.check-in-record-btn#voice-record-btn{ type: 'button' }
                 %i.bi-mic-fill.fs-2
               %p.text-muted.mt-3#voice-status Press and hold to record
+            .mt-3#voice-file-upload
+              %p.text-muted.mb-2 Or upload an audio file
+              %input.form-control#voice-input{ type: 'file', accept: 'audio/*' }
             .d-none#voice-preview-area.mt-3
               %audio#voice-preview{ controls: true }
               .text-end.mt-3

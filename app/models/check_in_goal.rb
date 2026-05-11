@@ -24,4 +24,6 @@
 class CheckInGoal < ApplicationRecord
   belongs_to :check_in
   belongs_to :goal
+
+  validates :check_in_id, uniqueness: { scope: :goal_id }
 end

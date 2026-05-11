@@ -33,7 +33,7 @@ module Dashboard
       def checkout
         authorize! :show, :checkout
 
-        plan = params[:plan].to_s
+        plan = params.expect(:plan).to_s
         return unless request.post?
 
         return redirect_to(plans_dashboard_customer_path, alert: 'Invalid plan selected.') unless allowed_plan?(plan)

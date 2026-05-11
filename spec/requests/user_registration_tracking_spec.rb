@@ -16,8 +16,6 @@ RSpec.describe 'User registration tracking' do
 
     before do
       Ahoy::Event.delete_all
-      allow_any_instance_of(Auth::RegistrationsController)
-        .to receive(:current_visit).and_return(visit_record)
     end
 
     it 'creates a user linked to the current ahoy visit and tracks an event' do

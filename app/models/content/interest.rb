@@ -17,5 +17,7 @@ module Content
   # Stores user interest submissions with contact details and IP tracking.
   class Interest < ApplicationRecord
     self.table_name = 'interests'
+
+    validates :email, presence: true
   end
 end

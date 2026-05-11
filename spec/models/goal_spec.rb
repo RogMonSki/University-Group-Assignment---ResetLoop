@@ -28,8 +28,15 @@ RSpec.describe Goal do
   end
 
   it 'is invalid without a title' do
-    goal = described_class.new(title: nil)
+    goal = described_class.new(title: nil, owner: create(:charter))
     expect(goal).not_to be_valid
+    expect(goal.errors[:title]).to be_present
+  end
+
+  it 'is invalid with a blank title' do
+    goal = described_class.new(title: '', owner: create(:charter))
+    expect(goal).not_to be_valid
+    expect(goal.errors[:title]).to be_present
   end
 
   describe 'associations' do

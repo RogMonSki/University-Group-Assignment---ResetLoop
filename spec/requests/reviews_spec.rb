@@ -96,14 +96,14 @@ RSpec.describe 'Reviews' do
 
         it 'associates the review with the current user' do
           post reviews_path, params: valid_params
-          expect(Content::Review.last.user).to eq(customer)
+          review = Content::Review.find_by!(user: customer)
+          expect(review.user).to eq(customer)
         end
       end
 
       context 'with invalid params that cause save to fail' do
         it 'redirects to root with error alert' do
-          allow_any_instance_of(Content::Review).to receive(:save).and_return(false)
-          post reviews_path, params: { review: { name: 'Test', review_title: 'Title', review: 'Content', rating: 5 } }
+          post reviews_path, params: { review: { name: '', review_title: 'Title', review: 'Content', rating: 5 } }
           expect(response).to redirect_to(root_path)
         end
       end
@@ -123,15 +123,6 @@ RSpec.describe 'Reviews' do
 
       it 'denies access and redirects to root' do
         patch update_priority_review_path(review), params: { priority: 1 }
-        expect(response).to redirect_to(root_path)
-      end
-    end
-
-    context 'when logged in as manager' do
-      before { sign_in manager }
-
-      it 'denies access and redirects to root' do
-        patch toggle_visibility_review_path(review)
         expect(response).to redirect_to(root_path)
       end
     end
@@ -176,6 +167,15 @@ RSpec.describe 'Reviews' do
 
       it 'denies access and redirects to root' do
         patch toggle_visibility_review_path(review)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context 'when logged in as manager' do
+      before { sign_in manager }
+
+      it 'denies access and does not toggle visibility' do
+        expect { patch toggle_visibility_review_path(review) }.not_to(change { review.reload.visibility })
         expect(response).to redirect_to(root_path)
       end
     end
