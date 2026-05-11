@@ -20,8 +20,9 @@ module Analytics
 
     def self.analytics
       where(created_at: 1.week.ago..)
-        .group('DATE(created_at)')
-        .count
+        .pluck(:created_at)
+        .map(&:to_date)
+        .tally
         .sort
         .to_h
         .transform_keys { |date| date.strftime('%y-%m-%d') }

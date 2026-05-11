@@ -434,9 +434,11 @@ RSpec.describe User do
     end
 
     it 'handles multiple check-ins on the same day' do
-      create(:check_in, user: user, created_at: Time.current)
-      create(:check_in, user: user, created_at: 1.hour.ago)
-      expect(user.longest_streak).to eq(1)
+      user = create(:user, :customer)
+      today = Time.current.beginning_of_day
+      create(:check_in, user: user, created_at: today + 10.hours)
+      create(:check_in, user: user, created_at: today + 12.hours)
+      expect(user.reload.longest_streak).to eq(1)
     end
   end
 
