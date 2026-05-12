@@ -82,5 +82,10 @@ FactoryBot.define do
       last_sign_in_at { 10.days.ago }
       current_sign_in_at { 10.days.ago }
     end
+
+    trait :reactivable do
+      reset_flag { true }
+      current_sign_in_at { 1.day.ago }
+    end
   end
 end
