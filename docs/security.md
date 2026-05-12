@@ -32,8 +32,6 @@ Ignored Warnings: 3
 No warnings found
 ```
 
-Some warnings are ignored, see [brakeman.ignore](../config/brakeman.ignore)
-
 ## Bundler audit output
 
 ```shell
