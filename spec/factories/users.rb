@@ -87,5 +87,15 @@ FactoryBot.define do
       reset_flag { true }
       current_sign_in_at { 1.day.ago }
     end
+
+    trait :with_check_in_reminders do
+      reminder_days { ['Wednesday'] }
+      reminder_time { Time.zone.parse('09:00') }
+    end
+
+    trait :with_charter_reminders do
+      charter_reminder_days { ['Wednesday'] }
+      charter_reminder_time { Time.zone.parse('10:00') }
+    end
   end
 end

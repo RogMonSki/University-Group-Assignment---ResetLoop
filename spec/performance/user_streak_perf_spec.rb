@@ -20,7 +20,7 @@ RSpec.describe 'User streak performance', :benchmark do
 
     it 'does not issue excessive queries' do
       expect { user.reload.current_streak }
-        .not_to exceed_query_count(38)
+        .not_to exceed_query_count(5)
     end
   end
 

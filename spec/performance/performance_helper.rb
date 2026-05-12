@@ -30,7 +30,7 @@ RSpec::Matchers.define :exceed_query_count do |expected|
 end
 
 RSpec::Benchmark.configure do |config|
-  config.samples = 5
+  config.samples = 10
 end
 
 RSpec.configure do |config|
