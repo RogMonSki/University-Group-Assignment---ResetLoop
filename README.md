@@ -64,10 +64,14 @@ bin/shakapacker-dev-server
 ### Customer
 - customer@example.com
 - password12345
-#####
+
+<br>
+
 - customer2@example.com
 - password12345
-#####
+
+<br>
+
 - resetuser@example.com
 - password12345
 > **Note**: this user is used for testing the reset mechanic.
