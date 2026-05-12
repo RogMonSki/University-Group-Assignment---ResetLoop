@@ -13,38 +13,38 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
     before { visit dashboard_customer_charter_path(charter) }
 
     it 'updates progress bar when checking a goal' do
-      expect(page).to have_content('0/4 goals completed')
+      expect(page).to have_css('[data-testid="progress-text"]', text: /0.*4/)
 
-      first('.goal-item').click_button
+      first('[data-testid="goal-item"]').click_button
 
-      expect(page).to have_content('1/4 goals completed')
-      expect(page).to have_css(".progress-bar[aria-valuenow='25']")
+      expect(page).to have_css('[data-testid="progress-text"]', text: /1.*4/)
+      expect(page).to have_css('[data-testid="progress-bar"][aria-valuenow="25"]')
     end
 
     it 'updates progress bar when unchecking a goal' do
       charter.goals.first.update!(status: true)
       visit dashboard_customer_charter_path(charter)
 
-      expect(page).to have_content('1/4 goals completed')
+      expect(page).to have_css('[data-testid="progress-text"]', text: /1.*4/)
 
-      first('.goal-item').click_button
+      first('[data-testid="goal-item"]').click_button
 
-      expect(page).to have_content('0/4 goals completed')
+      expect(page).to have_css('[data-testid="progress-text"]', text: /0.*4/)
     end
 
     # rubocop:disable RSpec/MultipleExpectations
     it 'updates progress text and percentage correctly for multiple goals' do
-      first('.goal-item').click_button
-      expect(page).to have_content('1/4 goals completed')
-      expect(page).to have_css(".progress-bar[aria-valuenow='25']")
+      first('[data-testid="goal-item"]').click_button
+      expect(page).to have_css('[data-testid="progress-text"]', text: /1.*4/)
+      expect(page).to have_css('[data-testid="progress-bar"][aria-valuenow="25"]')
 
-      all('.goal-item')[1].click_button
-      expect(page).to have_content('2/4 goals completed')
-      expect(page).to have_css(".progress-bar[aria-valuenow='50']")
+      all('[data-testid="goal-item"]')[1].click_button
+      expect(page).to have_css('[data-testid="progress-text"]', text: /2.*4/)
+      expect(page).to have_css('[data-testid="progress-bar"][aria-valuenow="50"]')
 
-      all('.goal-item')[2].click_button
-      expect(page).to have_content('3/4 goals completed')
-      expect(page).to have_css(".progress-bar[aria-valuenow='75']")
+      all('[data-testid="goal-item"]')[2].click_button
+      expect(page).to have_css('[data-testid="progress-text"]', text: /3.*4/)
+      expect(page).to have_css('[data-testid="progress-bar"][aria-valuenow="75"]')
     end
     # rubocop:enable RSpec/MultipleExpectations
   end
@@ -59,12 +59,12 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
     end
 
     it 'updates progress bar when checking a group goal' do
-      expect(page).to have_content('0/2 goals completed')
+      expect(page).to have_css('[data-testid="progress-text"]', text: /0.*2/)
 
-      first('.goal-item').click_button
+      first('[data-testid="goal-item"]').click_button
 
-      expect(page).to have_content('1/2 goals completed')
-      expect(page).to have_css(".progress-bar[aria-valuenow='50']")
+      expect(page).to have_css('[data-testid="progress-text"]', text: /1.*2/)
+      expect(page).to have_css('[data-testid="progress-bar"][aria-valuenow="50"]')
     end
   end
 
@@ -77,8 +77,8 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
       visit dashboard_customer_group_path(group)
     end
 
-    it 'displays updated progress on the group page after visiting the charter' do
-      expect(page).to have_content('0/3 goals completed')
+    it 'displays initial progress on the group page' do
+      expect(page).to have_css('[data-testid="progress-text"]', text: /0.*3/)
     end
   end
 
@@ -93,7 +93,7 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
 
     it 'shows star buttons on each goal' do
       visit dashboard_customer_group_group_charter_path(group)
-      expect(page).to have_css('.goal-item .bi-star', count: 3)
+      expect(page).to have_css('[data-testid="goal-star-unfilled"]', count: 3)
     end
 
     it 'shows focused goals in the priority section' do
@@ -103,8 +103,8 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
 
       visit dashboard_customer_group_group_charter_path(group)
 
-      expect(page).to have_css('.goal-item .bi-star-fill', count: 1)
-      expect(page).to have_css('.goal-item .bi-star', count: 2)
+      expect(page).to have_css('[data-testid="goal-star-filled"]', count: 1)
+      expect(page).to have_css('[data-testid="goal-star-unfilled"]', count: 2)
       expect(page).to have_content('My Priority Goals')
     end
 
@@ -113,7 +113,7 @@ RSpec.describe 'Goal Toggle Progress Bar Update', :js do
 
       expect(page).to have_content('My Priority Goals')
       expect(page).to have_content('No priority goals selected')
-      expect(page).to have_css('.goal-item', count: 3)
+      expect(page).to have_css('[data-testid="goal-item"]', count: 3)
       expect(page).to have_content('Other Goals')
     end
   end

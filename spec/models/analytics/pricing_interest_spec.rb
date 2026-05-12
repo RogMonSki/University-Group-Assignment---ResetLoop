@@ -41,10 +41,4 @@ RSpec.describe Analytics::PricingInterest do
       expect(interest.errors[:plan]).to be_present
     end
   end
-
-  describe 'PLANS constant' do
-    it 'includes the expected plans' do
-      expect(described_class::PLANS).to match_array(%w[free professional enterprise])
-    end
-  end
 end

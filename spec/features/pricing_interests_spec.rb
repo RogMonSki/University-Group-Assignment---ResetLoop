@@ -10,9 +10,7 @@ RSpec.feature 'Pricing interest tracking' do
       within('.pricing-card', text: 'Free') do
         click_button 'Get Started'
       end
-    end.to change(Analytics::PricingInterest, :count).by(1)
-
-    expect(Analytics::PricingInterest.last.plan).to eq('free')
+    end.to change { Analytics::PricingInterest.where(plan: 'free').count }.by(1)
   end
 
   scenario 'user clicks the Professional plan CTA' do
@@ -22,9 +20,7 @@ RSpec.feature 'Pricing interest tracking' do
       within('.pricing-card', text: 'Professional') do
         click_button 'Get Started'
       end
-    end.to change(Analytics::PricingInterest, :count).by(1)
-
-    expect(Analytics::PricingInterest.last.plan).to eq('professional')
+    end.to change { Analytics::PricingInterest.where(plan: 'professional').count }.by(1)
   end
 
   scenario 'user clicks the Enterprise plan CTA' do
@@ -34,8 +30,6 @@ RSpec.feature 'Pricing interest tracking' do
       within('.pricing-card', text: 'Enterprise') do
         click_button 'Get Started'
       end
-    end.to change(Analytics::PricingInterest, :count).by(1)
-
-    expect(Analytics::PricingInterest.last.plan).to eq('enterprise')
+    end.to change { Analytics::PricingInterest.where(plan: 'enterprise').count }.by(1)
   end
 end

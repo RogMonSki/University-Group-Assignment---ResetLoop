@@ -38,12 +38,12 @@ RSpec.describe 'Home Page' do
     end
 
     it 'includes share links with correct target and rel attributes' do
-      within('[data-feature]', match: :first) do
-        twitter_link = find('a[title="Share on X"]', match: :first)
+      within first('[data-feature]') do
+        twitter_link = first('a[title="Share on X"]')
         expect(twitter_link[:target]).to eq('_blank')
         expect(twitter_link[:rel]).to include('noopener')
 
-        linkedin_link = find('a[title="Share on LinkedIn"]', match: :first)
+        linkedin_link = first('a[title="Share on LinkedIn"]')
         expect(linkedin_link[:target]).to eq('_blank')
       end
     end
@@ -52,7 +52,7 @@ RSpec.describe 'Home Page' do
   describe 'stats section' do
     it 'displays statistics' do
       within('[data-testid="stats-section"]') do
-        expect(page).to have_css('.stat-item', minimum: 1)
+        expect(page).to have_css('[data-testid="stat-item"]', minimum: 1)
       end
     end
   end
@@ -67,8 +67,7 @@ RSpec.describe 'Home Page' do
     it 'tracks pricing interest when clicking a plan CTA', :js do
       expect do
         find('[data-testid="pricing-cta-free"]').click
-      end.to change(Analytics::PricingInterest, :count).by(1)
-      expect(Analytics::PricingInterest.last.plan).to eq('free')
+      end.to change { Analytics::PricingInterest.where(plan: 'free').count }.by(1)
     end
   end
 
@@ -78,13 +77,13 @@ RSpec.describe 'Home Page' do
     end
 
     it 'shows empty state when no FAQs exist' do
-      expect(page).not_to have_css('.accordion-item')
+      expect(page).not_to have_css('[data-testid="faq-accordion-item"]')
     end
 
     it 'shows FAQs when they exist' do
       create(:faq, :published, question: 'Test question?')
       visit root_path
-      expect(page).to have_css('.accordion-item', minimum: 1)
+      expect(page).to have_css('[data-testid="faq-accordion-item"]', minimum: 1)
     end
 
     it 'displays Load More button when more FAQs exist' do
@@ -96,9 +95,12 @@ RSpec.describe 'Home Page' do
     it 'allows submitting a question' do
       fill_in 'Email', with: 'test@example.com'
       fill_in 'Question', with: 'How does this work?'
-      click_button 'Submit Question'
-      expect(page).to have_css('.alert')
-      expect(Content::Faq.last.question).to eq('How does this work?')
+
+      expect do
+        click_button 'Submit Question'
+      end.to change { Content::Faq.where(email: 'test@example.com', question: 'How does this work?').count }.by(1)
+
+      expect(page).to have_css('[data-testid="flash-notice"]')
     end
   end
 
@@ -109,7 +111,7 @@ RSpec.describe 'Home Page' do
                               review: 'C', rating: 5, visibility: true, priority: 1)
       visit root_path
       expect(page).to have_css('[data-testid="testimonials-section"]')
-      expect(page).to have_css('.testimonial-card', minimum: 1)
+      expect(page).to have_css('[data-testid="testimonial-card"]', minimum: 1)
     end
   end
 

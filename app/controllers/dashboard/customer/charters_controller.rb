@@ -76,7 +76,7 @@ module Dashboard
       end
 
       def destroy
-        charter = Charter.solo.find(params[:id])
+        charter = Charter.solo.find(params.expect(:id))
         authorize! :destroy, charter
 
         if charter.destroy
@@ -90,7 +90,7 @@ module Dashboard
       private
 
       def set_charter
-        @charter = Charter.find(params[:id])
+        @charter = Charter.find(params.expect(:id))
         return if @charter.user == current_user || current_user.admin?
 
         redirect_to dashboard_customer_path, alert: 'You are not authorized to access this charter.'

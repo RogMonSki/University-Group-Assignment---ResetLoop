@@ -19,7 +19,7 @@
         - count = groups_by_size[key] || 0
         - icon = size_icons[key] || 'bi-check-circle'
 
-        .d-flex.justify-content-between.align-items-center.py-2.border-bottom.group-size-row
+        .d-flex.justify-content-between.align-items-center.py-2.border-bottom.group-size-row{ data: { testid: 'group-size-row' } }
           .group-size-type
             %i.me-2{ class: icon }
             = label

@@ -81,21 +81,23 @@ module Dashboard
     end
 
     def clean_reminder_params!
-      return unless params[:user].respond_to?(:[]=)
+      return unless params[:user].present? # rubocop:disable Rails/Blank
 
       %i[reminder_days charter_reminder_days].each do |key|
-        params[:user][key] = Array(params[:user][key]).compact_blank
+        params[:user][key] = Array(params[:user][key]).compact_blank if params[:user][key] # rubocop:disable Rails/StrongParametersExpect
       end
+    end
+
+    def reminder_params
+      params.fetch(:user, {}).permit(
+        :reminder_time, :charter_reminder_time,
+        reminder_days: [], charter_reminder_days: []
+      )
     end
 
     def mismatch_error(form, label)
       flash.now[:alert] = "#{label} and #{label.downcase} confirmation do not match."
       render form, status: :unprocessable_content
-    end
-
-    def reminder_params
-      params.expect(user: [:reminder_time, { reminder_days: [] }, :charter_reminder_time,
-                           { charter_reminder_days: [] }])
     end
   end
 end

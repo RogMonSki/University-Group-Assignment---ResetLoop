@@ -7,7 +7,7 @@ module Public
 
     def index
       @limit = 5
-      @offset = params[:offset].to_i
+      @offset = params.fetch(:offset, 0).to_i
       @reviews = visible_reviews
       @next_offset = @offset + @limit
       @has_more = Content::Review.count > @next_offset
@@ -39,7 +39,7 @@ module Public
     def toggle_visibility
       authorize! :manage, Content::Review
       # POST call, toggles an indidivual posts visibility
-      @review = Content::Review.find(params[:id])
+      @review = Content::Review.find(params.expect(:id))
 
       return unless @review.update(visibility: !@review.visibility)
 
@@ -49,8 +49,8 @@ module Public
 
     def update_priority
       authorize! :manage, Content::Review
-      @review = Content::Review.find(params[:id])
-      new_priority = params[:priority].to_i
+      @review = Content::Review.find(params.expect(:id))
+      new_priority = params.expect(:priority).to_i
 
       error = validate_priority(new_priority)
       return render json: { success: false, error: error } if error

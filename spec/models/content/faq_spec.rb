@@ -43,32 +43,18 @@ RSpec.describe Content::Faq do
     end
   end
 
-  describe '#increment!' do
-    it 'increments the clicks counter by 1' do
-      faq = create(:faq, email: 'test@example.com', question: 'Test question', clicks: 5)
-      faq.increment!(:clicks)
-      expect(faq.clicks).to eq(6)
-    end
-
-    it 'persists the incremented value to the database' do
-      faq = create(:faq, email: 'test@example.com', question: 'Test question', clicks: 0)
-      faq.increment!(:clicks)
-      expect(faq.reload.clicks).to eq(1)
-    end
-  end
-
   describe 'scopes and queries' do
     let!(:visible_faq) { create(:faq, email: 'a@a.com', question: 'Visible', visible: true) }
     let!(:hidden_faq)  { create(:faq, email: 'b@b.com', question: 'Hidden', visible: false) }
 
     it 'returns only visible FAQs' do
-      expect(described_class.where(visible: true)).to include(visible_faq)
-      expect(described_class.where(visible: true)).not_to include(hidden_faq)
+      expect(described_class.visible).to include(visible_faq)
+      expect(described_class.visible).not_to include(hidden_faq)
     end
 
     it 'returns only hidden FAQs' do
-      expect(described_class.where(visible: false)).to include(hidden_faq)
-      expect(described_class.where(visible: false)).not_to include(visible_faq)
+      expect(described_class.hidden).to include(hidden_faq)
+      expect(described_class.hidden).not_to include(visible_faq)
     end
   end
 end

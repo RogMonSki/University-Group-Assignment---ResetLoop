@@ -60,7 +60,7 @@ RSpec.describe 'Admin Dashboard' do
 
       it 'shows the Manager Dashboard button but not the Admin Dashboard button' do
         get dashboard_admin_path
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         nav_links = doc.css('.nav a').map(&:text)
         expect(nav_links).to include('Manager Dashboard')
         expect(nav_links).not_to include('Admin Dashboard')
@@ -110,7 +110,7 @@ RSpec.describe 'Admin Dashboard' do
         get dashboard_admin_path
 
         expect(response).to be_successful
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         type_labels = doc.css('[data-testid="charter-type"]').map(&:text)
         expect(type_labels).to include('Standard')
         expect(type_labels).to include('Reset')
@@ -118,7 +118,7 @@ RSpec.describe 'Admin Dashboard' do
 
       it 'shows the Type column header' do
         get dashboard_admin_path
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         type_header = doc.css('th, td').find { |node| node.text.strip == 'Type' }
         expect(type_header).to be_present
       end
@@ -129,7 +129,7 @@ RSpec.describe 'Admin Dashboard' do
         get dashboard_admin_path
 
         expect(response).to be_successful
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         group_names = doc.css('table tbody tr td:first-child').map(&:text)
         expect(group_names).to include('Admin Test Group')
       end
@@ -140,7 +140,7 @@ RSpec.describe 'Admin Dashboard' do
 
         get dashboard_admin_path
 
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         group_names = doc.css('table tbody tr td:first-child').map(&:text)
         expect(group_names).not_to include('Deleted Group')
       end

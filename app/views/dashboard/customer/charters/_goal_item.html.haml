@@ -1,5 +1,5 @@
 = turbo_frame_tag dom_id(goal) do
-  .goal-item.d-flex.align-items-start.p-3.border.rounded.mb-2
+  .goal-item.d-flex.align-items-start.p-3.border.rounded.mb-2{ data: { testid: 'goal-item', goal_id: goal.id } }
     - form_options = { method: :patch, class: 'btn btn-link p-0 me-3' }
     - if charter.reset? && !charter.completed?
       - form_options[:data] = { turbo_frame: '_top' }
@@ -18,9 +18,9 @@
         = button_to focus_goal_dashboard_customer_group_group_charter_path(charter.group, goal_id: goal.id),
             method: :patch, class: 'btn btn-link p-0 ms-2 text-warning',
             form: { data: { turbo_frame: '_top' } } do
-          %i.bi-star-fill.fs-5
+          %i.bi-star-fill.fs-5{ data: { testid: 'goal-star-filled' } }
       - else
         = button_to focus_goal_dashboard_customer_group_group_charter_path(charter.group, goal_id: goal.id),
             method: :patch, class: 'btn btn-link p-0 ms-2 text-muted',
             form: { data: { turbo_frame: '_top' } } do
-          %i.bi-star.fs-5
+          %i.bi-star.fs-5{ data: { testid: 'goal-star-unfilled' } }

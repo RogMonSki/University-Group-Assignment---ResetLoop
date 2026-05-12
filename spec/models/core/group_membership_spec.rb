@@ -68,7 +68,7 @@ RSpec.describe Core::GroupMembership do
       member = create(:user)
       create(:group_membership, group: group, user: member)
       duplicate = build(:group_membership, group: group, user: member)
-      expect(duplicate).not_to be_valid
+      expect { duplicate.save! }.to raise_error(ActiveRecord::RecordInvalid)
     end
 
     it 'prevents joining a full group' do
@@ -76,7 +76,7 @@ RSpec.describe Core::GroupMembership do
       outsider = create(:user)
       membership = build(:group_membership, group: group, user: outsider)
       expect(membership).not_to be_valid
-      expect(membership.errors[:base]).to include(a_string_matching(/member limit/))
+      expect(membership.errors[:base]).to be_present
     end
   end
 

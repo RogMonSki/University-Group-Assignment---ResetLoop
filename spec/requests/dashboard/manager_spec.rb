@@ -42,7 +42,7 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'does not show navigation buttons' do
         get dashboard_manager_path
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         nav_links = doc.css('.nav a').map(&:text)
         expect(nav_links).not_to include('Admin Dashboard')
         expect(nav_links).not_to include('Manager Dashboard')
@@ -65,7 +65,7 @@ RSpec.describe 'Manager Dashboard' do
 
         it 'filters charter totals based on selected dates' do
           get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           total = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
           expect(total).to eq('4')
 
@@ -75,7 +75,7 @@ RSpec.describe 'Manager Dashboard' do
           }
 
           expect(response).to have_http_status(:success)
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           total_text = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
           expect(total_text).to eq('1')
         end
@@ -102,7 +102,7 @@ RSpec.describe 'Manager Dashboard' do
               charter_end_date: end_date.to_s
             }
 
-            doc = Nokogiri::HTML(response.body)
+            doc = response.parsed_body
             start_value = doc.at_css('input[name="charter_start_date"]')&.[]('value')
             end_value = doc.at_css('input[name="charter_end_date"]')&.[]('value')
 
@@ -122,7 +122,7 @@ RSpec.describe 'Manager Dashboard' do
 
         it 'shows correct counts for all charter types', :aggregate_failures do
           get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
 
           total = doc.at_css('[data-testid="total-charters-count"]')&.text&.strip
           expect(total).to eq('3')
@@ -156,7 +156,7 @@ RSpec.describe 'Manager Dashboard' do
             charter_end_date: Time.zone.today.to_s
           }
 
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           expect(doc.at_css('[data-testid="total-charters-count"]')&.text&.strip).to eq('3')
           expect(doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip).to eq('2')
           expect(doc.at_css('[data-testid="total-standard-charters-count"]')&.text&.strip).to eq('1')
@@ -170,7 +170,7 @@ RSpec.describe 'Manager Dashboard' do
             charter_end_date: Time.zone.today.to_s
           }
 
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           expect(doc.at_css('[data-testid="incomplete-reset-charters-count"]')&.text&.strip).to eq('2')
           expect(doc.at_css('[data-testid="completed-reset-charters-count"]')&.text&.strip).to eq('0')
         end
@@ -179,7 +179,7 @@ RSpec.describe 'Manager Dashboard' do
           Charter.destroy_all
 
           get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
 
           expect(doc.at_css('[data-testid="total-charters-count"]')&.text&.strip).to eq('0')
           expect(doc.at_css('[data-testid="total-reset-charters-count"]')&.text&.strip).to eq('0')
@@ -195,7 +195,7 @@ RSpec.describe 'Manager Dashboard' do
           create(:charter, reset: true, completed_at: 1.day.ago, created_at: 4.days.ago)
 
           get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
 
           incomplete = doc.at_css('[data-testid="incomplete-reset-charters-count"]')&.text&.strip
           expect(incomplete).to eq('2')
@@ -266,7 +266,7 @@ RSpec.describe 'Manager Dashboard' do
           }
 
           expect(response).to have_http_status(:success)
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           rows = doc.css('.check-in-type-row')
           photo_row = rows.find { |r| r.text.include?('Photo') }
           expect(photo_row).to be_present
@@ -290,7 +290,7 @@ RSpec.describe 'Manager Dashboard' do
             }
 
             expect(response).to have_http_status(:success)
-            doc = Nokogiri::HTML(response.body)
+            doc = response.parsed_body
             # The photo check-in from 2 months ago should have a count of 0 in the range totals
             rows = doc.css('.check-in-type-row')
             photo_row = rows.find { |r| r.text.include?('Photo') }
@@ -333,7 +333,7 @@ RSpec.describe 'Manager Dashboard' do
                 check_in_end_date: end_date.to_s
               }
 
-              doc = Nokogiri::HTML(response.body)
+              doc = response.parsed_body
               start_value = doc.at_css('input[name="check_in_start_date"]')&.[]('value')
               end_value = doc.at_css('input[name="check_in_end_date"]')&.[]('value')
 
@@ -373,8 +373,8 @@ RSpec.describe 'Manager Dashboard' do
 
             get dashboard_manager_path
 
-            doc = Nokogiri::HTML(response.body)
-            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            doc = response.parsed_body
+            card = doc.at_css('[data-testid="check-in-totals-card"]')
             expect(card.text).to include('2.0')
           end
 
@@ -387,8 +387,8 @@ RSpec.describe 'Manager Dashboard' do
 
             get dashboard_manager_path
 
-            doc = Nokogiri::HTML(response.body)
-            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            doc = response.parsed_body
+            card = doc.at_css('[data-testid="check-in-totals-card"]')
             expect(card.text).to include('1.0')
             expect(card.text).to include('1.0')
           end
@@ -398,8 +398,8 @@ RSpec.describe 'Manager Dashboard' do
 
             get dashboard_manager_path
 
-            doc = Nokogiri::HTML(response.body)
-            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            doc = response.parsed_body
+            card = doc.at_css('[data-testid="check-in-totals-card"]')
             expect(card.text).to include('0.0')
           end
 
@@ -414,8 +414,8 @@ RSpec.describe 'Manager Dashboard' do
 
             get dashboard_manager_path
 
-            doc = Nokogiri::HTML(response.body)
-            card = doc.at_css('.card:has(h5:contains("Total Check-Ins"))')
+            doc = response.parsed_body
+            card = doc.at_css('[data-testid="check-in-totals-card"]')
             expect(card.text).to include('4.0')
           end
         end
@@ -433,10 +433,12 @@ RSpec.describe 'Manager Dashboard' do
         end
 
         it 'counts only customers with a check-in in the last 24 hours' do
-          get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
-          count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
-          expect(count).to eq('1')
+          freeze_time do
+            get dashboard_manager_path
+            doc = response.parsed_body
+            count = doc.at_css('[data-testid="active-customers-count"]')&.text&.strip
+            expect(count).to eq('1')
+          end
         end
       end
 
@@ -458,7 +460,7 @@ RSpec.describe 'Manager Dashboard' do
           get dashboard_manager_path
 
           expect(response).to have_http_status(:ok)
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           rows = doc.css('table tbody tr')
           london_row = rows.find { |r| r.text.include?('London') }
           expect(london_row).to be_present
@@ -511,7 +513,7 @@ RSpec.describe 'Manager Dashboard' do
 
         it 'shows subscription counts by plan', :aggregate_failures do
           get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           stats = doc.at_css('.subscription-stats')
           expect(stats.text).to include('Free Tier')
           expect(stats.text).to include('Professional')
@@ -559,7 +561,7 @@ RSpec.describe 'Manager Dashboard' do
               end_date: 2.days.ago.to_date.to_s
             }
 
-            doc = Nokogiri::HTML(response.body)
+            doc = response.parsed_body
             stats_text = doc.at_css('.subscription-stats').text.squish
 
             expect(stats_text).to include('PROFESSIONAL Professional 2 (1/1)')
@@ -577,7 +579,7 @@ RSpec.describe 'Manager Dashboard' do
             expect(response).to have_http_status(:success)
             expect(response.body).to include('Incorrect date')
 
-            doc = Nokogiri::HTML(response.body)
+            doc = response.parsed_body
             start_value = doc.at_css('input[name="start_date"]')&.[]('value')
             end_value = doc.at_css('input[name="end_date"]')&.[]('value')
 
@@ -596,7 +598,7 @@ RSpec.describe 'Manager Dashboard' do
               end_date: end_date.to_s
             }
 
-            doc = Nokogiri::HTML(response.body)
+            doc = response.parsed_body
             start_value = doc.at_css('input[name="start_date"]')&.[]('value')
             end_value = doc.at_css('input[name="end_date"]')&.[]('value')
 
@@ -619,7 +621,7 @@ RSpec.describe 'Manager Dashboard' do
 
         it 'shows registration counts by location' do
           get dashboard_manager_path
-          doc = Nokogiri::HTML(response.body)
+          doc = response.parsed_body
           rows = doc.css('table tbody tr')
           ny_row = rows.find { |r| r.text.include?('New York') }
           expect(ny_row.text).to include('2')
@@ -648,7 +650,7 @@ RSpec.describe 'Manager Dashboard' do
 
       it 'shows the Admin Dashboard button but not the Manager Dashboard button' do
         get dashboard_manager_path
-        doc = Nokogiri::HTML(response.body)
+        doc = response.parsed_body
         nav_links = doc.css('.nav a').map(&:text)
         expect(nav_links).to include('Admin Dashboard')
         expect(nav_links).not_to include('Manager Dashboard')

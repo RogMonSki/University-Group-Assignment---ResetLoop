@@ -55,10 +55,10 @@
                 %small.text-muted Day#{'s' if @current_streak != 1} Streak
                 - if @checked_in_today
                   %br
-                  %span.badge.bg-success Today ✓
+                  %span.badge.bg-success{ data: { testid: 'checked-in-today-badge' } } Today ✓
                 - else
                   %br
-                  %span.badge.bg-warning Check in today!
+                  %span.badge.bg-warning{ data: { testid: 'check-in-today-badge' } } Check in today!
               .col-6.col-md-3.mb-3
                 .display-6.fw-bold.text-amber= @longest_streak
                 %small.text-muted Longest Streak

@@ -76,19 +76,19 @@
     .container
       .row
         .col-6.col-md-3
-          .stat-item
+          .stat-item{ data: { testid: 'stat-item' } }
             .stat-number 10K+
             .stat-label Active Users
         .col-6.col-md-3
-          .stat-item
+          .stat-item{ data: { testid: 'stat-item' } }
             .stat-number 99.9%
             .stat-label Uptime
         .col-6.col-md-3
-          .stat-item
+          .stat-item{ data: { testid: 'stat-item' } }
             .stat-number 50M+
             .stat-label Tasks Completed
         .col-6.col-md-3
-          .stat-item
+          .stat-item{ data: { testid: 'stat-item' } }
             .stat-number 4.9/5
             .stat-label User Rating
 
@@ -211,7 +211,7 @@
       .accordion.faq-accordion#faqAccordion
         - if @faqs.present?
           - @faqs.each_with_index do |faq, index|
-            .accordion-item{ data: { faq_id: faq.id } }
+            .accordion-item{ data: { testid: 'faq-accordion-item', faq_id: faq.id } }
               %h2.accordion-header{id: "faqHead#{index}"}
                 %button.accordion-button.collapsed{
                   type: :button,

@@ -31,6 +31,8 @@ module Content
 
     belongs_to :user
 
+    validates :name, presence: true
+
     def visible?
       visibility?
     end

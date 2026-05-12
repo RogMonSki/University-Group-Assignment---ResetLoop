@@ -1,5 +1,5 @@
 -# locals: (faq:)
-.card.mb-3(id="faq_#{faq.id}")
+.card.mb-3{ id: "faq_#{faq.id}", data: { testid: 'faq-card', faq_id: faq.id } }
   .card-body
     .row
       .col-12.mb-3
@@ -14,14 +14,14 @@
                 #{faq.clicks || 0} clicks
           .btn-group.btn-group-sm
             - if faq.visible
-              = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-warning', title: 'Unpublish', data: { turbo: false } do
+              = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-warning', title: 'Unpublish', data: { turbo: false, testid: 'unpublish-faq-btn' } do
                 %i.bi-eye-slash.me-1
                 Unpublish
             - else
-              = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-success', title: 'Publish', data: { turbo: false } do
-                %i.bi-eye.me-1
+              = button_to toggle_visibility_faq_path(faq), method: :patch, class: 'btn btn-success', title: 'Publish', data: { turbo: false, testid: 'publish-faq-btn' } do
+                %i.bi.eye.me-1
                 Publish
-            = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Are you sure?' } do
+            = button_to faq_path(faq), method: :delete, class: 'btn btn-outline-danger', title: 'Delete', data: { turbo_confirm: 'Are you sure?', testid: 'delete-faq-btn' } do
               %i.bi-trash
 
     = form_with model: faq, url: faq_path(faq), scope: :faq, local: true do |f|
@@ -36,4 +36,4 @@
 
         .col-12
           .d-flex.justify-content-end
-            = f.submit 'Save Changes', class: 'btn btn-primary-amber btn-sm'
+            = f.submit 'Save Changes', class: 'btn btn-primary-amber btn-sm', data: { testid: 'save-faq-btn' }

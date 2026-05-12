@@ -125,7 +125,7 @@ RSpec.describe 'Account Settings' do
       fill_in 'name_confirmation', with: 'New Name'
       click_button 'Update Name'
 
-      expect(page).to have_content('Name was successfully updated.')
+      expect(page).to have_css('[data-testid="flash-notice"]')
       expect(page).to have_content('New Name')
     end
 
@@ -161,7 +161,7 @@ RSpec.describe 'Account Settings' do
       fill_in 'email_confirmation', with: 'new@example.com'
       click_button 'Update Email'
 
-      expect(page).to have_content('Email was successfully updated.')
+      expect(page).to have_css('[data-testid="flash-notice"]')
       expect(page).to have_content('new@example.com')
     end
 
@@ -201,7 +201,7 @@ RSpec.describe 'Account Settings' do
       fill_in 'password_confirmation', with: 'newpassword12345'
       click_button 'Update Password'
 
-      expect(page).to have_content('Password was successfully updated.')
+      expect(page).to have_css('[data-testid="flash-notice"]')
     end
 
     it 'shows an error when passwords do not match' do

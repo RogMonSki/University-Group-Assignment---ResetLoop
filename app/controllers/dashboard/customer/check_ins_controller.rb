@@ -9,7 +9,7 @@ module Dashboard
 
       def index
         authorize! :read, current_user.check_ins.build
-        offset = params[:offset].to_i
+        offset = params.fetch(:offset, 0).to_i
         @check_ins = fetch_check_ins(offset)
         total = fetch_check_ins_total
 
@@ -21,7 +21,7 @@ module Dashboard
       end
 
       def flag
-        @check_in = CheckIn.find(params[:id])
+        @check_in = CheckIn.find(params.expect(:id))
         authorize! :flag, @check_in
 
         toggle_flagged_status
@@ -31,7 +31,7 @@ module Dashboard
       end
 
       def report
-        @check_in = CheckIn.find(params[:id])
+        @check_in = CheckIn.find(params.expect(:id))
         authorize! :report, @check_in
         return redirect_back_or_to(dashboard_customer_path, alert: report_error_message) if report_error_message
 
@@ -43,7 +43,7 @@ module Dashboard
       end
 
       def clear_reports
-        @check_in = CheckIn.find(params[:id])
+        @check_in = CheckIn.find(params.expect(:id))
         authorize! :clear_reports, @check_in
         @check_in.update_column(:reports_count, 0) # rubocop:disable Rails/SkipsModelValidations
 

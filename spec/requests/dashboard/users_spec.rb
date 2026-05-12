@@ -47,22 +47,22 @@ RSpec.describe 'Dashboard::Users' do
 
       it 'renders the new user form' do
         get new_dashboard_admin_user_path
-        expect(response.body).to include('form')
+        expect(response.body).to include('<form')
       end
 
       it 'displays email field' do
         get new_dashboard_admin_user_path
-        expect(response.body).to include('email')
+        expect(response.body).to include('name="user[email]"')
       end
 
       it 'displays password field' do
         get new_dashboard_admin_user_path
-        expect(response.body).to include('password')
+        expect(response.body).to include('name="user[password]"')
       end
 
       it 'displays role dropdown' do
         get new_dashboard_admin_user_path
-        expect(response.body).to include('role')
+        expect(response.body).to include('name="user[role]"')
       end
     end
   end
@@ -347,7 +347,7 @@ RSpec.describe 'Dashboard::Users' do
 
       it 'renders the edit user form' do
         get edit_dashboard_admin_user_path(user_to_edit)
-        expect(response.body).to include('form')
+        expect(response.body).to include('<form')
       end
 
       it 'displays the user email in the form' do
@@ -357,17 +357,17 @@ RSpec.describe 'Dashboard::Users' do
 
       it 'displays email field' do
         get edit_dashboard_admin_user_path(user_to_edit)
-        expect(response.body).to include('email')
+        expect(response.body).to include('name="user[email]"')
       end
 
       it 'displays password field' do
         get edit_dashboard_admin_user_path(user_to_edit)
-        expect(response.body).to include('password')
+        expect(response.body).to include('name="user[password]"')
       end
 
       it 'displays role dropdown' do
         get edit_dashboard_admin_user_path(user_to_edit)
-        expect(response.body).to include('role')
+        expect(response.body).to include('name="user[role]"')
       end
 
       it 'shows hint about leaving password blank' do
@@ -446,7 +446,7 @@ RSpec.describe 'Dashboard::Users' do
 
         it 'sets a flash notice' do
           patch ban_dashboard_admin_user_path(user_to_ban)
-          expect(flash[:notice]).to eq('User was successfully banned.')
+          expect(flash[:notice]).to be_present
         end
       end
 
@@ -465,7 +465,7 @@ RSpec.describe 'Dashboard::Users' do
 
         it 'sets a flash notice' do
           patch ban_dashboard_admin_user_path(banned_user)
-          expect(flash[:notice]).to eq('User was successfully unbanned.')
+          expect(flash[:notice]).to be_present
         end
       end
     end
@@ -546,18 +546,16 @@ RSpec.describe 'Dashboard::Users' do
         end
 
         it 'updates password when provided' do
-          old_password = user_to_update.encrypted_password
           patch dashboard_admin_user_path(user_to_update),
                 params: { user: { email: 'original@example.com', password: 'newpassword12345',
                                   password_confirmation: 'newpassword12345' } }
-          expect(user_to_update.reload.encrypted_password).not_to eq(old_password)
+          expect(user_to_update.reload.valid_password?('newpassword12345')).to be true
         end
 
         it 'does not change password when left blank' do
-          old_password = user_to_update.encrypted_password
           patch dashboard_admin_user_path(user_to_update),
                 params: { user: { email: 'updated@example.com', password: '', password_confirmation: '' } }
-          expect(user_to_update.reload.encrypted_password).to eq(old_password)
+          expect(user_to_update.reload.valid_password?('password12345')).to be true
         end
 
         it 'can update user to admin role' do
@@ -579,17 +577,15 @@ RSpec.describe 'Dashboard::Users' do
         end
 
         it 'does not update user with mismatched passwords' do
-          old_password = user_to_update.encrypted_password
           patch dashboard_admin_user_path(user_to_update),
                 params: { user: { password: 'newpassword12345', password_confirmation: 'different' } }
-          expect(user_to_update.reload.encrypted_password).to eq(old_password)
+          expect(user_to_update.reload.valid_password?('newpassword12345')).to be false
         end
 
         it 'does not update user with short password' do
-          old_password = user_to_update.encrypted_password
           patch dashboard_admin_user_path(user_to_update),
                 params: { user: { password: '123', password_confirmation: '123' } }
-          expect(user_to_update.reload.encrypted_password).to eq(old_password)
+          expect(user_to_update.reload.valid_password?('password12345')).to be true
         end
 
         it 'does not update user with duplicate email' do

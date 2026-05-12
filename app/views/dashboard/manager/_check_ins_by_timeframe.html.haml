@@ -39,7 +39,7 @@
           - icon = type_icons[type] || 'bi-check-circle'
           - label = type_labels[type] || type.titleize
 
-          .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-week-row
+          .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-week-row{ data: { testid: 'check-in-week-row' } }
             %small
               %i.me-1{ class: icon }
               = label
@@ -58,7 +58,7 @@
           - icon = type_icons[type] || 'bi-check-circle'
           - label = type_labels[type] || type.titleize
 
-          .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-month-row
+          .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-month-row{ data: { testid: 'check-in-month-row' } }
             %small
               %i.me-1{ class: icon }
               = label
