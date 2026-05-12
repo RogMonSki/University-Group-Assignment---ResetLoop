@@ -64,10 +64,10 @@ bin/shakapacker-dev-server
 ### Customer
 - customer@example.com
 - password12345
-
+<br>
 - customer2@example.com
 - password12345
-
+<br>
 - resetuser@example.com
 - password12345
 > **Note**: this user is used for testing the reset mechanic.
@@ -96,12 +96,6 @@ See [security.md](docs/security.md)
 ## Performance
 
 See [performance.md](docs/performance.md)
-
-### Bundler audit output
-
-```shell
-No vulnerabilities found
-```
 
 ## Extra notes
 - Only logged in customers can leave reviews, this is visible on the homepage under testimonials.
