@@ -17,6 +17,10 @@ RSpec.describe InterestDecorator do
     it 'inherits from Draper::Decorator' do
       expect(described_class).to be < Draper::Decorator
     end
+
+    it 'supports Draper inference for namespaced interests' do
+      expect(interest.decorate).to be_a(Content::InterestDecorator)
+    end
   end
 
   describe '#display_name' do
