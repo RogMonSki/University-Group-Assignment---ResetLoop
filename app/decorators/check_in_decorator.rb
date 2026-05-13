@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Decorator for CheckIn model.
 class CheckInDecorator < ApplicationDecorator
   FEED_ICON_CLASSES = {
     'text' => 'bi-chat-text-fill',

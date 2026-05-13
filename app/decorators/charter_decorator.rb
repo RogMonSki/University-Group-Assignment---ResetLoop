@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Decorator for Charter model.
 class CharterDecorator < ApplicationDecorator
   def completed_count
     @completed_count ||= completed_goals_count
