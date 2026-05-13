@@ -54,6 +54,7 @@ FactoryBot.define do
     sequence(:name) { |n| "User #{n}" }
     password { 'password12345' }
     password_confirmation { 'password12345' }
+    tutorial_completed_at { Time.current }
 
     trait :admin do
       role { :admin }
