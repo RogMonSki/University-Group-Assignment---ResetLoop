@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'ScheduleDailyRemindersJob performance', :benchmark do
   before do
     travel_to Time.zone.local(2025, 1, 15, 9, 0, 0)
@@ -24,4 +23,3 @@ RSpec.describe 'ScheduleDailyRemindersJob performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass
