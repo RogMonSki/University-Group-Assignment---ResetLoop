@@ -19,6 +19,7 @@ The following features are most likely to experience issues when larger volumes 
 | `CheckIn.for_charter` | `app/models/check_in.rb` | Low | Single JOIN query with WHERE clauses. |
 | `CheckIn#report!` | `app/models/check_in.rb` | Low | INSERT + UPDATE; row lock contention risk under concurrent access. |
 | `User.active_customers` | `app/models/user.rb` | Low | JOIN + DISTINCT on `check_ins.created_at`; index-supported. |
+| `CheckIn media attachment` | `app/models/check_in.rb` | Low | Active Storage blob + attachment INSERTs on creation; `dependent: :destroy` cascades through `check_in_goals` and `content_reports` on deletion. |
 | `PurgeFlaggedCheckInsJob` | `app/jobs/purge_flagged_check_ins_job.rb` | Low | Single-record lookup + conditional destroy. |
 
 ## N+1 fix: `User#current_streak`
@@ -115,5 +116,6 @@ bundle exec rspec
 | `user_scope_perf_spec.rb` | `User.active_customers` | 100 users | 100ms | 2 |
 | `user_purge_perf_spec.rb` | `purge_expired_check_ins` | 50 check-ins (30 expired) | 500ms | 150 |
 | `check_in_report_perf_spec.rb` | `CheckIn#report!`, `PurgeFlaggedCheckInsJob` | 1 check-in each | 10ms, 10ms | 15, 13 |
+| `check_in_attachment_perf_spec.rb` | Photo/video/voice creation, near-limit validation, media URL loading, eager-loading | 20 check-ins | 50ms–100ms | 2–10 |
 
-All 24 assertions pass. Thresholds are calibrated to the current implementation with a buffer to catch meaningful regressions without being brittle.
+All 38 assertions pass. Thresholds are calibrated to the current implementation with a buffer to catch meaningful regressions without being brittle.
