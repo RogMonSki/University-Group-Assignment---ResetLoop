@@ -29,9 +29,7 @@
           .card-body
             - if @group.charter
               - charter = @group.charter
-              - completed = charter.completed_goals_count
-              - total = charter.total_goals_count
-              - percentage = charter.progress_percentage
+              - charter_display = charter.decorate
 
               .d-flex.justify-content-between.align-items-center.mb-3
                 %h5.mb-0= charter.name
@@ -39,19 +37,19 @@
                   %i.bi-eye.me-1
                   View Charter
 
-              - if total.positive?
+              - if charter_display.progress_available?
                 .d-flex.justify-content-between.align-items-center.mb-2
-                  %small.text-muted{ data: { testid: 'progress-text' } } #{completed}/#{total} goals completed
-                  %small.text-muted #{percentage}%
+                  %small.text-muted{ data: { testid: 'progress-text' } }= charter_display.progress_text
+                  %small.text-muted= "#{charter_display.progress_percentage}%"
                 .progress{ style: 'height: 8px;', data: { testid: 'progress-bar-container' } }
                   .progress-bar.bg-success{ role: 'progressbar',
-                                             style: "width: #{percentage}%",
-                                             'aria-valuenow': percentage,
+                                             style: charter_display.progress_bar_style,
+                                             'aria-valuenow': charter_display.progress_percentage,
                                              'aria-valuemin': 0,
                                              'aria-valuemax': 100,
                                              data: { testid: 'progress-bar' } }
               - else
-                %small.text-muted No goals added yet.
+                %small.text-muted= charter_display.progress_empty_text
 
             - elsif is_leader
               .text-center.py-3
@@ -73,26 +71,19 @@
             .card-body
               .list-group#group-check-in-feed
                 - @group_check_ins.each do |check_in|
+                  - check_in = check_in.decorate
                   .list-group-item.d-flex.align-items-start.gap-3.py-3
                     .check-in-type-icon
-                      - case check_in.check_in_type
-                      - when 'video'
-                        %i.bi-camera-video-fill.fs-4.text-primary
-                      - when 'text'
-                        %i.bi-chat-text-fill.fs-4.text-primary
-                      - when 'photo'
-                        %i.bi-camera-fill.fs-4.text-primary
-                      - when 'voice'
-                        %i.bi-mic-fill.fs-4.text-primary
+                      %i{ class: check_in.feed_icon_class }
                     .flex-grow-1
                       .d-flex.justify-content-between.align-items-center.mb-1
                         %div
-                          %span.badge.rounded-pill.bg-amber.me-1= check_in.check_in_type.capitalize
+                          %span.badge.rounded-pill.bg-amber.me-1= check_in.display_type
                           %small.text-muted= check_in.user.name
                         .d-flex.align-items-center.gap-2
-                          %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                          %small.text-muted= check_in.feed_timestamp
                           - unless check_in.user == current_user || @reported_check_in_ids.include?(check_in.id)
-                            = button_to report_dashboard_customer_check_in_path(check_in),
+                            = button_to report_dashboard_customer_check_in_path(check_in.object),
                                 method: :post,
                                 class: 'btn btn-sm btn-outline-danger btn-report',
                                 data: { confirm: 'Are you sure you want to report this check-in?' },
@@ -104,12 +95,12 @@
                         %p.mb-2.text-muted= check_in.caption
                       - if check_in.video? && check_in.media.attached?
                         %video.rounded{ controls: true, preload: 'metadata' }
-                          %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+                          %source{ src: check_in.media_url, type: check_in.media.content_type }
                       - if check_in.voice? && check_in.media.attached?
                         %audio.w-100{ controls: true, preload: 'metadata' }
-                          %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+                          %source{ src: check_in.media_url, type: check_in.media.content_type }
                       - if check_in.photo? && check_in.media.attached?
-                        %img.rounded.img-fluid.mt-2.check-in-photo{ src: url_for(check_in.media), alt: 'Check-in photo' }
+                        %img.rounded.img-fluid.mt-2.check-in-photo{ src: check_in.media_url, alt: 'Check-in photo' }
                       - if check_in.goals.any?
                         .check-in-tagged-goals.mt-2
                           - check_in.goals.each do |goal|

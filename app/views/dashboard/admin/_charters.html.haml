@@ -15,11 +15,12 @@
         %tbody
           - if personal_charters.any?
             - personal_charters.each do |charter|
+              - charter_display = charter.decorate
               %tr
                 %td.align-middle= charter.name
-                %td.align-middle= charter.user&.name || charter.user&.email || 'Unknown'
-                %td.align-middle{ data: { testid: 'charter-type' } }= charter.reset? ? 'Reset' : 'Standard'
-                %td.align-middle= charter.created_at.strftime('%b %d, %Y')
+                %td.align-middle= charter_display.owner_display_name
+                %td.align-middle{ data: { testid: 'charter-type' } }= charter_display.charter_type_label
+                %td.align-middle= charter_display.created_date
                 %td.text-end
                   .btn-group
                     = link_to 'Edit', edit_dashboard_customer_charter_path(charter), class: 'btn btn-sm btn-outline-primary'

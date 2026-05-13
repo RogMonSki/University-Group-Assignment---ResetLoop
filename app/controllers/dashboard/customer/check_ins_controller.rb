@@ -142,15 +142,7 @@ module Dashboard
       end
 
       def check_in_json(check_in)
-        {
-          id: check_in.id,
-          check_in_type: check_in.check_in_type,
-          title: check_in.title,
-          caption: check_in.caption,
-          created_at: check_in.created_at.strftime('%B %d, %Y at %I:%M %p'),
-          media_url: check_in.media.attached? ? url_for(check_in.media) : nil,
-          goals: check_in.goals.map { |g| { id: g.id, title: g.title } }
-        }
+        check_in.decorate.feed_json
       end
 
       def report_error_message

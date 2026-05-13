@@ -24,15 +24,15 @@
               %th.text-center Time
               %th.text-end Action
           %tbody
-            - badge_class = { 'text' => 'bg-secondary', 'photo' => 'bg-primary', 'video' => 'bg-danger', 'voice' => 'bg-warning text-dark' }
             - check_ins.each do |check_in|
-              %tr{ class: check_in.reports_count >= CheckIn::REPORT_THRESHOLD ? 'table-warning' : '' }
+              - check_in = check_in.decorate
+              %tr{ class: check_in.report_warning_row_class }
                 %td= check_in.user.name.presence || '—'
                 %td
                   %small= check_in.user.email
                 %td= check_in.title
                 %td.text-center
-                  %span.badge{ class: badge_class[check_in.check_in_type] }= check_in.check_in_type.capitalize
+                  %span.badge{ class: check_in.admin_type_badge_class }= check_in.display_type
                 %td.text-center
                   - if check_in.reports_count >= CheckIn::REPORT_THRESHOLD
                     %span.badge.bg-danger
@@ -43,7 +43,7 @@
                   - else
                     %span.text-muted —
                 %td.text-center
-                  %small.text-muted= check_in.created_at.strftime('%H:%M')
+                  %small.text-muted= check_in.admin_time
                 %td.text-end
                   .d-flex.justify-content-end.gap-2
                     %button.btn.btn-sm.btn-outline-primary{ type: 'button',
@@ -53,21 +53,17 @@
                               title: check_in.title,
                               type: check_in.check_in_type,
                               caption: check_in.caption.to_s,
-                              media_url: (rails_blob_path(check_in.media, disposition: 'inline') if check_in.media.attached?).to_s,
-                              media_type: (check_in.check_in_type if check_in.media.attached?).to_s } }
+                              media_url: check_in.inline_media_url,
+                              media_type: check_in.attached_media_type } }
                       %i.bi.bi-eye.me-1
                       View
-                    = button_to flag_dashboard_customer_check_in_path(check_in), method: :patch,
-                        class: "btn btn-sm #{check_in.flagged_for_deletion ? 'btn-outline-warning' : 'btn-outline-danger'}",
+                    = button_to flag_dashboard_customer_check_in_path(check_in.object), method: :patch,
+                        class: "btn btn-sm #{check_in.flag_button_class}",
                         form: { style: 'display:inline' } do
-                      - if check_in.flagged_for_deletion
-                        %i.bi.bi-arrow-counterclockwise.me-1
-                        Restore
-                      - else
-                        %i.bi.bi-trash.me-1
-                        Delete
+                      %i{ class: check_in.flag_icon_class }
+                      = check_in.flag_label
                     - if check_in.reports_count > 0
-                      = button_to clear_reports_dashboard_customer_check_in_path(check_in), method: :patch,
+                      = button_to clear_reports_dashboard_customer_check_in_path(check_in.object), method: :patch,
                           class: 'btn btn-sm btn-outline-secondary',
                           form: { style: 'display:inline' } do
                         %i.bi.bi-x-circle.me-1
@@ -94,7 +90,8 @@
               %th.text-end Action
           %tbody
             - reported_check_ins.each do |check_in|
-              %tr{ class: check_in.reports_count >= CheckIn::REPORT_THRESHOLD ? 'table-warning' : '' }
+              - check_in = check_in.decorate
+              %tr{ class: check_in.report_warning_row_class }
                 %td= check_in.user.name.presence || '—'
                 %td= check_in.title
                 %td.text-center
@@ -102,15 +99,15 @@
                     %i.bi-eye-slash-fill.me-1
                     = check_in.reports_count
                 %td.text-center
-                  %small.text-muted= check_in.created_at.strftime('%b %d')
+                  %small.text-muted= check_in.admin_date
                 %td.text-end
                   .d-flex.justify-content-end.gap-2
-                    = button_to flag_dashboard_customer_check_in_path(check_in), method: :patch,
+                    = button_to flag_dashboard_customer_check_in_path(check_in.object), method: :patch,
                         class: 'btn btn-sm btn-outline-danger',
                         form: { style: 'display:inline' } do
                       %i.bi.bi-trash.me-1
                       Flag
-                    = button_to clear_reports_dashboard_customer_check_in_path(check_in), method: :patch,
+                    = button_to clear_reports_dashboard_customer_check_in_path(check_in.object), method: :patch,
                         class: 'btn btn-sm btn-outline-secondary',
                         form: { style: 'display:inline' } do
                       %i.bi.bi-x-circle.me-1

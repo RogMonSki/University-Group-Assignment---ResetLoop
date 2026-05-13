@@ -1,4 +1,5 @@
 - content_for(:title, @reset_charter.name)
+- reset_charter_display = @reset_charter.decorate
 
 .customer-dashboard
   = render 'dashboard/navigation'
@@ -16,7 +17,7 @@
             %h5.mb-0
               %i.bi-check-circle.me-2
               Goals
-              %span.badge.bg-secondary.ms-2= "#{@reset_charter.completed_goals_count}/#{@reset_charter.total_goals_count} completed"
+              %span.badge.bg-secondary.ms-2= reset_charter_display.goals_completed_badge_text
           .card-body
             - if @reset_charter.goals.any?
               - @reset_charter.goals.each do |goal|
