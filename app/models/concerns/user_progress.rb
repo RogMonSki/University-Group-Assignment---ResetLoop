@@ -10,20 +10,10 @@ module UserProgress
   end
 
   def current_streak
-    last_check = latest_check_in
-    return 0 if last_check.nil? || last_check.created_at.to_date < 1.day.ago.to_date
+    dates = check_in_dates
+    return 0 if dates.empty? || dates.last != Time.current.to_date
 
-    streak = 0
-    date = Time.current.to_date
-
-    loop do
-      break unless check_ins.exists?(created_at: date.all_day)
-
-      streak += 1
-      date -= 1.day
-    end
-
-    streak
+    count_consecutive_days_backward(dates)
   end
 
   def longest_streak
@@ -58,6 +48,23 @@ module UserProgress
   end
 
   private
+
+  def check_in_dates
+    check_ins.order(:created_at).pluck(:created_at).map(&:to_date).uniq.sort
+  end
+
+  def count_consecutive_days_backward(dates)
+    streak = 1
+    expected = Time.current.to_date - 1.day
+    dates.reverse.each do |d|
+      break if d < expected
+      next if d > expected
+
+      streak += 1
+      expected -= 1.day
+    end
+    streak
+  end
 
   def latest_check_in
     check_ins.order(created_at: :desc).first

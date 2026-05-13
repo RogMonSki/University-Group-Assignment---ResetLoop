@@ -89,6 +89,17 @@ Permissions follow a hierarchy:
 - Admins subsume managers
 - Managers subsume customers
 
+## Automated Testing
+
+```shell
+rspec
+```
+>**Note**: performance tests are excluded by default and must be ran separately.
+
+```shell
+rake spec:performance
+```
+
 ## Coding Standards
 
 See [style.md](docs/style.md)
