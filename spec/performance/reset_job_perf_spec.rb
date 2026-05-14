@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'ScheduleResetRemindersJob performance', :benchmark do
   before do
     create_list(:user, 20, :inactive_for_reset)
@@ -24,4 +23,3 @@ RSpec.describe 'ScheduleResetRemindersJob performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

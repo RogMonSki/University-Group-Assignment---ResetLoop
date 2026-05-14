@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class RestructureGroupsToCharters < ActiveRecord::Migration[8.0]
-  # rubocop:disable Metrics/AbcSize -- irreversible migration script; complexity is expected
   def up
     execute 'DELETE FROM check_in_goals'
     execute 'DELETE FROM goals'
@@ -34,7 +33,6 @@ class RestructureGroupsToCharters < ActiveRecord::Migration[8.0]
     end
     add_index :group_memberships, %i[group_id user_id], unique: true
   end
-  # rubocop:enable Metrics/AbcSize
 
   def down
     raise ActiveRecord::IrreversibleMigration

@@ -2,16 +2,14 @@
 
 # Decorator for Charter model.
 class CharterDecorator < ApplicationDecorator
+  delegate :progress_percentage, to: :object
+
   def completed_count
     @completed_count ||= completed_goals_count
   end
 
   def total_count
     @total_count ||= total_goals_count
-  end
-
-  def progress_percentage
-    total_count.positive? ? (completed_count * 100.0 / total_count).round : 0
   end
 
   def progress_available?
@@ -39,7 +37,7 @@ class CharterDecorator < ApplicationDecorator
   end
 
   def completed_date
-    completed_at.strftime('%B %d, %Y')
+    completed_at&.strftime('%B %d, %Y')
   end
 
   def created_date

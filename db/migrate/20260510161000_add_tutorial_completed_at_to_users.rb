@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+class AddTutorialCompletedAtToUsers < ActiveRecord::Migration[8.0]
+  def change
+    add_column :users, :tutorial_completed_at, :datetime
+  end
+end

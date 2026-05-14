@@ -26,6 +26,7 @@
 #  reset_reminder_sent_at :datetime
 #  role                   :integer          default("customer"), not null
 #  sign_in_count          :integer          default(0), not null
+#  tutorial_completed_at  :datetime
 #  unlock_token           :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -162,6 +163,14 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def all_charters
     ([active_charter] + all_groups.map(&:charter)).compact
+  end
+
+  def tutorial_completed?
+    tutorial_completed_at.present?
+  end
+
+  def mark_tutorial_completed!
+    update!(tutorial_completed_at: Time.current)
   end
 
   def create_default_subscription
