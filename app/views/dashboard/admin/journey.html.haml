@@ -1,5 +1,6 @@
 .container-fluid
-  %h3 Landing Page Journey for #{ @interest.username || "Unknown User" }
+  - interest_display = @interest.decorate
+  %h3 Landing Page Journey for #{ interest_display.journey_name }
 
   - if @page_visits.present?
     %ul.list-group

@@ -11,18 +11,19 @@
     - if @interests.present?
       .list-group.list-group-flush
         - @interests.each do |interest|
+          - interest_display = interest.decorate
           .list-group-item.d-flex.justify-content-between.align-items-center
             .d-flex.flex-column
               %strong
-                = interest.username.presence || "No name"
+                = interest_display.display_name
                 %small.text-muted.ms-2
-                  = interest.email.presence || "No email"
+                  = interest_display.display_email
               %small.text-muted.mt-1
-                = truncate(interest.details, length: 50)
+                = interest_display.details_preview
 
             .d-flex.flex-column.align-items-end
               %span.text-nowrap.text-muted.small
-                = time_ago_in_words(interest.created_at) + " ago"
+                = interest_display.submitted_ago
 
               = link_to "View Journey",
                 journey_dashboard_admin_path(interest.id),

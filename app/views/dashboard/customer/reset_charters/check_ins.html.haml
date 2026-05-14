@@ -14,26 +14,19 @@
         - if @check_ins.any?
           .list-group
             - @check_ins.each do |check_in|
+              - check_in = check_in.decorate
               .list-group-item.d-flex.align-items-start.gap-3.py-3
                 .check-in-type-icon
-                  - case check_in.check_in_type
-                  - when 'video'
-                    %i.bi-camera-video-fill.fs-4.text-primary
-                  - when 'text'
-                    %i.bi-chat-text-fill.fs-4.text-primary
-                  - when 'photo'
-                    %i.bi-camera-fill.fs-4.text-primary
-                  - when 'voice'
-                    %i.bi-mic-fill.fs-4.text-primary
+                  %i{ class: check_in.feed_icon_class }
                 .flex-grow-1
                   .d-flex.justify-content-between.align-items-center.mb-1
-                    %span.badge.rounded-pill.bg-amber= check_in.check_in_type.capitalize
-                    %small.text-muted= check_in.created_at.strftime('%B %d, %Y at %I:%M %p')
+                    %span.badge.rounded-pill.bg-amber= check_in.display_type
+                    %small.text-muted= check_in.feed_timestamp
                   %p.fw-semibold.mb-1= check_in.title
                   - if check_in.caption.present?
                     %p.mb-2.text-muted= check_in.caption
                   - if check_in.photo? && check_in.media.attached?
-                    %img.rounded.img-fluid.mt-2{ src: url_for(check_in.media), alt: 'Check-in photo' }
+                    %img.rounded.img-fluid.mt-2{ src: check_in.media_url, alt: 'Check-in photo' }
         - else
           .text-center.py-5
             %p.text-muted No check-ins found for this reset.

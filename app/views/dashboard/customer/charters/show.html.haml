@@ -1,4 +1,5 @@
 - content_for(:title, @charter.name)
+- charter_display = @charter.decorate
 
 .customer-dashboard
   = render 'dashboard/navigation'
@@ -18,7 +19,7 @@
 
     .row.justify-content-center
       .col-lg-8
-        - if @charter.reset? && !@charter.completed?
+        - if charter_display.reset_in_progress?
           .alert.alert-warning.text-center.mb-4{ data: { testid: 'reset-in-progress-banner' } }
             %i.bi-arrow-counterclockwise.me-2
             %strong Reset In Progress

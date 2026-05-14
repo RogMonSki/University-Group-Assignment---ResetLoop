@@ -15,19 +15,20 @@
             %h6.mb-3 Your Progress So Far
             .row.g-3.mb-4
               - @progressive_check_ins.each do |check_in|
+                - check_in = check_in.decorate
                 .col-md-4
                   .card.h-100.border-0.shadow-sm
                     - if check_in.photo? && check_in.media.attached?
-                      %img.card-img-top{ src: url_for(check_in.media), alt: 'Check-in photo', style: 'height: 120px; object-fit: cover;' }
+                      %img.card-img-top{ src: check_in.media_url, alt: 'Check-in photo', style: 'height: 120px; object-fit: cover;' }
                     - elsif check_in.video? && check_in.media.attached?
                       %video.card-img-top{ controls: false, preload: 'metadata', style: 'height: 120px; object-fit: cover;' }
-                        %source{ src: url_for(check_in.media), type: check_in.media.content_type }
+                        %source{ src: check_in.media_url, type: check_in.media.content_type }
                     - else
                       .card-img-top.bg-light.d-flex.align-items-center.justify-content-center{ style: 'height: 120px;' }
                         %i.bi-journal-check.fs-2.text-muted
                     .card-body.p-2
-                      %small.text-muted= check_in.created_at.strftime('%B %d, %Y')
-                      %p.card-text.small.fw-semibold.mb-0= truncate(check_in.title, length: 40)
+                      %small.text-muted= check_in.display_date
+                      %p.card-text.small.fw-semibold.mb-0= check_in.title_preview
 
           .d-grid.gap-2
             = link_to new_reset_dashboard_customer_charters_path, class: 'btn btn-primary-amber' do
