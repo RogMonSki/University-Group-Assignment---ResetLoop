@@ -575,6 +575,17 @@ RSpec.describe 'Check In' do
       end
     end
 
+    def attach_fake_voice_file
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+    end
+
     it 'does not show the submit button before recording' do
       expect(page).not_to have_button('Submit Check-In', visible: true)
     end
@@ -589,14 +600,7 @@ RSpec.describe 'Check In' do
 
     it 'submits a voice check-in via file upload and shows success message' do
       fill_in 'voice-title', with: 'Voice test title'
-      page.execute_script(<<~JS)
-        var input = document.getElementById('voice-input');
-        var dt = new DataTransfer();
-        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
-        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      JS
+      attach_fake_voice_file
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#check-in-confirm-modal.show')
@@ -607,14 +611,7 @@ RSpec.describe 'Check In' do
 
     it 'creates a check-in record in the database' do
       fill_in 'voice-title', with: 'Voice test title'
-      page.execute_script(<<~JS)
-        var input = document.getElementById('voice-input');
-        var dt = new DataTransfer();
-        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
-        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      JS
+      attach_fake_voice_file
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
@@ -626,14 +623,7 @@ RSpec.describe 'Check In' do
 
     it 'saves the correct check-in type' do
       fill_in 'voice-title', with: 'Voice test title'
-      page.execute_script(<<~JS)
-        var input = document.getElementById('voice-input');
-        var dt = new DataTransfer();
-        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
-        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      JS
+      attach_fake_voice_file
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#check-in-confirm-modal.show')
@@ -645,14 +635,7 @@ RSpec.describe 'Check In' do
 
     it 'attaches media for a voice check-in' do
       fill_in 'voice-title', with: 'Voice test title'
-      page.execute_script(<<~JS)
-        var input = document.getElementById('voice-input');
-        var dt = new DataTransfer();
-        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
-        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      JS
+      attach_fake_voice_file
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#check-in-confirm-modal.show')
@@ -664,14 +647,7 @@ RSpec.describe 'Check In' do
 
     it 'shows a confirmation modal before submitting' do
       fill_in 'voice-title', with: 'Voice test title'
-      page.execute_script(<<~JS)
-        var input = document.getElementById('voice-input');
-        var dt = new DataTransfer();
-        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
-        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      JS
+      attach_fake_voice_file
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#check-in-confirm-modal.show')
@@ -680,14 +656,7 @@ RSpec.describe 'Check In' do
 
     it 'does not create a check-in when Cancel is clicked' do
       fill_in 'voice-title', with: 'Should not submit'
-      page.execute_script(<<~JS)
-        var input = document.getElementById('voice-input');
-        var dt = new DataTransfer();
-        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
-        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
-        input.files = dt.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      JS
+      attach_fake_voice_file
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
       expect(page).to have_css('#check-in-confirm-modal.show')
