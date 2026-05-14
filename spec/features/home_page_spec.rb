@@ -37,6 +37,10 @@ RSpec.describe 'Home Page' do
       expect(page).to have_css('[data-feature]', minimum: 1)
     end
 
+    it 'does not include placeholder images' do
+      expect(page).not_to have_css('.image-placeholder')
+    end
+
     it 'includes share links with correct target and rel attributes' do
       within first('[data-feature]') do
         twitter_link = first('a[title="Share on X"]')

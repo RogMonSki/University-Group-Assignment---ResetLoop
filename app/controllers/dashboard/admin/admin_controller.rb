@@ -40,21 +40,24 @@ module Dashboard
         @users = User.order(created_at: :desc).limit(100)
         load_faqs
         load_reviews
-        @interests = Content::Interest.order(created_at: :desc).paginate(page: params[:page] || 1, per_page: 10)
+        @interests = Content::Interest.order(created_at: :desc).paginate(page: sanitize_page(params[:page]),
+                                                                         per_page: 10)
         @personal_charters = Charter.where(solo: true).includes(:user).order(created_at: :desc)
         load_groups
       end
 
       def load_faqs
         @pending_faqs = Content::Faq.where(visible: false).order(:id)
-                                    .paginate(page: params[:pending_page] || 1, per_page: 10)
+                                    .paginate(page: sanitize_page(params[:pending_page]), per_page: 10)
         @visible_faqs = Content::Faq.where(visible: true).order(:id)
-                                    .paginate(page: params[:visible_page] || 1, per_page: 10)
+                                    .paginate(page: sanitize_page(params[:visible_page]), per_page: 10)
       end
 
       def load_reviews
         @reviews = Content::Review.where(priority: 0).order(created_at: :desc)
+                                  .paginate(page: sanitize_page(params[:reviews_page]), per_page: 10)
         @featured_reviews = Content::Review.where.not(priority: 0).order(priority: :asc)
+                                           .paginate(page: sanitize_page(params[:featured_reviews_page]), per_page: 10)
       end
 
       def generate_registrations_csv(interests)
@@ -91,6 +94,11 @@ module Dashboard
         Date.parse(params[:date])
       rescue ArgumentError
         Date.current
+      end
+
+      def sanitize_page(param)
+        page = param.to_i
+        page.positive? ? page : 1
       end
     end
   end

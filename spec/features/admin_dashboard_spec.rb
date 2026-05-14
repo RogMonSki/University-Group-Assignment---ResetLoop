@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Admin Dashboard', :js do
-  let(:admin) { create(:user, :admin) }
+  let(:admin) { create(:user, :admin, :tutorial_completed) }
 
   before do
     login_as(admin, scope: :user)

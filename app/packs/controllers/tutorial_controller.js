@@ -20,6 +20,7 @@ export default class TutorialController extends Controller {
   disconnect() {
     this._removeHighlight()
     this._hideTooltip()
+    this._removeBackdrop()
     document.removeEventListener('keydown', this._boundKeydown)
   }
 
@@ -231,6 +232,11 @@ export default class TutorialController extends Controller {
     `
     document.body.appendChild(tooltip)
 
+    const backdrop = document.createElement('div')
+    backdrop.id = 'tutorial-backdrop'
+    backdrop.classList.add('tutorial-backdrop')
+    document.body.appendChild(backdrop)
+
     // click outside tooltip closes it (only on centered mode)
     document.addEventListener('click', (event) => {
       if (!tooltip || tooltip.style.display === 'none') return
@@ -250,6 +256,12 @@ export default class TutorialController extends Controller {
         tooltip.classList.remove('tutorial-tooltip--fade-out', 'tutorial-tooltip--fade-in')
       }, 200)
     }
+    this._removeBackdrop()
+  }
+
+  _removeBackdrop() {
+    const backdrop = document.getElementById('tutorial-backdrop')
+    if (backdrop) backdrop.remove()
   }
 
   _renderDots() {
