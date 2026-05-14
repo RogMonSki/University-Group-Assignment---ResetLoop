@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe 'Check In' do
   describe 'check in button on customer dashboard', :js do
     context 'when logged in as customer' do
-      let(:customer) { create(:user, :customer) }
+      let(:customer) { create(:user, :customer, :tutorial_completed) }
 
       before do
         login_as(customer, scope: :user)
@@ -18,7 +18,7 @@ RSpec.describe 'Check In' do
     end
 
     context 'when logged in as manager' do
-      let(:manager) { create(:user, :manager) }
+      let(:manager) { create(:user, :manager, :tutorial_completed) }
 
       before do
         login_as(manager, scope: :user)
@@ -31,7 +31,7 @@ RSpec.describe 'Check In' do
     end
 
     context 'when logged in as admin' do
-      let(:admin) { create(:user, :admin) }
+      let(:admin) { create(:user, :admin, :tutorial_completed) }
 
       before do
         login_as(admin, scope: :user)
@@ -45,7 +45,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'check in overlay', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     before do
       login_as(customer, scope: :user)
@@ -91,7 +91,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'check in form types', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     before do
       login_as(customer, scope: :user)
@@ -237,7 +237,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'video check-in file handling', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     # The minimal test MP4 lacks codec data so headless Chrome cannot fire
     # loadedmetadata natively.  After attaching the file (which passes the
@@ -304,7 +304,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'video check-in submission', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     def attach_video_and_trigger_metadata
       attach_file('video-input', Rails.root.join('spec/factories/files/sample_video.mp4'), make_visible: true)
@@ -364,7 +364,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'check-in feed on dashboard', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     context 'when there are no check-ins' do
       before do
@@ -426,7 +426,7 @@ RSpec.describe 'Check In' do
     end
 
     context 'when check-ins belong to another user' do
-      let(:other_user) { create(:user, :customer) }
+      let(:other_user) { create(:user, :customer, :tutorial_completed) }
 
       before do
         create(:check_in, user: other_user, check_in_type: :text, caption: 'Not my check-in')
@@ -441,7 +441,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'text check-in submission', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     def ensure_csrf_meta_tag
       page.execute_script(<<~JS)
@@ -514,7 +514,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'voice note check-in submission', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
     let(:audio_file) { Rails.root.join('spec/factories/files/sample_audio.webm') }
 
     before do
@@ -608,7 +608,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'photo camera mode', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     before do
       login_as(customer, scope: :user)
@@ -669,7 +669,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'photo camera capture submission', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
     let(:image_file) { Rails.root.join('spec/factories/files/test_image.jpg') }
 
     before do
@@ -729,7 +729,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'video camera mode', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     before do
       login_as(customer, scope: :user)
@@ -790,7 +790,7 @@ RSpec.describe 'Check In' do
   end
 
   describe 'video camera recording submission', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
     let(:video_file) { Rails.root.join('spec/factories/files/sample_video.mp4') }
 
     before do
@@ -850,8 +850,8 @@ RSpec.describe 'Check In' do
   end
 
   describe 'group check-in feed', :js do
-    let(:customer) { create(:user, :customer) }
-    let(:member) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
+    let(:member) { create(:user, :customer, :tutorial_completed) }
     let(:group) { create(:group, owner: customer) }
     let(:charter) { create(:charter, group: group, solo: false) }
     let(:goal) { create(:goal, owner: charter) }

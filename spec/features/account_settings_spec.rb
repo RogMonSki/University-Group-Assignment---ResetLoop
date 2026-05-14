@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe 'Account Settings' do
   describe 'account settings button on customer dashboard', :js do
     context 'when logged in as customer' do
-      let(:customer) { create(:user, :customer) }
+      let(:customer) { create(:user, :customer, :tutorial_completed) }
 
       before do
         login_as(customer, scope: :user)
@@ -23,7 +23,7 @@ RSpec.describe 'Account Settings' do
     end
 
     context 'when logged in as manager' do
-      let(:manager) { create(:user, :manager) }
+      let(:manager) { create(:user, :manager, :tutorial_completed) }
 
       before do
         login_as(manager, scope: :user)
@@ -36,7 +36,7 @@ RSpec.describe 'Account Settings' do
     end
 
     context 'when logged in as admin' do
-      let(:admin) { create(:user, :admin) }
+      let(:admin) { create(:user, :admin, :tutorial_completed) }
 
       before do
         login_as(admin, scope: :user)
@@ -50,7 +50,9 @@ RSpec.describe 'Account Settings' do
   end
 
   describe 'account settings page', :js do
-    let(:customer) { create(:user, :customer, name: 'Test Customer', email: 'testcustomer@example.com') }
+    let(:customer) do
+      create(:user, :customer, :tutorial_completed, name: 'Test Customer', email: 'testcustomer@example.com')
+    end
 
     before do
       login_as(customer, scope: :user)
@@ -79,7 +81,7 @@ RSpec.describe 'Account Settings' do
 
   describe 'upgrade plan link visibility', :js do
     context 'when on free plan' do
-      let(:customer) { create(:user, :customer) }
+      let(:customer) { create(:user, :customer, :tutorial_completed) }
 
       before do
         login_as(customer, scope: :user)
@@ -92,7 +94,7 @@ RSpec.describe 'Account Settings' do
     end
 
     context 'when on enterprise plan' do
-      let(:customer) { create(:user, :customer) }
+      let(:customer) { create(:user, :customer, :tutorial_completed) }
 
       before do
         customer.user_subscriptions.update!(plan_name: :enterprise)
@@ -107,7 +109,7 @@ RSpec.describe 'Account Settings' do
   end
 
   describe 'changing name', :js do
-    let(:customer) { create(:user, :customer, name: 'Old Name') }
+    let(:customer) { create(:user, :customer, :tutorial_completed, name: 'Old Name') }
 
     before do
       login_as(customer, scope: :user)
@@ -143,7 +145,7 @@ RSpec.describe 'Account Settings' do
   end
 
   describe 'changing email', :js do
-    let(:customer) { create(:user, :customer, email: 'old@example.com') }
+    let(:customer) { create(:user, :customer, :tutorial_completed, email: 'old@example.com') }
 
     before do
       login_as(customer, scope: :user)
@@ -179,7 +181,7 @@ RSpec.describe 'Account Settings' do
   end
 
   describe 'changing password', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     before do
       login_as(customer, scope: :user)

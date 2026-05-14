@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Goal Toggle Progress Bar Update', :js do
-  let(:customer) { create(:user, :customer) }
+  let(:customer) { create(:user, :customer, :tutorial_completed) }
 
   before { login_as(customer, scope: :user) }
 
