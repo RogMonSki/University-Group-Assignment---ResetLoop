@@ -216,6 +216,21 @@ $orange-600: #ea580c;
 }
 
 // Check-in feed styles
+.check-in-feed-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.check-in-feed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
 .check-in-type-icon {
   width: 40px;
   height: 40px;
@@ -230,6 +245,39 @@ $orange-600: #ea580c;
 .bg-amber {
   background: linear-gradient(to bottom right, $amber-500, $orange-500);
   color: white;
+}
+
+.check-in-photo-preview {
+  max-height: 300px;
+  width: auto;
+}
+
+.reset-check-in-thumbnail {
+  height: 120px;
+  object-fit: cover;
+}
+
+.reset-celebration-media {
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.check-in-media-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.check-in-media-toggle {
+  padding: 0;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.875rem;
+
+  &:hover,
+  &:focus {
+    color: var(--bs-secondary-color, #6c757d);
+  }
 }
 
 // Drag over state for upload area

@@ -19,12 +19,12 @@
                 .col-md-4
                   .card.h-100.border-0.shadow-sm
                     - if check_in.photo? && check_in.media.attached?
-                      %img.card-img-top{ src: check_in.media_url, alt: 'Check-in photo', style: 'height: 120px; object-fit: cover;' }
+                      %img.card-img-top.reset-check-in-thumbnail{ src: check_in.media_url, alt: 'Check-in photo' }
                     - elsif check_in.video? && check_in.media.attached?
-                      %video.card-img-top{ controls: false, preload: 'metadata', style: 'height: 120px; object-fit: cover;' }
+                      %video.card-img-top.reset-check-in-thumbnail{ controls: false, preload: 'metadata' }
                         %source{ src: check_in.media_url, type: check_in.media.content_type }
                     - else
-                      .card-img-top.bg-light.d-flex.align-items-center.justify-content-center{ style: 'height: 120px;' }
+                      .card-img-top.reset-check-in-thumbnail.bg-light.d-flex.align-items-center.justify-content-center
                         %i.bi-journal-check.fs-2.text-muted
                     .card-body.p-2
                       %small.text-muted= check_in.display_date

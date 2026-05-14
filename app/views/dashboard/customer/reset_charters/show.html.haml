@@ -21,7 +21,7 @@
           .card-body
             - if @reset_charter.goals.any?
               - @reset_charter.goals.each do |goal|
-                .goal-item.d-flex.align-items-start.p-3.border.rounded.mb-2
+                .goal-item
                   - if goal.status?
                     %i.bi-check-circle-fill.text-success.fs-5.me-3
                   - else

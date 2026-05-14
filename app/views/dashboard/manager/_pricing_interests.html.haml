@@ -20,7 +20,7 @@
         - badge_class = badge_classes[plan] || 'bg-light text-dark'
         - label = plan_labels[plan] || plan.titleize
         
-        .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .manager-stat-row
           .pricing-tier
             %span.badge.me-2{ class: badge_class }
               = plan.upcase

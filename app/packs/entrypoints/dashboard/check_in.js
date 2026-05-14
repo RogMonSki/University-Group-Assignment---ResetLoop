@@ -22,7 +22,7 @@ export function initCheckIn() {
         .then(function (data) {
           data.check_ins.forEach(function (ci) {
             var item = document.createElement('div');
-            item.className = 'list-group-item d-flex align-items-start gap-3 py-3';
+            item.className = 'list-group-item check-in-feed-item';
             item.innerHTML = checkInItemHtml(ci);
             checkInFeed.appendChild(item);
           });
@@ -75,7 +75,7 @@ export function initCheckIn() {
 
     return '<div class="check-in-type-icon">' + typeIcon + '</div>' +
       '<div class="flex-grow-1">' +
-        '<div class="d-flex justify-content-between align-items-center mb-1">' +
+        '<div class="check-in-feed-header">' +
           '<span class="badge rounded-pill bg-amber">' + ci.check_in_type.charAt(0).toUpperCase() + ci.check_in_type.slice(1) + '</span>' +
           '<small class="text-muted">' + ci.created_at + '</small>' +
         '</div>' +

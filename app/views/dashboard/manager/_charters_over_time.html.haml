@@ -9,10 +9,10 @@
       = f.hidden_field :check_in_end_date, value: @check_in_end_date
       .row.g-2.align-items-end
         .col-md-4
-          = f.label :charter_start_date, 'Start Date', class: 'form-label small text-muted mb-1'
+          = f.label :charter_start_date, 'Start Date', class: 'form-label manager-filter-label'
           = f.date_field :charter_start_date, value: @charter_start_date, class: 'form-control form-control-sm'
         .col-md-4
-          = f.label :charter_end_date, 'End Date', class: 'form-label small text-muted mb-1'
+          = f.label :charter_end_date, 'End Date', class: 'form-label manager-filter-label'
           = f.date_field :charter_end_date, value: @charter_end_date, class: 'form-control form-control-sm'
         .col-md-4
           = f.submit 'Filter', class: 'btn btn-sm btn-primary w-100'

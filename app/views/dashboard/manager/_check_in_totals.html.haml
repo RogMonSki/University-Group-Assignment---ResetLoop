@@ -20,7 +20,7 @@
         - icon = type_icons[type] || 'bi-check-circle'
         - label = type_labels[type] || type.titleize
 
-        .d-flex.justify-content-between.align-items-center.py-2.border-bottom.check-in-type-row{ data: { testid: 'check-in-type-row' } }
+        .manager-stat-row.check-in-type-row{ data: { testid: 'check-in-type-row' } }
           .check-in-type
             %i.me-2{ class: icon }
             = label
@@ -30,7 +30,7 @@
 
     .check-in-averages.mt-4.pt-3.border-top
       %h6.text-secondary.mb-3 Average per Active User
-      .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+      .manager-stat-row
         %span Overall
         %span.fw-bold
           = @avg_check_ins_per_user
@@ -38,7 +38,7 @@
       - @avg_check_ins_per_user_by_type.each do |type, avg|
         - icon = type_icons[type] || 'bi-check-circle'
         - label = type_labels[type] || type.titleize
-        .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .manager-stat-row
           %span
             %i.me-1{ class: icon }
             = label
@@ -48,12 +48,12 @@
 
     .group-check-in-averages.mt-4.pt-3.border-top
       %h6.text-secondary.mb-3 Average per Group
-      .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+      .manager-stat-row
         %span Active Check-Ins
         %span.fw-bold
           = @avg_check_ins_per_group
           %span.text-muted.fw-normal.small check-ins/group
-      .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+      .manager-stat-row
         %span Flagged Check-Ins
         %span.fw-bold
           = @avg_flagged_check_ins_per_group
