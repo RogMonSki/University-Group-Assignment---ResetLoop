@@ -22,7 +22,7 @@
 
         -# Charter Section
         .card.mb-4
-          .card-header.d-flex.justify-content-between.align-items-center
+          .card-header.dashboard-card-header
             %h5.mb-0
               %i.bi-journal-text.me-2
               Group Charter
@@ -41,7 +41,7 @@
                 .d-flex.justify-content-between.align-items-center.mb-2
                   %small.text-muted{ data: { testid: 'progress-text' } }= charter_display.progress_text
                   %small.text-muted= "#{charter_display.progress_percentage}%"
-                .progress{ style: 'height: 8px;', data: { testid: 'progress-bar-container' } }
+                .progress.charter-progress-summary{ data: { testid: 'progress-bar-container' } }
                   .progress-bar.bg-success{ role: 'progressbar',
                                              style: charter_display.progress_bar_style,
                                              'aria-valuenow': charter_display.progress_percentage,
@@ -72,11 +72,11 @@
               .list-group#group-check-in-feed
                 - @group_check_ins.each do |check_in|
                   - check_in = check_in.decorate
-                  .list-group-item.d-flex.align-items-start.gap-3.py-3
+                  .list-group-item.check-in-feed-item
                     .check-in-type-icon
                       %i{ class: check_in.feed_icon_class }
                     .flex-grow-1
-                      .d-flex.justify-content-between.align-items-center.mb-1
+                      .check-in-feed-header
                         %div
                           %span.badge.rounded-pill.bg-amber.me-1= check_in.display_type
                           %small.text-muted= check_in.user.name
@@ -110,7 +110,7 @@
 
         -# Members Section
         .card.mb-4
-          .card-header.d-flex.justify-content-between.align-items-center
+          .card-header.dashboard-card-header
             %h5.mb-0
               %i.bi-people.me-2
               Members

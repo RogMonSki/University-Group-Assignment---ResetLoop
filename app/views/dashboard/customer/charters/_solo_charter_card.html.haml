@@ -23,7 +23,7 @@
       .d-flex.justify-content-between.align-items-center.mb-2
         %small.text-muted= charter_display.progress_text
         %small.text-muted= "#{charter_display.progress_percentage}%"
-      .progress{ style: 'height: 8px;' }
+      .progress.charter-progress-summary
         .progress-bar.bg-success{ role: 'progressbar',
                                    style: charter_display.progress_bar_style,
                                    'aria-valuenow': charter_display.progress_percentage,

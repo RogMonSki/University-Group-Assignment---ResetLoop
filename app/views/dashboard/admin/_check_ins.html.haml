@@ -1,6 +1,6 @@
 -# locals: (check_ins:, check_in_date:, reported_check_ins:)
 .card.h-100
-  .card-header.d-flex.justify-content-between.align-items-center
+  .card-header.dashboard-card-header
     %h5.mb-0
       %i.bi-journal-check.me-2
       Check-ins
@@ -59,13 +59,13 @@
                       View
                     = button_to flag_dashboard_customer_check_in_path(check_in.object), method: :patch,
                         class: "btn btn-sm #{check_in.flag_button_class}",
-                        form: { style: 'display:inline' } do
+                        form: { class: 'd-inline' } do
                       %i{ class: check_in.flag_icon_class }
                       = check_in.flag_label
                     - if check_in.reports_count > 0
                       = button_to clear_reports_dashboard_customer_check_in_path(check_in.object), method: :patch,
                           class: 'btn btn-sm btn-outline-secondary',
-                          form: { style: 'display:inline' } do
+                          form: { class: 'd-inline' } do
                         %i.bi.bi-x-circle.me-1
                         Clear
     - else
@@ -104,12 +104,12 @@
                   .d-flex.justify-content-end.gap-2
                     = button_to flag_dashboard_customer_check_in_path(check_in.object), method: :patch,
                         class: 'btn btn-sm btn-outline-danger',
-                        form: { style: 'display:inline' } do
+                        form: { class: 'd-inline' } do
                       %i.bi.bi-trash.me-1
                       Flag
                     = button_to clear_reports_dashboard_customer_check_in_path(check_in.object), method: :patch,
                         class: 'btn btn-sm btn-outline-secondary',
-                        form: { style: 'display:inline' } do
+                        form: { class: 'd-inline' } do
                       %i.bi.bi-x-circle.me-1
                       Clear
 

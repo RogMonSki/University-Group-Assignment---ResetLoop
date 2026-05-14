@@ -10,7 +10,7 @@
     .share-stats.mt-3
       - # Assuming @feature_shares is grouped by feature_name and platform
       - @feature_shares.each do |share|
-        .share-row.d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .share-row.manager-stat-row
           .share-feature
             - icon_class = case share.platform
               - when "twitter" then "bi-twitter-x"

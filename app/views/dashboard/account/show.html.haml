@@ -17,7 +17,7 @@
             %h5.mb-0
               %i.bi-person.me-2
               Name
-          .card-body.d-flex.justify-content-between.align-items-center
+          .card-body.account-setting-row
             %span= current_user.name.present? ? current_user.name : 'Not set'
             = link_to edit_name_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-name-link' } do
               %i.bi-pencil.me-1
@@ -28,7 +28,7 @@
             %h5.mb-0
               %i.bi-envelope.me-2
               Email
-          .card-body.d-flex.justify-content-between.align-items-center
+          .card-body.account-setting-row
             %span= current_user.email
             = link_to edit_email_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-email-link' } do
               %i.bi-pencil.me-1
@@ -39,7 +39,7 @@
             %h5.mb-0
               %i.bi-lock.me-2
               Password
-          .card-body.d-flex.justify-content-between.align-items-center
+          .card-body.account-setting-row
             %span ************
             = link_to edit_password_dashboard_account_path, class: 'btn btn-primary-amber btn-sm', data: { testid: 'change-password-link' } do
               %i.bi-pencil.me-1
@@ -50,7 +50,7 @@
             %h5.mb-0
               %i.bi-credit-card.me-2
               Billing
-          .card-body.d-flex.justify-content-between.align-items-center
+          .card-body.account-setting-row
             %span
               Plan:
               %strong.text-capitalize= current_user.user_subscriptions&.plan_name || 'No Active Plan'

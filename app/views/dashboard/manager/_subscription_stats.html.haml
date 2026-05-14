@@ -15,10 +15,10 @@
       = f.hidden_field :charter_end_date, value: @charter_end_date
       .row.g-2.align-items-end
         .col-md-5
-          = f.label :start_date, 'Start Date', class: 'form-label small text-muted mb-1'
+          = f.label :start_date, 'Start Date', class: 'form-label manager-filter-label'
           = f.date_field :start_date, value: @start_date, class: 'form-control form-control-sm'
         .col-md-5
-          = f.label :end_date, 'End Date', class: 'form-label small text-muted mb-1'
+          = f.label :end_date, 'End Date', class: 'form-label manager-filter-label'
           = f.date_field :end_date, value: @end_date, class: 'form-control form-control-sm'
         .col-md-2
           = f.submit 'Filter', class: 'btn btn-sm btn-primary w-100'
@@ -37,7 +37,7 @@
         - active = active_counts[plan] || 0
         - inactive = count - active
 
-        .d-flex.justify-content-between.align-items-center.py-2.border-bottom
+        .manager-stat-row
           .subscription-tier
             %span.badge.me-2{ class: badge_class }
               = plan.upcase

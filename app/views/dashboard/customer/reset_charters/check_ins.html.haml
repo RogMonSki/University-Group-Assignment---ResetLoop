@@ -15,11 +15,11 @@
           .list-group
             - @check_ins.each do |check_in|
               - check_in = check_in.decorate
-              .list-group-item.d-flex.align-items-start.gap-3.py-3
+              .list-group-item.check-in-feed-item
                 .check-in-type-icon
                   %i{ class: check_in.feed_icon_class }
                 .flex-grow-1
-                  .d-flex.justify-content-between.align-items-center.mb-1
+                  .check-in-feed-header
                     %span.badge.rounded-pill.bg-amber= check_in.display_type
                     %small.text-muted= check_in.feed_timestamp
                   %p.fw-semibold.mb-1= check_in.title
