@@ -94,10 +94,11 @@ Permissions follow a hierarchy:
 ```shell
 rspec
 ```
->**Note**: performance tests are excluded by default and must be ran separately.
+>**Note**: performance tests are excluded by default.
 
 ```shell
-rake spec:performance
+# Run performance tests
+rspec --tag benchmark:true
 ```
 
 ## Coding Standards

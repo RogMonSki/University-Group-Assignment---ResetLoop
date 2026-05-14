@@ -91,19 +91,6 @@ Defined in `spec/performance/performance_helper.rb`, this matcher subscribes to 
 - **GC management:** GC is disabled during each benchmark example and re-enabled in an `ensure` block to reduce timing noise
 - **Isolation:** All performance specs are tagged `:benchmark` and excluded from default `rspec` runs via `.rspec`
 
-### Running the benchmarks
-
-```bash
-# Run all performance specs
-bundle exec rake spec:performance
-
-# Run via rspec directly (tag override required)
-bundle exec rspec spec/performance/ --tag benchmark:true
-
-# Default suite excludes performance specs
-bundle exec rspec
-```
-
 ## Test coverage summary
 
 | Spec file | Methods tested | Data volume | Time threshold | Query threshold |
