@@ -26,6 +26,7 @@
 #  reset_reminder_sent_at :datetime
 #  role                   :integer          default("customer"), not null
 #  sign_in_count          :integer          default(0), not null
+#  tutorial_completed_at  :datetime
 #  unlock_token           :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -53,6 +54,7 @@ FactoryBot.define do
     sequence(:name) { |n| "User #{n}" }
     password { 'password12345' }
     password_confirmation { 'password12345' }
+    tutorial_completed_at { Time.current }
 
     trait :admin do
       role { :admin }

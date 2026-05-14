@@ -1,0 +1,42 @@
+steps:
+  - title: "Welcome to ResetLoop"
+    content: |
+      <p><strong>Welcome!</strong> ResetLoop helps you build healthy habits, track goals, and stay accountable with groups.</p>
+      <p>This quick tour will walk you through the key features. Click <strong>Next</strong> to get started, or <strong>Skip Step</strong> to jump ahead.</p>
+    target_selector: null
+
+  - title: "Create Your First Charter"
+    content: |
+      <p>A <strong>Charter</strong> is your personal set of goals — what you want to achieve and track daily.</p>
+      <p>Click the button below to create your first charter and define your goals.</p>
+    target_selector: "a[data-testid='create-charter-link']"
+
+  - title: "Your Daily Check-In"
+    content: |
+      <p>Each day, log your progress by doing a <strong>Check-In</strong>. You can add text, photos, videos, or voice notes — whatever suits you best.</p>
+      <p>Click this button whenever you're ready to check in.</p>
+    target_selector: "#check-in-btn"
+
+  - title: "Track Your Progress"
+    content: |
+      <p>This section shows your <strong>streak count</strong>, check-ins this week, goals completed, and overall completion rate.</p>
+      <p>Keep your streak alive — consistency is the key to building habits!</p>
+    target_selector: "div[data-testid='progress-stats']"
+
+  - title: "Accountability Groups"
+    content: |
+      <p>Groups let you team up with others for <strong>mutual accountability.</strong> Create your own group or join an existing one with an invite link.</p>
+      <p>Shared charters help everyone stay aligned and motivated.</p>
+    target_selector: "a[data-testid='create-group-link']"
+
+  - title: "Account Settings"
+    content: |
+      <p>Customise your experience here: change your name, email, password, or set up <strong>email reminders</strong> so you never miss a check-in.</p>
+      <p>You can also upgrade your plan for more features.</p>
+    target_selector: "a[data-testid='account-settings-link']"
+
+  - title: "The Reset Mechanic"
+    content: |
+      <p>Life happens. If you fall off track for a while, ResetLoop will guide you through a <strong>Reset</strong> — a fresh start with a new charter built from what you learned.</p>
+      <p>No guilt, no judgment. Just a cleaner restart.</p>
+    target_selector: null
