@@ -14,8 +14,8 @@ RSpec.describe InterestDecorator do
   end
 
   describe 'class configuration' do
-    it 'inherits from Draper::Decorator' do
-      expect(described_class).to be < Draper::Decorator
+    it 'inherits from ApplicationDecorator' do
+      expect(described_class).to be < ApplicationDecorator
     end
 
     it 'supports Draper inference for namespaced interests' do

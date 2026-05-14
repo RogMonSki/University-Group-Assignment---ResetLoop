@@ -19,6 +19,6 @@ class InterestDecorator < ApplicationDecorator
   end
 
   def journey_name
-    username || 'Unknown User'
+    username.presence || 'Unknown User'
   end
 end

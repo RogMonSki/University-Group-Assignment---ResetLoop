@@ -1,7 +1,8 @@
 = turbo_frame_tag dom_id(goal) do
   .goal-item.d-flex.align-items-start.p-3.border.rounded.mb-2{ data: { testid: 'goal-item', goal_id: goal.id } }
+    - charter_display = charter.decorate
     - form_options = { method: :patch, class: 'btn btn-link p-0 me-3' }
-    - if charter.reset? && !charter.completed?
+    - if charter_display.reset_in_progress?
       - form_options[:data] = { turbo_frame: '_top' }
     = button_to dashboard_customer_charter_goal_path(charter, goal), **form_options do
       - if goal.status?
