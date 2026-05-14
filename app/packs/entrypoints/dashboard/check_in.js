@@ -1,3 +1,5 @@
+import { Modal } from "bootstrap";
+
 export function initCheckIn() {
   var overlay = document.getElementById('check-in-overlay');
   var openBtn = document.getElementById('check-in-btn');
@@ -374,7 +376,7 @@ export function initCheckIn() {
         formData.append('check_in[caption]', caption.value.trim());
       }
 
-      submitCheckIn(formData, {
+      showConfirmModal(formData, {
         onSuccess: function () {
           document.getElementById('photo-submit-area').classList.add('d-none');
           document.getElementById('photo-success-message').classList.remove('d-none');
@@ -403,6 +405,27 @@ export function initCheckIn() {
     if (photoSubmitBtn) {
       photoSubmitBtn.disabled = false;
       photoSubmitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+    }
+  }
+
+  function resetVideoSubmitBtn() {
+    if (videoSubmitBtn) {
+      videoSubmitBtn.disabled = false;
+      videoSubmitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+    }
+  }
+
+  function resetTextSubmitBtn() {
+    if (textSubmitBtn) {
+      textSubmitBtn.disabled = false;
+      textSubmitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
+    }
+  }
+
+  function resetVoiceSubmitBtn() {
+    if (voiceSubmitBtn) {
+      voiceSubmitBtn.disabled = false;
+      voiceSubmitBtn.innerHTML = '<i class="bi-send me-2"></i>Submit Check-In';
     }
   }
 
@@ -785,7 +808,7 @@ export function initCheckIn() {
         formData.append('check_in[caption]', caption.value.trim());
       }
 
-      submitCheckIn(formData, {
+      showConfirmModal(formData, {
         onSuccess: function () {
           document.getElementById('video-submit-area').classList.add('d-none');
           document.getElementById('video-success-message').classList.remove('d-none');
@@ -825,7 +848,7 @@ export function initCheckIn() {
       formData.append('check_in[title]', title);
       if (text) formData.append('check_in[caption]', text);
 
-      submitCheckIn(formData, {
+      showConfirmModal(formData, {
         onSuccess: function () {
           document.getElementById('text-submit-btn').classList.add('d-none');
           document.getElementById('text-success-message').classList.remove('d-none');
@@ -956,7 +979,7 @@ export function initCheckIn() {
         formData.append('check_in[media]', audioBlob, 'voice_note.' + extension);
       }
 
-      submitCheckIn(formData, {
+      showConfirmModal(formData, {
         onSuccess: function () {
           document.getElementById('voice-submit-btn').classList.add('d-none');
           document.getElementById('voice-success-message').classList.remove('d-none');
@@ -1070,6 +1093,57 @@ export function initCheckIn() {
     })
     .catch(function () {
       callbacks.onError('Network error. Please try again.');
+    });
+  }
+
+  var pendingSubmission = null;
+  var confirmModalInstance = null;
+
+  function showConfirmModal(formData, callbacks) {
+    pendingSubmission = { formData: formData, callbacks: callbacks };
+    var confirmModalEl = document.getElementById('check-in-confirm-modal');
+    if (!confirmModalEl) return;
+    document.body.appendChild(confirmModalEl);
+    confirmModalInstance = new Modal(confirmModalEl);
+    confirmModalInstance.show();
+  }
+
+  function hideConfirmModal() {
+    if (confirmModalInstance) {
+      confirmModalInstance.hide();
+      confirmModalInstance = null;
+    }
+    pendingSubmission = null;
+    // Force remove the .show class in case Bootstrap's hide() doesn't work
+    var confirmModalEl = document.getElementById('check-in-confirm-modal');
+    if (confirmModalEl) {
+      confirmModalEl.classList.remove('show');
+      confirmModalEl.removeAttribute('aria-modal');
+      confirmModalEl.style.display = 'none';
+    }
+    // Reset all submit buttons in case they were disabled
+    resetPhotoSubmitBtn();
+    resetVideoSubmitBtn();
+    resetTextSubmitBtn();
+    resetVoiceSubmitBtn();
+  }
+
+  var confirmSubmitBtn = document.getElementById('check-in-confirm-submit-btn');
+  if (confirmSubmitBtn) {
+    confirmSubmitBtn.addEventListener('click', function () {
+      if (!pendingSubmission) return;
+      var formData = pendingSubmission.formData;
+      var callbacks = pendingSubmission.callbacks;
+      pendingSubmission = null;
+      hideConfirmModal();
+      submitCheckIn(formData, callbacks);
+    });
+  }
+
+  var confirmCancelBtn = document.getElementById('check-in-confirm-cancel-btn');
+  if (confirmCancelBtn) {
+    confirmCancelBtn.addEventListener('click', function () {
+      hideConfirmModal();
     });
   }
 

@@ -350,6 +350,8 @@ RSpec.describe 'Check In' do
     it 'submits a video check-in and shows success message' do
       fill_in 'video-caption', with: 'Test submission'
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       expect(page).to have_content(/video check-in submitted/i)
     end
@@ -358,8 +360,26 @@ RSpec.describe 'Check In' do
       fill_in 'video-caption', with: 'Database test'
       expect do
         click_button 'Submit Check-In'
+        expect(page).to have_css('#check-in-confirm-modal.show')
+        click_button 'Confirm'
         expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       end.to change(CheckIn, :count).by(1)
+    end
+
+    it 'shows a confirmation modal before submitting' do
+      fill_in 'video-caption', with: 'Test confirmation'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      expect(page).to have_content('Check-ins cannot be edited after submission')
+    end
+
+    it 'does not create a check-in when Cancel is clicked' do
+      fill_in 'video-caption', with: 'Should not submit'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Cancel'
+      expect(page).not_to have_css('#check-in-confirm-modal.show')
+      expect(CheckIn.count).to eq(0)
     end
   end
 
@@ -465,6 +485,8 @@ RSpec.describe 'Check In' do
     it 'submits successfully with only a title and no text body' do
       fill_in 'text-title', with: 'Quick update'
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
     end
 
@@ -472,6 +494,8 @@ RSpec.describe 'Check In' do
       fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
       expect(page).to have_content(/check-in submitted/i)
     end
@@ -481,6 +505,8 @@ RSpec.describe 'Check In' do
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       expect do
         click_button 'Submit Check-In'
+        expect(page).to have_css('#check-in-confirm-modal.show')
+        click_button 'Confirm'
         expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
       end.to change(CheckIn, :count).by(1)
     end
@@ -489,6 +515,8 @@ RSpec.describe 'Check In' do
       fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Run update')
       expect(check_in.check_in_type).to eq('text')
@@ -498,6 +526,8 @@ RSpec.describe 'Check In' do
       fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Run update')
       expect(check_in.caption).to eq('ran 5k feeling good')
@@ -507,9 +537,27 @@ RSpec.describe 'Check In' do
       fill_in 'text-title', with: 'Run update'
       fill_in 'check-in-text', with: 'ran 5k feeling good'
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#text-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Run update')
       expect(check_in.media).not_to be_attached
+    end
+
+    it 'shows a confirmation modal before submitting' do
+      fill_in 'text-title', with: 'Test confirmation'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      expect(page).to have_content('Check-ins cannot be edited after submission')
+    end
+
+    it 'does not create a check-in when Cancel is clicked' do
+      fill_in 'text-title', with: 'Should not submit'
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Cancel'
+      expect(page).not_to have_css('#check-in-confirm-modal.show', wait: 5)
+      expect(CheckIn.count).to eq(0)
     end
   end
 
@@ -551,6 +599,8 @@ RSpec.describe 'Check In' do
       JS
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
       expect(page).to have_content(/voice note submitted/i)
     end
@@ -568,6 +618,8 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
+        expect(page).to have_css('#check-in-confirm-modal.show')
+        click_button 'Confirm'
         expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
       end.to change(CheckIn, :count).by(1)
     end
@@ -584,6 +636,8 @@ RSpec.describe 'Check In' do
       JS
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Voice test title')
       expect(check_in.check_in_type).to eq('voice')
@@ -601,9 +655,45 @@ RSpec.describe 'Check In' do
       JS
       expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#voice-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Voice test title')
       expect(check_in.media).to be_attached
+    end
+
+    it 'shows a confirmation modal before submitting' do
+      fill_in 'voice-title', with: 'Voice test title'
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      expect(page).to have_content('Check-ins cannot be edited after submission')
+    end
+
+    it 'does not create a check-in when Cancel is clicked' do
+      fill_in 'voice-title', with: 'Should not submit'
+      page.execute_script(<<~JS)
+        var input = document.getElementById('voice-input');
+        var dt = new DataTransfer();
+        var blob = new Blob(['fake audio'], { type: 'audio/webm' });
+        dt.items.add(new File([blob], 'test.webm', { type: 'audio/webm' }));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      JS
+      expect(page).to have_css('#voice-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Cancel'
+      expect(page).not_to have_css('#check-in-confirm-modal.show', wait: 5)
+      expect(CheckIn.count).to eq(0)
     end
   end
 
@@ -693,6 +783,8 @@ RSpec.describe 'Check In' do
       attach_file('photo-input', image_file, make_visible: true)
       expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
       expect(page).to have_content(/photo check-in submitted/i)
     end
@@ -703,6 +795,8 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
+        expect(page).to have_css('#check-in-confirm-modal.show')
+        click_button 'Confirm'
         expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
       end.to change(CheckIn, :count).by(1)
     end
@@ -712,6 +806,8 @@ RSpec.describe 'Check In' do
       attach_file('photo-input', image_file, make_visible: true)
       expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Photo test title')
       expect(check_in.check_in_type).to eq('photo')
@@ -722,9 +818,31 @@ RSpec.describe 'Check In' do
       attach_file('photo-input', image_file, make_visible: true)
       expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#photo-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Photo test title')
       expect(check_in.media).to be_attached
+    end
+
+    it 'shows a confirmation modal before submitting' do
+      fill_in 'photo-title', with: 'Photo test title'
+      attach_file('photo-input', image_file, make_visible: true)
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      expect(page).to have_content('Check-ins cannot be edited after submission')
+    end
+
+    it 'does not create a check-in when Cancel is clicked' do
+      fill_in 'photo-title', with: 'Should not submit'
+      attach_file('photo-input', image_file, make_visible: true)
+      expect(page).to have_css('#photo-preview-area:not(.d-none)', wait: 5)
+      click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Cancel'
+      expect(page).not_to have_css('#check-in-confirm-modal.show', wait: 5)
+      expect(CheckIn.count).to eq(0)
     end
   end
 
@@ -814,6 +932,8 @@ RSpec.describe 'Check In' do
       attach_file('video-input', video_file, make_visible: true)
       expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       expect(page).to have_content(/video check-in submitted/i)
     end
@@ -824,6 +944,8 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       expect do
         click_button 'Submit Check-In'
+        expect(page).to have_css('#check-in-confirm-modal.show')
+        click_button 'Confirm'
         expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       end.to change(CheckIn, :count).by(1)
     end
@@ -833,6 +955,8 @@ RSpec.describe 'Check In' do
       attach_file('video-input', video_file, make_visible: true)
       expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Camera video title')
       expect(check_in.check_in_type).to eq('video')
@@ -843,6 +967,8 @@ RSpec.describe 'Check In' do
       attach_file('video-input', video_file, make_visible: true)
       expect(page).to have_css('#video-preview-area:not(.d-none)', wait: 5)
       click_button 'Submit Check-In'
+      expect(page).to have_css('#check-in-confirm-modal.show')
+      click_button 'Confirm'
       expect(page).to have_css('#video-success-message:not(.d-none)', wait: 10)
       check_in = CheckIn.find_by!(title: 'Camera video title')
       expect(check_in.media).to be_attached
