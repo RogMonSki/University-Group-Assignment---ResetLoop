@@ -79,6 +79,34 @@ RSpec.describe DashboardHelper do
       expect(tabs).to be_an(Array)
       expect(tabs.pluck(:id)).to include(:traffic, :registrations, :groups, :check_ins)
     end
+
+    it 'includes locals for reviews card in admin tabs' do
+      allow(helper).to receive(:controller).and_return(admin_controller)
+      allow(admin_controller).to receive(:is_a?).with(Dashboard::Admin::AdminController).and_return(true)
+      tabs = helper.dashboard_tabs
+      content_tab = tabs.find { |tab| tab[:id] == :content }
+      reviews_card = content_tab[:cards].find { |card| card[:partial] == 'dashboard/admin/reviews' }
+      expect(reviews_card[:locals]).to eq({ reviews: :@reviews, featured_reviews: :@featured_reviews })
+    end
+
+    it 'includes locals for registrations card in admin tabs' do
+      allow(helper).to receive(:controller).and_return(admin_controller)
+      allow(admin_controller).to receive(:is_a?).with(Dashboard::Admin::AdminController).and_return(true)
+      tabs = helper.dashboard_tabs
+      registrations_tab = tabs.find { |tab| tab[:id] == :registrations }
+      registrations_card = registrations_tab[:cards].first
+      expect(registrations_card[:locals]).to eq({ interests: :@interests })
+    end
+  end
+
+  describe 'ALLOWED_LOCALS' do
+    it 'includes @reviews and @featured_reviews' do
+      expect(described_class::ALLOWED_LOCALS).to include(:@reviews, :@featured_reviews)
+    end
+
+    it 'includes @interests' do
+      expect(described_class::ALLOWED_LOCALS).to include(:@interests)
+    end
   end
 
   describe '#resolve_card_locals' do

@@ -5,8 +5,8 @@
 # rubocop:disable Metrics/ModuleLength
 module DashboardHelper
   ALLOWED_LOCALS = %i[
-    @users @pending_faqs @visible_faqs @groups @check_ins @check_in_date
-    @reported_check_ins
+    @users @pending_faqs @visible_faqs @reviews @featured_reviews @groups @check_ins @check_in_date
+    @reported_check_ins @interests
     @personal_charters @landing_geo_stats @registration_stats @subscription_counts
     @total_users @active_counts @total_groups @unique_group_owners @avg_group_size
     @groups_by_size @groups_by_week @groups_by_month @pricing_counts
@@ -78,7 +78,8 @@ module DashboardHelper
         cards: [
           { partial: 'dashboard/admin/questions', cols: 'col-lg-6',
             locals: { pending_faqs: :@pending_faqs, visible_faqs: :@visible_faqs } },
-          { partial: 'dashboard/admin/reviews', cols: 'col-lg-6' }
+          { partial: 'dashboard/admin/reviews', cols: 'col-lg-6',
+            locals: { reviews: :@reviews, featured_reviews: :@featured_reviews } }
         ]
       },
       {
@@ -86,7 +87,8 @@ module DashboardHelper
         label: 'Registrations',
         icon: 'bi-person-plus-fill',
         cards: [
-          { partial: 'dashboard/admin/registrations', cols: 'col-lg-6' }
+          { partial: 'dashboard/admin/registrations', cols: 'col-lg-6',
+            locals: { interests: :@interests } }
         ]
       },
       {
