@@ -20,7 +20,7 @@
     = stylesheet_pack_tag 'styles', media: 'all'
     = javascript_pack_tag 'application'
 
-  %body{ data: { controller: 'tutorial' }, 'data-tutorial-show-on-load-value' => (user_signed_in? && !current_user.tutorial_completed?).to_s }
+  %body{ data: { controller: 'tutorial' }, 'data-tutorial-show-on-load-value' => (user_signed_in? && !current_user.privileged? && !current_user.tutorial_completed?).to_s }
     = render 'layouts/navbar'
 
     - if flash.present?

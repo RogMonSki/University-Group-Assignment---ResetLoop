@@ -14,7 +14,6 @@ module Dashboard
       def show
         authorize! :show, :customer_dashboard
         load_dashboard_data
-        load_tutorial_data
       end
 
       def dismiss_deletions
@@ -24,11 +23,6 @@ module Dashboard
 
       def dismiss_reset
         current_user.update!(reset_flag: false)
-        redirect_to dashboard_customer_path
-      end
-
-      def dismiss_tutorial
-        current_user.update!(tutorial_seen: true)
         redirect_to dashboard_customer_path
       end
 
@@ -96,10 +90,6 @@ module Dashboard
       def load_reset_popup_data
         @reset_popup_visible = current_user.reset_popup_visible?
         @progressive_check_ins = @reset_popup_visible ? CheckIn.progressive_for_user(current_user, limit: 5) : []
-      end
-
-      def load_tutorial_data
-        @tutorial_visible = current_user.tutorial_popup_visible?
       end
 
       def load_reset_celebration_data

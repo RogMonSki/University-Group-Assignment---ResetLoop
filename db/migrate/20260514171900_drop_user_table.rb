@@ -2,7 +2,7 @@
 
 class DropUserTable < ActiveRecord::Migration[8.0]
   def up
-    drop_table :user
+    drop_table :user, if_exists: true
   end
 
   def down

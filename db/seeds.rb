@@ -93,17 +93,18 @@ Rails.logger.debug { "  Created customer: #{checkin_user.email}" }
 checkin_user_charter = Charter.find_or_create_by(user: checkin_user, solo: true, reset: false) do |charter|
   charter.name = "#{checkin_user.name}'s Charter"
 end
-goal_1 = checkin_user_charter.goals.find_or_create_by(title: 'Run 3 miles', description: 'Cardio workout')
-goal_2 = checkin_user_charter.goals.find_or_create_by(title: 'Drink 2L of water', description: 'Daily hydration')
-goal_3 = checkin_user_charter.goals.find_or_create_by(title: 'Sleep 8 hours', description: 'Rest and recovery')
+goal_one = checkin_user_charter.goals.find_or_create_by(title: 'Run 3 miles', description: 'Cardio workout')
+goal_two = checkin_user_charter.goals.find_or_create_by(title: 'Drink 2L of water', description: 'Daily hydration')
+goal_three = checkin_user_charter.goals.find_or_create_by(title: 'Sleep 8 hours', description: 'Rest and recovery')
 Rails.logger.debug { '  Created charter for checkinuser' }
 
 5.times do |i|
-  check_in = CheckIn.find_or_create_by(user: checkin_user, title: "Check-in #{i + 1}", created_at: (i + 1).days.ago) do |ci|
+  check_in = CheckIn.find_or_create_by(user: checkin_user, title: "Check-in #{i + 1}",
+                                       created_at: (i + 1).days.ago) do |ci|
     ci.check_in_type = :text
     ci.caption = "Day #{i + 1} progress update"
   end
-  goals_to_tag = [goal_1, goal_2, goal_3].sample(rand(1..3))
+  goals_to_tag = [goal_one, goal_two, goal_three].sample(rand(1..3))
   goals_to_tag.each do |goal|
     check_in.check_in_goals.find_or_create_by(goal: goal)
   end

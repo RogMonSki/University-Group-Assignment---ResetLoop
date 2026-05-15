@@ -17,9 +17,10 @@
           = link_to 'FAQ', '/#faq', class: 'nav-link'
 
         - if user_signed_in?
-          %li.nav-item
-            %button.btn.btn-link.nav-link.tutorial-help-btn{ type: 'button', title: 'Tutorial', data: { action: 'tutorial#launch' } }
-              %i.bi-question-circle-fill.fs-5
+          - unless current_user.privileged?
+            %li.nav-item
+              %button.btn.btn-link.nav-link.tutorial-help-btn{ type: 'button', title: 'Tutorial', data: { action: 'tutorial#launch' } }
+                %i.bi-question-circle-fill.fs-5
           - if current_user.privileged?
             %li.nav-item.ms-lg-3
               = link_to 'Customer Dashboard', '/dashboard/customer', class: 'btn btn-primary-amber'

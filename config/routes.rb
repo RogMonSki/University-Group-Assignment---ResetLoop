@@ -63,7 +63,6 @@ Rails.application.routes.draw do
       delete :cancel, to: 'customer/customer#cancel'
       post :checkout
       patch :dismiss_reset
-      patch :dismiss_tutorial
     end
 
     namespace :customer do

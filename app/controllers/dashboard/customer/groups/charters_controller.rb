@@ -58,9 +58,7 @@ module Dashboard
         def destroy
           authorize! :destroy, @charter
           if @charter.destroy
-            if @group.owner
-              CharterMailer.deletion_notice(@group.owner, @charter.name).deliver_later
-            end
+            CharterMailer.deletion_notice(@group.owner, @charter.name).deliver_later if @group.owner
             redirect_to dashboard_admin_path, notice: 'Group charter deleted successfully!'
           else
             redirect_to dashboard_admin_path, alert: 'Failed to delete group charter.'

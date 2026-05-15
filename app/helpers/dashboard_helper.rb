@@ -5,15 +5,12 @@
 # rubocop:disable Metrics/ModuleLength
 module DashboardHelper
   ALLOWED_LOCALS = %i[
-<<<<<<< HEAD
     @users @pending_faqs @visible_faqs @groups @check_ins @check_in_date
     @reported_check_ins
     @group_charters @personal_charters @landing_geo_stats @registration_stats @subscription_counts
-=======
     @users @pending_faqs @visible_faqs @reviews @featured_reviews @groups @check_ins @check_in_date
     @reported_check_ins @interests
     @personal_charters @landing_geo_stats @registration_stats @subscription_counts
->>>>>>> 212949cf54f1124c960b668e623c42525f681332
     @total_users @active_counts @total_groups @unique_group_owners @avg_group_size
     @groups_by_size @groups_by_week @groups_by_month @pricing_counts
     @total_pricing_clicks @pricing_clicks_today @total_charters @charters_by_week
