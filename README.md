@@ -1,4 +1,5 @@
 # Project
+
 Our project aims to help people achieve healthy habits and reach fitness goals by eliminating the most common friction points experienced by people across the population.
 
 Habits made achievable by replacing invasive data-tracking with low-friction social confirmation. Our “Reset Mechanic" reframes failure, turning guilt into a positive, structured plan to get back on track.
