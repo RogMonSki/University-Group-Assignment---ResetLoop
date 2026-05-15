@@ -1,0 +1,13 @@
+%h1
+  Hi #{h(@user.name.presence || 'there')},
+
+%p
+  You have been removed from the group
+  %strong= @group_name
+  due to warnings from an administrator.
+
+%p
+  If you have any questions, please contact support.
+
+%p
+  = link_to 'View Your Dashboard', dashboard_url

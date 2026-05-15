@@ -1,9 +1,9 @@
 %h1
-  Hi #{@user.name.presence || 'there'},
+  Hi #{h(@user.name.presence || 'there')},
 
 %p
   Your charter
-  %strong "#{@charter_name}"
+  %strong "#{h(@charter_name)}"
   has been deleted by an administrator.
 
 %p

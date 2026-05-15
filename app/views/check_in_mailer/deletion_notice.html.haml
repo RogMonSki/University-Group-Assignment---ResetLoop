@@ -1,9 +1,9 @@
 %h1
-  Hi #{@user.name.presence || 'there'},
+  Hi #{h(@user.name.presence || 'there')},
 
 %p
   Your check-in titled
-  %strong "#{@check_in.title}"
+  %strong "#{h(@check_in.title)}"
   has been flagged for deletion by an administrator.
 
 %p
