@@ -76,6 +76,20 @@ bin/shakapacker-dev-server
 - password12345
 > **Note**: this user is used for testing the reset mechanic.
 
+<br>
+
+- charteruser@example.com
+- password12345
+> **Note**: this user is used for testing the individual charter features.
+
+<br>
+
+- checkinuser@example.com
+- password12345
+> **Note**: this user is used for testing the checkin features.
+
+To test group features, use any of the accounts above, create a group, and sign in as another to join it. 
+
 ### Manager
 - manager@example.com
 - password12345
