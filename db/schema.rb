@@ -278,14 +278,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_14_203413) do
     t.index ["updated_at"], name: "index_sessions_on_updated_at"
   end
 
-  create_table "user", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "email", null: false
-    t.string "role", null: false
-    t.string "encrypted_password", default: ""
-    t.string "registered_interest", default: "f"
-  end
-
   create_table "user_subscriptions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.datetime "started_at", null: false
@@ -325,7 +317,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_14_203413) do
     t.boolean "reset_flag", default: false
     t.datetime "reset_reminder_sent_at"
     t.datetime "tutorial_completed_at"
+<<<<<<< HEAD
     t.boolean "tutorial_seen", default: false, null: false
+=======
+>>>>>>> 212949cf54f1124c960b668e623c42525f681332
     t.index ["ahoy_visit_id"], name: "index_users_on_ahoy_visit_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_flag", "reset_reminder_sent_at"], name: "index_users_on_reset_flag_and_sent_at"

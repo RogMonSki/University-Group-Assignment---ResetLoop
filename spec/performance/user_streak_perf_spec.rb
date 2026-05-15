@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'User streak performance', :benchmark do
   let(:user) { create(:user) }
 
@@ -36,4 +35,3 @@ RSpec.describe 'User streak performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

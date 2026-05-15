@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'CheckIn query performance', :benchmark do
   let(:user) { create(:user) }
   let(:charter) { create(:charter, :solo, user: user) }
@@ -38,4 +37,3 @@ RSpec.describe 'CheckIn query performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

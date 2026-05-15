@@ -27,7 +27,10 @@
 #  role                   :integer          default("customer"), not null
 #  sign_in_count          :integer          default(0), not null
 #  tutorial_completed_at  :datetime
+<<<<<<< HEAD
 #  tutorial_seen          :boolean          default(FALSE), not null
+=======
+>>>>>>> 212949cf54f1124c960b668e623c42525f681332
 #  unlock_token           :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -55,6 +58,10 @@ FactoryBot.define do
     sequence(:name) { |n| "User #{n}" }
     password { 'password12345' }
     password_confirmation { 'password12345' }
+
+    trait :tutorial_completed do
+      tutorial_completed_at { Time.current }
+    end
 
     trait :admin do
       role { :admin }

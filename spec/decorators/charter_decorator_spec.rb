@@ -18,8 +18,8 @@ RSpec.describe CharterDecorator do
       expect(decorator.total_count).to eq(2)
     end
 
-    it 'returns the existing rounded progress percentage' do
-      expect(decorator.progress_percentage).to eq(50)
+    it 'delegates to the model progress_percentage' do
+      expect(decorator.progress_percentage).to eq(charter.progress_percentage)
     end
 
     it 'returns progress text and bar style' do

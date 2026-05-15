@@ -9,7 +9,7 @@ RSpec.describe 'Customer Dashboard' do
   # These tests verify the dashboard structure when accessed directly.
 
   describe 'dashboard UI behavior', :js do
-    let(:customer) { create(:user, :customer) }
+    let(:customer) { create(:user, :customer, :tutorial_completed) }
 
     before do
       login_as(customer, scope: :user)

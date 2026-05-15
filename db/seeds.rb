@@ -67,6 +67,49 @@ original_charter.goals.find_or_create_by(title: 'Exercise 3 times a week', descr
 original_charter.goals.find_or_create_by(title: 'Drink 8 glasses of water daily', description: 'Stay hydrated')
 Rails.logger.debug { '  Created original charter for reset user' }
 
+charter_user = User.find_or_initialize_by(email: 'charteruser@example.com')
+charter_user.name = 'charteruser'
+charter_user.password = 'password12345'
+charter_user.password_confirmation = 'password12345'
+charter_user.role = :customer
+charter_user.save!
+Rails.logger.debug { "  Created customer: #{charter_user.email}" }
+
+charter_user_charter = Charter.find_or_create_by(user: charter_user, solo: true, reset: false) do |charter|
+  charter.name = "#{charter_user.name}'s Charter"
+end
+charter_user_charter.goals.find_or_create_by(title: 'Morning stretch routine', description: '10 minutes of stretching')
+charter_user_charter.goals.find_or_create_by(title: 'Meditate for 5 minutes', description: 'Daily mindfulness practice')
+Rails.logger.debug { '  Created charter for charteruser' }
+
+checkin_user = User.find_or_initialize_by(email: 'checkinuser@example.com')
+checkin_user.name = 'checkinuser'
+checkin_user.password = 'password12345'
+checkin_user.password_confirmation = 'password12345'
+checkin_user.role = :customer
+checkin_user.save!
+Rails.logger.debug { "  Created customer: #{checkin_user.email}" }
+
+checkin_user_charter = Charter.find_or_create_by(user: checkin_user, solo: true, reset: false) do |charter|
+  charter.name = "#{checkin_user.name}'s Charter"
+end
+goal_1 = checkin_user_charter.goals.find_or_create_by(title: 'Run 3 miles', description: 'Cardio workout')
+goal_2 = checkin_user_charter.goals.find_or_create_by(title: 'Drink 2L of water', description: 'Daily hydration')
+goal_3 = checkin_user_charter.goals.find_or_create_by(title: 'Sleep 8 hours', description: 'Rest and recovery')
+Rails.logger.debug { '  Created charter for checkinuser' }
+
+5.times do |i|
+  check_in = CheckIn.find_or_create_by(user: checkin_user, title: "Check-in #{i + 1}", created_at: (i + 1).days.ago) do |ci|
+    ci.check_in_type = :text
+    ci.caption = "Day #{i + 1} progress update"
+  end
+  goals_to_tag = [goal_1, goal_2, goal_3].sample(rand(1..3))
+  goals_to_tag.each do |goal|
+    check_in.check_in_goals.find_or_create_by(goal: goal)
+  end
+end
+Rails.logger.debug { '  Created 5 check-ins for checkinuser' }
+
 Rails.logger.debug 'Done! Sample users created with password: password12345'
 
 Rails.logger.debug 'Seeding Reviews...'

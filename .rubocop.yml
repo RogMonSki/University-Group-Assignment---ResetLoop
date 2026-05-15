@@ -12,6 +12,7 @@ AllCops:
     - 'vendor/**/*'
     - 'node_modules/**/*'
     - '**/*.haml'
+    - 'config/initializers/version.rb'
 
 # ── Style ──────────────────────────────────────────────────
 Style/Documentation:
@@ -25,6 +26,10 @@ Style/Documentation:
     - 'app/models/user.rb'
 
 # ── Metrics ────────────────────────────────────────────────
+Metrics/AbcSize:
+  Exclude:
+    - 'db/migrate/**/*'
+
 Metrics/BlockLength:
   Exclude:
     - 'config/**/*'
@@ -76,7 +81,12 @@ Rails/HasManyOrHasOneDependent:
   Exclude:
     - 'app/models/ahoy/**/*'
 
-# ── RSpec ──────────────────────────────────────────────────
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/performance/**/*'
+    - 'spec/features/**/*'
+    - 'spec/requests/**/*'
+
 RSpec/MultipleExpectations:
   Max: 5
 

@@ -38,7 +38,8 @@ module Core
 
     before_create :generate_invite_token
 
-    validates :name, presence: true
+    validates :name, presence: true,
+                     format: { without: /[\r\n]/, message: 'must not contain line breaks' }
 
     def member_limit
       PLAN_MEMBER_LIMITS[owner.user_subscriptions&.plan_name || 'free']

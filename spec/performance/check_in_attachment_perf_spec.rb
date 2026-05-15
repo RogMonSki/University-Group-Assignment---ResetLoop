@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'CheckIn attachment performance', :benchmark do
   let(:user) { create(:user, :customer) }
 
@@ -118,4 +117,3 @@ RSpec.describe 'CheckIn attachment performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

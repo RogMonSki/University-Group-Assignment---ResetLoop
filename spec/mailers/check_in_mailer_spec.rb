@@ -36,5 +36,23 @@ RSpec.describe CheckInMailer do
         expect(mail.body.encoded).not_to match(/Hi  /)
       end
     end
+
+    context 'when the user name contains HTML' do
+      before { customer.update!(name: '<script>alert(1)</script>') }
+
+      it 'escapes HTML in the greeting' do
+        expect(mail.body.encoded).not_to include('<script>')
+        expect(mail.body.encoded).to include('&lt;script&gt;')
+      end
+    end
+
+    context 'when the check-in title contains HTML' do
+      let(:check_in) { create(:check_in, user: customer, title: '<img src=x onerror=alert(1)>') }
+
+      it 'escapes HTML in the check-in title' do
+        expect(mail.body.encoded).not_to include('<img')
+        expect(mail.body.encoded).to include('&lt;img')
+      end
+    end
   end
 end

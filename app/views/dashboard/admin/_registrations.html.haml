@@ -4,13 +4,13 @@
       %i.bi-person-plus-fill.me-2
       Registrations
     %span.badge.bg-info
-      = @interests.total_entries
+      = interests.total_entries
       New
 
   .card-body
-    - if @interests.present?
+    - if interests.present?
       .list-group.list-group-flush
-        - @interests.each do |interest|
+        - interests.each do |interest|
           - interest_display = interest.decorate
           .list-group-item.d-flex.justify-content-between.align-items-center
             .d-flex.flex-column
@@ -39,4 +39,4 @@
     = link_to export_registrations_dashboard_admin_path(format: :csv), class: 'btn btn-secondary btn-sm' do
       %i.bi-download.me-1
       Export Registrations
-    = will_paginate @interests, renderer: BootstrapPaginationRenderer, param_name: :page
+    = will_paginate interests, renderer: BootstrapPaginationRenderer, param_name: :page

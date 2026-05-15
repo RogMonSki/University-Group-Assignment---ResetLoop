@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'UserProgress performance', :benchmark do
   let(:user) { create(:user) }
 
@@ -39,4 +38,3 @@ RSpec.describe 'UserProgress performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

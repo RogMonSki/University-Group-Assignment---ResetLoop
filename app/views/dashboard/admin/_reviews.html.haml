@@ -1,29 +1,29 @@
 .card.h-100
   .card-header.dashboard-card-header
     %h5.mb-0
-      %i.bi-question-circle-fill.me-2
+      %i.bi-star-fill.me-2
       Reviews
     .d-flex.gap-2
       %span.badge.bg-warning
-        = @reviews.count
+        = reviews.count
         All Reviews
       %span.badge.bg-success
-        = @featured_reviews.count
+        = featured_reviews.count
         Featured
   
   .card-body
-    - if @reviews.any? || @featured_reviews.any?
+    - if reviews.any? || featured_reviews.any?
       %ul.nav.nav-tabs.mb-3
         %li.nav-item
           %a.nav-link.active{ href: '#all-reviews', data: { bs_toggle: 'tab' } }
             %i.bi-hourglass-split.me-1
             All Reviews
-            %span.badge.bg-warning.ms-2= @reviews.count
+            %span.badge.bg-warning.ms-2= reviews.count
         %li.nav-item
           %a.nav-link{ href: '#featured-reviews', data: { bs_toggle: 'tab' } }
             %i.bi-eye.me-1
             Featured
-            %span.badge.bg-success.ms-2= @featured_reviews.count
+            %span.badge.bg-success.ms-2= featured_reviews.count
 
       .tab-content
         .table-responsive.tab-pane.fade.show.active#all-reviews
@@ -36,7 +36,7 @@
                 %th.text-center Status
                 %th.text-end Action
             %tbody
-              - @reviews.each do |review|
+              - reviews.each do |review|
                 %tr{ id: "review-row-#{review.id}" }
                   %td
                     %strong= review.name
@@ -73,6 +73,10 @@
                       %i.bi.bi-gear-fill.me-1
                       Manage
 
+            - if reviews.respond_to?(:total_pages) && reviews.total_pages > 1
+              .d-flex.justify-content-center.mt-3
+                = will_paginate reviews, renderer: BootstrapPaginationRenderer, param_name: :reviews_page
+
         .table-responsive.tab-pane.fade#featured-reviews
           %table.table.table-hover.align-middle#admin-featured-reviews-table
             %thead.table-light
@@ -83,7 +87,7 @@
                 %th.text-center Status
                 %th.text-end Action
             %tbody
-              - @featured_reviews.each do |review|
+              - featured_reviews.each do |review|
                 %tr{ id: "review-row-#{review.id}" }
                   %td
                     %strong= review.name
@@ -119,6 +123,10 @@
                     }
                       %i.bi.bi-gear-fill.me-1
                       Manage
+
+            - if featured_reviews.respond_to?(:total_pages) && featured_reviews.total_pages > 1
+              .d-flex.justify-content-center.mt-3
+                = will_paginate featured_reviews, renderer: BootstrapPaginationRenderer, param_name: :featured_reviews_page
     - else
       .text-center.text-muted.py-4
         %i.bi.bi-chat-square-text.d-block.mb-2.fs-2

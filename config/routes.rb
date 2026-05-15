@@ -6,6 +6,10 @@ Rails.application.routes.draw do
     registrations: 'auth/registrations'
   }
 
+  # Tutorial
+  get '/tutorial/steps', to: 'tutorials#steps', as: :tutorial_steps
+  patch '/tutorial/complete', to: 'tutorials#complete', as: :tutorial_complete
+
   # Public-facing routes
   root 'public/pages#home'
   get 'dashboard', to: 'public/pages#dashboard', as: :dashboard

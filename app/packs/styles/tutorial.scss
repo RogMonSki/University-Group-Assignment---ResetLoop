@@ -1,0 +1,176 @@
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.tutorial-highlight {
+  position: relative;
+  z-index: 1056;
+  outline: 3px solid #f59e0b;
+  outline-offset: 4px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.5);
+  transition: outline-color 0.2s ease;
+}
+
+.tutorial-tooltip {
+  display: none;
+  position: fixed;
+  z-index: 1060;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: visible;
+
+  &--fade-in {
+    animation: tutorial-fade-in 0.25s ease-out;
+  }
+
+  &--fade-out {
+    animation: tutorial-fade-out 0.2s ease-in forwards;
+  }
+
+  &--centered {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  &--arrow-top::after {
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid #fff;
+  }
+
+  &--arrow-bottom::after {
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid #fff;
+  }
+
+  &--arrow-left::after {
+    left: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 10px solid #fff;
+  }
+
+  &--arrow-right::after {
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 10px solid #fff;
+  }
+}
+
+.tutorial-tooltip__header {
+  padding: 20px 24px 8px;
+}
+
+.tutorial-tooltip__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.tutorial-tooltip__body {
+  padding: 8px 24px 12px;
+}
+
+.tutorial-tooltip__content {
+  font-size: 0.925rem;
+  line-height: 1.55;
+  color: #444;
+
+  p {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.tutorial-tooltip__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px 16px;
+  gap: 8px;
+}
+
+.tutorial-tooltip__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tutorial-progress-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d1d5db;
+  transition: background 0.2s ease;
+
+  &.active {
+    background: #f59e0b;
+  }
+}
+
+.tutorial-counter {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.tutorial-tooltip__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tutorial-btn--prev,
+.tutorial-btn--skip {
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.tutorial-btn--next,
+.tutorial-btn--finish {
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+
+@keyframes tutorial-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tutorial-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

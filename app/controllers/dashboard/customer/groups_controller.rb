@@ -88,7 +88,7 @@ module Dashboard
         authorize! :manage, @group
         user = User.find(params.expect(:user_id))
         if user == @group.owner
-          warn_leader(@group)
+          warn_leader(@group, user)
         else
           warn_regular_member(@group, user)
         end

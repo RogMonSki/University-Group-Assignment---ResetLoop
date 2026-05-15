@@ -2,7 +2,6 @@
 
 require_relative 'performance_helper'
 
-# rubocop:disable RSpec/DescribeClass
 RSpec.describe 'CheckIn report performance', :benchmark do
   let(:user) { create(:user) }
   let(:check_in) { create(:check_in, :text) }
@@ -33,4 +32,3 @@ RSpec.describe 'CheckIn report performance', :benchmark do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

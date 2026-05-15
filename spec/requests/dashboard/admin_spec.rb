@@ -123,6 +123,69 @@ RSpec.describe 'Admin Dashboard' do
         expect(type_header).to be_present
       end
 
+      it 'paginates reviews when more than 10 exist' do
+        create_list(:review, 12, priority: 0)
+        get dashboard_admin_path
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-reviews-table tbody tr')
+        expect(review_rows.length).to eq(10)
+      end
+
+      it 'supports reviews_page param for pagination' do
+        create_list(:review, 12, priority: 0)
+        get dashboard_admin_path, params: { reviews_page: 2 }
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-reviews-table tbody tr')
+        expect(review_rows.length).to eq(2)
+      end
+
+      it 'paginates featured reviews when more than 10 exist' do
+        create_list(:review, 12, priority: 1)
+        get dashboard_admin_path
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-featured-reviews-table tbody tr')
+        expect(review_rows.length).to eq(10)
+      end
+
+      it 'supports featured_reviews_page param for pagination' do
+        create_list(:review, 15, priority: 1)
+        get dashboard_admin_path, params: { featured_reviews_page: 2 }
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-featured-reviews-table tbody tr')
+        expect(review_rows.length).to eq(5)
+      end
+
+      it 'returns empty set for a page beyond available data' do
+        create_list(:review, 12, priority: 0)
+        get dashboard_admin_path, params: { reviews_page: 3 }
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-reviews-table tbody tr')
+        expect(review_rows.length).to eq(0)
+      end
+
+      it 'defaults to page 1 when reviews_page is non-integer' do
+        create_list(:review, 12, priority: 0)
+        get dashboard_admin_path, params: { reviews_page: 'xyz' }
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-reviews-table tbody tr')
+        expect(review_rows.length).to eq(10)
+      end
+
+      it 'defaults to page 1 when reviews_page is negative' do
+        create_list(:review, 12, priority: 0)
+        get dashboard_admin_path, params: { reviews_page: -1 }
+        expect(response).to be_successful
+        doc = response.parsed_body
+        review_rows = doc.css('#admin-reviews-table tbody tr')
+        expect(review_rows.length).to eq(10)
+      end
+
       it 'loads and displays groups' do
         create(:group, name: 'Admin Test Group', owner: customer)
 

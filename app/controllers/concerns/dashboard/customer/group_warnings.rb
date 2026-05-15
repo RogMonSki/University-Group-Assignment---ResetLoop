@@ -8,16 +8,17 @@ module Dashboard
 
       private
 
-      def warn_leader(group)
+      def warn_leader(group, user)
         Core::Group.increment_counter(:leader_warnings_count, group.id) # rubocop:disable Rails/SkipsModelValidations
         group.reload
 
-        unless leader_threshold_met?(group)
-          return redirect_to dashboard_admin_path,
-                             notice: "Warning issued to leader of #{group.name}."
+        if leader_threshold_met?(group)
+          handle_leader_removal(group, user)
+        else
+          WarningMailer.warning_notice(user, group.name).deliver_later
+          redirect_to dashboard_admin_path,
+                      notice: "Warning issued to leader of #{group.name}."
         end
-
-        handle_leader_removal(group)
       end
 
       def warn_regular_member(group, user)
@@ -32,10 +33,12 @@ module Dashboard
 
       def handle_regular_member_warning(membership, group, user)
         if membership.warnings_count >= Core::Group::WARNINGS_BEFORE_REMOVAL
+          WarningMailer.removal_notice(user, group.name).deliver_later
           membership.destroy
           redirect_to dashboard_admin_path,
                       notice: "#{user.name} has been removed from #{group.name} due to warnings."
         else
+          WarningMailer.warning_notice(user, group.name).deliver_later
           redirect_to dashboard_admin_path, notice: "Warning issued to #{user.name}."
         end
       end
@@ -44,7 +47,8 @@ module Dashboard
         group.leader_warnings_count >= Core::Group::WARNINGS_BEFORE_REMOVAL
       end
 
-      def handle_leader_removal(group)
+      def handle_leader_removal(group, user)
+        WarningMailer.removal_notice(user, group.name).deliver_later
         if group.members.exists?
           group.transfer_ownership!
           redirect_to dashboard_admin_path,

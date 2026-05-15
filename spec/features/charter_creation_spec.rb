@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Charter and Group Creation' do
-  let(:customer) { create(:user, :customer, name: 'Test User') }
+  let(:customer) { create(:user, :customer, :tutorial_completed, name: 'Test User') }
 
   before { login_as(customer, scope: :user) }
 
@@ -145,7 +145,7 @@ RSpec.describe 'Charter and Group Creation' do
 
   describe 'invite link flow' do
     let!(:group) { create(:group, owner: customer) }
-    let(:other_user) { create(:user, :customer, name: 'Joining User') }
+    let(:other_user) { create(:user, :customer, :tutorial_completed, name: 'Joining User') }
 
     it 'joins a group via invite link when already logged in' do
       login_as(other_user, scope: :user)

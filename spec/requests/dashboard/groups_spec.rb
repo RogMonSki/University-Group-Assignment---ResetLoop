@@ -356,6 +356,8 @@ RSpec.describe 'Dashboard::Groups' do
   end
 
   describe 'POST /dashboard/groups/:id/warn_member' do
+    before { ActiveJob::Base.queue_adapter = :test }
+
     let!(:group) { create(:group, owner: customer) }
     let(:member) { create(:user, :customer) }
 
@@ -371,6 +373,12 @@ RSpec.describe 'Dashboard::Groups' do
         expect do
           post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         end.not_to(change { group.group_memberships.find_by(user: member)&.warnings_count })
+      end
+
+      it 'does not send a warning email' do
+        expect do
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+        end.not_to have_enqueued_mail(WarningMailer)
       end
     end
 
@@ -389,6 +397,12 @@ RSpec.describe 'Dashboard::Groups' do
         expect do
           post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         end.not_to(change { group.group_memberships.find_by(user: member)&.warnings_count })
+      end
+
+      it 'does not send a warning email' do
+        expect do
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+        end.not_to have_enqueued_mail(WarningMailer)
       end
     end
 
@@ -409,6 +423,12 @@ RSpec.describe 'Dashboard::Groups' do
         expect do
           post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
         end.not_to(change { group.group_memberships.find_by(user: member)&.warnings_count })
+      end
+
+      it 'does not send a warning email' do
+        expect do
+          post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+        end.not_to have_enqueued_mail(WarningMailer)
       end
     end
 
@@ -434,6 +454,31 @@ RSpec.describe 'Dashboard::Groups' do
         it 'sets a flash notice' do
           post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
           expect(flash[:notice]).to be_present
+        end
+
+        it 'sends a removal notice email to the member' do
+          expect do
+            post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+          end.to have_enqueued_mail(WarningMailer, :removal_notice).with(member, group.name)
+        end
+
+        context 'when warnings have not yet reached threshold' do
+          before do
+            stub_const('Core::Group::WARNINGS_BEFORE_REMOVAL', 3)
+            group.group_memberships.find_by(user: member).update!(warnings_count: 0)
+          end
+
+          it 'sends a warning notice email to the member' do
+            expect do
+              post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+            end.to have_enqueued_mail(WarningMailer, :warning_notice).with(member, group.name)
+          end
+
+          it 'does not remove the member' do
+            expect do
+              post warn_member_dashboard_customer_group_path(group), params: { user_id: member.id }
+            end.not_to change(Core::GroupMembership, :count)
+          end
         end
       end
 
@@ -467,6 +512,12 @@ RSpec.describe 'Dashboard::Groups' do
             post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
             expect(flash[:notice]).to include('Ownership transferred')
           end
+
+          it 'sends a removal notice email to the leader' do
+            expect do
+              post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
+            end.to have_enqueued_mail(WarningMailer, :removal_notice).with(customer, group.name)
+          end
         end
 
         context 'when leader reaches threshold with no other members' do
@@ -482,6 +533,31 @@ RSpec.describe 'Dashboard::Groups' do
             post warn_member_dashboard_customer_group_path(solo_group), params: { user_id: customer.id }
             expect(flash[:notice]).to include('deleted')
           end
+
+          it 'sends a removal notice email to the leader' do
+            expect do
+              post warn_member_dashboard_customer_group_path(solo_group), params: { user_id: customer.id }
+            end.to have_enqueued_mail(WarningMailer, :removal_notice).with(customer, solo_group.name)
+          end
+        end
+
+        context 'when leader warning has not yet reached threshold' do
+          before do
+            stub_const('Core::Group::WARNINGS_BEFORE_REMOVAL', 3)
+            group.update!(leader_warnings_count: 0)
+          end
+
+          it 'sends a warning notice email to the leader' do
+            expect do
+              post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
+            end.to have_enqueued_mail(WarningMailer, :warning_notice).with(customer, group.name)
+          end
+
+          it 'does not remove the leader' do
+            expect do
+              post warn_member_dashboard_customer_group_path(group), params: { user_id: customer.id }
+            end.not_to(change { group.reload.owner_id })
+          end
         end
       end
 
@@ -490,6 +566,13 @@ RSpec.describe 'Dashboard::Groups' do
           outsider = create(:user, :customer)
           post warn_member_dashboard_customer_group_path(group), params: { user_id: outsider.id }
           expect(flash[:alert]).to include('Member not found')
+        end
+
+        it 'does not enqueue any warning email' do
+          outsider = create(:user, :customer)
+          expect do
+            post warn_member_dashboard_customer_group_path(group), params: { user_id: outsider.id }
+          end.not_to have_enqueued_mail(WarningMailer)
         end
       end
     end

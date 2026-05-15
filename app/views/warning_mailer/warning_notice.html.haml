@@ -1,0 +1,12 @@
+%h1
+  Hi #{h(@user.name.presence || 'there')},
+
+%p
+  You have received a warning in the group
+  %strong= @group_name
+
+%p
+  If you have any questions, please contact support.
+
+%p
+  = link_to 'View Your Dashboard', dashboard_url
