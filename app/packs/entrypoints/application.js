@@ -48,4 +48,55 @@ document.addEventListener("turbo:load", () => {
       confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
     });
   }
+
+  const tutorialModal = document.getElementById('tutorial-modal');
+  if (tutorialModal && dashboard && dashboard.dataset.showTutorial === 'true') {
+    const modal = new Modal(tutorialModal, { backdrop: 'static', keyboard: false });
+    modal.show();
+
+    const steps = tutorialModal.querySelectorAll('.tutorial-step');
+    const totalSteps = steps.length;
+    const prevBtn = document.getElementById('tutorial-prev');
+    const nextBtn = document.getElementById('tutorial-next');
+    const dismissForm = tutorialModal.querySelector('form[data-testid="dismiss-tutorial"]');
+
+    let currentStep = 0;
+
+    function showStep(step) {
+      for (let i = 0; i < totalSteps; i++) {
+        if (steps[i]) steps[i].style.display = (i === step) ? '' : 'none';
+      }
+      if (prevBtn) prevBtn.style.display = (step === 0) ? 'none' : '';
+      if (nextBtn) {
+        nextBtn.innerHTML = (step === totalSteps - 1)
+          ? 'Get Started'
+          : 'Next <i class="bi-arrow-right ms-1"></i>';
+      }
+    }
+
+    showStep(0);
+
+    function dismiss() {
+      if (dismissForm) dismissForm.requestSubmit();
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (currentStep > 0) { currentStep--; showStep(currentStep); }
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (currentStep < totalSteps - 1) { currentStep++; showStep(currentStep); }
+        else { dismiss(); }
+      });
+    }
+
+    tutorialModal.addEventListener('click', (e) => {
+      if (e.target.hasAttribute('data-tutorial-dismiss') || e.target.closest('[data-tutorial-dismiss]')) {
+        dismiss();
+      }
+    });
+  }
 });

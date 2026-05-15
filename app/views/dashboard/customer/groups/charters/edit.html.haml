@@ -7,7 +7,8 @@
     .row.mb-4
       .col-12
         .d-flex.align-items-center.gap-2
-          = link_to dashboard_customer_group_group_charter_path(@group), class: 'btn btn-outline-amber btn-sm' do
+          - back_path = current_user.admin? ? dashboard_admin_path : dashboard_customer_group_group_charter_path(@group)
+          = link_to back_path, class: 'btn btn-outline-amber btn-sm' do
             %i.bi-arrow-left
           %h1.h3.mb-0 Edit Charter
 

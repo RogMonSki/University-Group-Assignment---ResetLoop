@@ -42,6 +42,7 @@ module Dashboard
         load_reviews
         @interests = Content::Interest.order(created_at: :desc).paginate(page: params[:page] || 1, per_page: 10)
         @personal_charters = Charter.where(solo: true).includes(:user).order(created_at: :desc)
+        @group_charters = Charter.where(solo: false).includes(:group).order(created_at: :desc)
         load_groups
       end
 

@@ -1,0 +1,52 @@
+- if @tutorial_visible
+  #tutorial-modal.modal.fade{ tabindex: '-1', 'aria-hidden': 'true', data: { testid: 'tutorial-modal' } }
+    .modal-dialog.modal-lg.modal-dialog-centered
+      .modal-content
+        .modal-header
+          %h5.modal-title
+            %i.bi-book.me-2.text-primary
+            Welcome to ResetLoop
+          %button.btn-close{ type: 'button', 'data-tutorial-dismiss': 'true', 'aria-label': 'Close tutorial' }
+        .modal-body
+          #tutorial-step-0.tutorial-step
+            %i.bi-person-workspace.display-1.text-primary.mb-4.d-block.text-center
+            %h4.text-center Your Customer Dashboard
+            %p.text-muted.text-center
+              This is your personal dashboard where you'll track habits, set goals, and stay accountable.
+
+          #tutorial-step-1.tutorial-step{ style: 'display: none;' }
+            %i.bi-journal-plus.display-1.text-primary.mb-4.d-block.text-center
+            %h4.text-center Create a Charter
+            %p.text-muted.text-center
+              A Charter is where you define your goals. Click "Create Charter" to set up your first one and start tracking progress.
+
+          #tutorial-step-2.tutorial-step{ style: 'display: none;' }
+            %i.bi-people-fill.display-1.text-primary.mb-4.d-block.text-center
+            %h4.text-center Join or Create Groups
+            %p.text-muted.text-center
+              Groups provide accountability. Invite others to join your charter, or join an existing group with a shared goal.
+
+          #tutorial-step-3.tutorial-step{ style: 'display: none;' }
+            %i.bi-journal-check.display-1.text-primary.mb-4.d-block.text-center
+            %h4.text-center Check In Daily
+            %p.text-muted.text-center
+              Use the Check In button to log your progress. You can add text, photos, videos, or voice notes to your check-ins.
+
+          #tutorial-step-4.tutorial-step{ style: 'display: none;' }
+            %i.bi-graph-up.display-1.text-primary.mb-4.d-block.text-center
+            %h4.text-center Track Your Progress
+            %p.text-muted.text-center
+              Your stats show streaks, weekly progress, and completion rates. Stay consistent and watch your progress grow!
+
+        .modal-footer.d-flex.justify-content-between
+          %div
+            %button#tutorial-prev.btn.btn-outline-secondary{ type: 'button', style: 'display: none;' }
+              %i.bi-arrow-left.me-1
+              Previous
+          %div.d-flex.gap-2
+            = button_to dismiss_tutorial_dashboard_customer_path, method: :patch,
+                class: 'btn btn-link text-muted', form: { data: { testid: 'dismiss-tutorial' } } do
+              Dismiss
+            %button#tutorial-next.btn.btn-primary-amber{ type: 'button' }
+              Next
+              %i.bi-arrow-right.ms-1

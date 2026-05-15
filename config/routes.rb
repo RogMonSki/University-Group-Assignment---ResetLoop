@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       delete :cancel, to: 'customer/customer#cancel'
       post :checkout
       patch :dismiss_reset
+      patch :dismiss_tutorial
     end
 
     namespace :customer do
@@ -79,7 +80,7 @@ Rails.application.routes.draw do
         collection do
           get 'join/:token', to: 'groups#join', as: :join
         end
-        resource :charter, only: %i[new create show edit update],
+        resource :charter, only: %i[new create show edit update destroy],
                            module: :groups, as: :group_charter do
           patch 'goals/:goal_id/focus', to: 'charters#focus_goal', as: :focus_goal
         end

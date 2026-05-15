@@ -1,6 +1,6 @@
 - content_for(:title, 'Customer Dashboard')
 
-.customer-dashboard{ data: { testid: 'customer-dashboard', 'show-reset-popup': @reset_popup_visible.to_s, 'show-reset-celebration': @reset_celebration_visible.to_s } }
+.customer-dashboard{ data: { testid: 'customer-dashboard', 'show-reset-popup': @reset_popup_visible.to_s, 'show-reset-celebration': @reset_celebration_visible.to_s, 'show-tutorial': @tutorial_visible.to_s } }
   = render 'dashboard/navigation'
   .container-fluid
     .row
@@ -116,5 +116,6 @@
                 Load More
 
 = render 'check_in_overlay'
+= render 'tutorial_popup'
 = render 'reset_popup'
 = render 'reset_celebration_popup'

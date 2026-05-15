@@ -7,7 +7,7 @@ module DashboardHelper
   ALLOWED_LOCALS = %i[
     @users @pending_faqs @visible_faqs @groups @check_ins @check_in_date
     @reported_check_ins
-    @personal_charters @landing_geo_stats @registration_stats @subscription_counts
+    @group_charters @personal_charters @landing_geo_stats @registration_stats @subscription_counts
     @total_users @active_counts @total_groups @unique_group_owners @avg_group_size
     @groups_by_size @groups_by_week @groups_by_month @pricing_counts
     @total_pricing_clicks @pricing_clicks_today @total_charters @charters_by_week
@@ -114,7 +114,7 @@ module DashboardHelper
         icon: 'bi-flag',
         cards: [
           { partial: 'dashboard/admin/charters', cols: 'col-12',
-            locals: { personal_charters: :@personal_charters } }
+            locals: { personal_charters: :@personal_charters, group_charters: :@group_charters } }
         ]
       }
     ]

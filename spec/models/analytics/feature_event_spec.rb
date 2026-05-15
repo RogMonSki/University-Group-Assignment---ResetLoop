@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: feature_events
+#
+#  id           :bigint           not null, primary key
+#  duration     :integer
+#  event_type   :string
+#  feature_name :string
+#  platform     :string
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#
 require 'rails_helper'
 
 RSpec.describe Analytics::FeatureEvent do

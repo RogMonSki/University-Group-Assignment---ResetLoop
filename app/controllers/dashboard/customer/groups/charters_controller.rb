@@ -7,7 +7,7 @@ module Dashboard
       class ChartersController < ApplicationController
         before_action :authenticate_user!
         before_action :set_group
-        before_action :set_charter, only: %i[show edit update focus_goal]
+        before_action :set_charter, only: %i[show edit update destroy focus_goal]
         before_action :require_group_leader!, only: %i[new create edit update]
         before_action :require_group_member!, only: :focus_goal
 
@@ -47,11 +47,23 @@ module Dashboard
         def update
           authorize! :show, :customer_dashboard
           if @charter.update(charter_params)
-            redirect_to dashboard_customer_group_group_charter_path(@group),
+            redirect_to charter_redirect_path,
                         notice: 'Charter updated successfully!'
           else
             @charter.goals.build if @charter.goals.empty?
             render :edit, status: :unprocessable_content
+          end
+        end
+
+        def destroy
+          authorize! :destroy, @charter
+          if @charter.destroy
+            if @group.owner
+              CharterMailer.deletion_notice(@group.owner, @charter.name).deliver_later
+            end
+            redirect_to dashboard_admin_path, notice: 'Group charter deleted successfully!'
+          else
+            redirect_to dashboard_admin_path, alert: 'Failed to delete group charter.'
           end
         end
 
@@ -100,6 +112,14 @@ module Dashboard
             charter: [:name,
                       { goals_attributes: {} }]
           )
+        end
+
+        def charter_redirect_path
+          if current_user.admin?
+            dashboard_admin_path
+          else
+            dashboard_customer_group_group_charter_path(@group)
+          end
         end
       end
     end

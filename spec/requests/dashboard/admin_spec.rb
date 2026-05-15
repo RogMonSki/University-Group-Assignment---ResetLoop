@@ -92,7 +92,7 @@ RSpec.describe 'Admin Dashboard' do
         expect(response).to have_http_status(:success)
       end
 
-      it 'loads and displays personal charters' do
+      it 'loads and displays personal and group charters' do
         create(:charter, :solo, user: customer, name: "John Doe's Charter")
         create(:charter, name: 'Fitness Fanatics')
 
@@ -100,7 +100,7 @@ RSpec.describe 'Admin Dashboard' do
 
         expect(response).to be_successful
         expect(response.body).to include('John Doe&#39;s Charter')
-        expect(response.body).not_to include('Fitness Fanatics')
+        expect(response.body).to include('Fitness Fanatics')
       end
 
       it 'displays charter type column with Standard and Reset labels' do

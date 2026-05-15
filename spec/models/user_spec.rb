@@ -26,6 +26,8 @@
 #  reset_reminder_sent_at :datetime
 #  role                   :integer          default("customer"), not null
 #  sign_in_count          :integer          default(0), not null
+#  tutorial_completed_at  :datetime
+#  tutorial_seen          :boolean          default(FALSE), not null
 #  unlock_token           :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null

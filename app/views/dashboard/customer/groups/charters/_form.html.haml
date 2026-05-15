@@ -59,7 +59,8 @@
                   Remove
 
     .card-footer.d-flex.justify-content-between
-      = link_to dashboard_customer_group_path(@group), class: 'btn btn-outline-amber' do
+      - cancel_path = current_user.admin? ? dashboard_admin_path : dashboard_customer_group_path(@group)
+      = link_to cancel_path, class: 'btn btn-outline-amber' do
         %i.bi-arrow-left.me-2
         Cancel
       %button.btn.btn-primary-amber{ type: 'submit' }
