@@ -30,6 +30,7 @@ RSpec.describe 'Tutorial', :js do
       page.send_keys(:escape)
 
       expect(page).not_to have_css('#tutorial-backdrop', wait: 5)
+      expect(page).not_to have_css('#tutorial-tooltip', wait: 5)
     end
   end
 end

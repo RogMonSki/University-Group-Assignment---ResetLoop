@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Manager Dashboard', :js do
-  let(:manager) { create(:user, :manager) }
+  let(:manager) { create(:user, :manager, :tutorial_completed) }
 
   before do
     create(:feature_event, feature_name: 'Lightning Fast', event_type: 'hover', duration: 1500)
@@ -53,7 +53,7 @@ RSpec.describe 'Manager Dashboard', :js do
 
   describe 'group metrics section' do
     before do
-      owner = create(:user, :customer)
+      owner = create(:user, :customer, :tutorial_completed)
       create(:group, owner: owner, user_count: 1)
       create(:group, owner: owner, user_count: 5)
 
@@ -78,7 +78,7 @@ RSpec.describe 'Manager Dashboard', :js do
 
   describe 'check-in metrics section' do
     before do
-      customer = create(:user, :customer)
+      customer = create(:user, :customer, :tutorial_completed)
       create(:check_in, :text, user: customer)
       create(:check_in, :video, user: customer)
       create(:check_in, :video, user: customer)
@@ -202,7 +202,7 @@ RSpec.describe 'Manager Dashboard', :js do
   end
 
   describe 'when logged in as admin' do
-    let(:admin) { create(:user, :admin) }
+    let(:admin) { create(:user, :admin, :tutorial_completed) }
 
     before do
       logout(:user)

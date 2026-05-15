@@ -168,7 +168,7 @@ RSpec.describe 'Admin Dashboard' do
         expect(review_rows.length).to eq(0)
       end
 
-      it 'handles non-integer page param gracefully' do
+      it 'defaults to page 1 when reviews_page is non-integer' do
         create_list(:review, 12, priority: 0)
         get dashboard_admin_path, params: { reviews_page: 'xyz' }
         expect(response).to be_successful
@@ -177,7 +177,7 @@ RSpec.describe 'Admin Dashboard' do
         expect(review_rows.length).to eq(10)
       end
 
-      it 'handles negative page param gracefully' do
+      it 'defaults to page 1 when reviews_page is negative' do
         create_list(:review, 12, priority: 0)
         get dashboard_admin_path, params: { reviews_page: -1 }
         expect(response).to be_successful

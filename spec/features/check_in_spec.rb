@@ -379,6 +379,7 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#check-in-confirm-modal.show')
       click_button 'Cancel'
       expect(page).not_to have_css('#check-in-confirm-modal.show')
+      expect(page).to have_button('Submit Check-In', disabled: false)
       expect(CheckIn.count).to eq(0)
     end
   end
@@ -557,6 +558,7 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#check-in-confirm-modal.show')
       click_button 'Cancel'
       expect(page).not_to have_css('#check-in-confirm-modal.show', wait: 5)
+      expect(page).to have_button('Submit Check-In', disabled: false)
       expect(CheckIn.count).to eq(0)
     end
   end
@@ -662,6 +664,7 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#check-in-confirm-modal.show')
       click_button 'Cancel'
       expect(page).not_to have_css('#check-in-confirm-modal.show', wait: 5)
+      expect(page).to have_button('Submit Check-In', disabled: false)
       expect(CheckIn.count).to eq(0)
     end
   end
@@ -811,6 +814,7 @@ RSpec.describe 'Check In' do
       expect(page).to have_css('#check-in-confirm-modal.show')
       click_button 'Cancel'
       expect(page).not_to have_css('#check-in-confirm-modal.show', wait: 5)
+      expect(page).to have_button('Submit Check-In', disabled: false)
       expect(CheckIn.count).to eq(0)
     end
   end
