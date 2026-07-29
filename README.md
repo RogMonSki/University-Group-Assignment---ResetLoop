@@ -1,3 +1,6 @@
+# Note
+This project has been imported from GitLab and therefore certain details about the repository may not be accurate.
+
 # Project
 
 Our project aims to help people achieve healthy habits and reach fitness goals by eliminating the most common friction points experienced by people across the population.
